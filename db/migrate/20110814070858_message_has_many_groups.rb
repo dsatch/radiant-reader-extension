@@ -1,11 +1,11 @@
 class MessageHasManyGroups < ActiveRecord::Migration
   def self.up
     Message.all.each do |m|
-      if g = Group.find_by_id(m.group_id)
+      if g = Group.find_by_sql('SELECT * FROM "groups" WHERE ("groups"."id" IS ?) LIMIT 1')
         m.permit(g)
       end
     end
-    remove_column :messages, :group_id 
+    remove_column :messages, :group_id
   end
 
   def self.down

@@ -30,5 +30,4 @@ class Admin::ReadersController < Admin::ResourceController
       end
     end
 
-
 end

@@ -17,8 +17,8 @@ Gem::Specification.new do |s|
   s.add_dependency 'authlogic', "~> 2.1.6"
   s.add_dependency 'sanitize', "~> 2.0.1"
   s.add_dependency 'snail', "~> 0.5.5"
-  s.add_dependency 'vcard', "~> 0.1.1"
-  s.add_dependency 'fastercsv', "~> 1.5.4"
+  s.add_dependency 'vcard', "~> 0.2.0"
+  # s.add_dependency 'fastercsv', "~> 1.5.4"
   s.add_dependency 'ancestry', "~> 1.2.4"
   s.add_dependency 'color', ">= 1.4.1"
 

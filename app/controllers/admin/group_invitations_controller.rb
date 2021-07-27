@@ -52,7 +52,7 @@ private
 
   def readers_from_csv(readerdata)
     readers = []
-    READER_CSV_LIB.parse(readerdata).each do |line|
+    CSV.parse(readerdata).each do |line|
       csv = line.collect {|value| value ? value.gsub(/^ */, '').chomp : ''}
       input = {}
       input[:honorific] = csv.shift if Radiant::Config['reader.show_honorifics?']

@@ -1,12 +1,5 @@
 require_dependency 'application_controller'
 require 'radiant-reader-extension'
-if RUBY_VERSION =~ /1.9/
-  require 'csv'
-  READER_CSV_LIB = CSV
-else
-  require "fastercsv"
-  READER_CSV_LIB = FasterCSV
-end
 
 class ReaderExtension < Radiant::Extension
   version RadiantReaderExtension::VERSION
@@ -26,7 +19,7 @@ class ReaderExtension < Radiant::Extension
     Page.send :include, ReaderTags                                                # a few mailmerge-like radius tags for use in messages, or for greeting readers on (uncached) pages
     UserActionObserver.instance.send :add_observer!, Reader
     UserActionObserver.instance.send :add_observer!, Message
-    
+
     unless defined? admin.reader
       Radiant::AdminUI.send :include, ReaderAdminUI
       Radiant::AdminUI.load_reader_extension_regions

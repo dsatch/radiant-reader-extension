@@ -11,19 +11,19 @@ class Group < ActiveRecord::Base
   has_many :permissions, :dependent => :destroy
   has_many :memberships
   has_many :readers, :through => :memberships, :uniq => true
-  
+
   before_validation :set_slug
   validates_presence_of :name, :slug, :allow_blank => false
   validates_uniqueness_of :name, :slug
-  
+
   default_scope :order => 'position ASC'
-  
+
   named_scope :any
   named_scope :none, { :conditions => "1 = 0" }   # nasty! but doesn't break chains
   named_scope :with_home_page, { :conditions => "homepage_id IS NOT NULL", :include => :homepage }
   named_scope :subscribable, { :conditions => "public = 1" }
   named_scope :unsubscribable, { :conditions => "public = 0" }
-  
+
   named_scope :find_these, lambda { |ids|
     ids = [ids].flatten.compact
     ids = ['NULL'] unless ids.any?
@@ -41,25 +41,25 @@ class Group < ActiveRecord::Base
 
   named_scope :containing, lambda { |reader|
     {
-      :joins => "INNER JOIN memberships as mb on mb.group_id = groups.id", 
+      :joins => "INNER JOIN memberships as mb on mb.group_id = groups.id",
       :conditions => ["mb.reader_id = ?", reader.id],
       :group => column_names.map { |n| 'groups.' + n }.join(',')
     }
   }
 
-  named_scope :attached_to, lambda { |objects|
+  named_scope :attached_to, Proc.new { |objects|
     conditions = objects.map{|o| "(pp.permitted_type = ? AND pp.permitted_id = ?)" }.join(" OR ")
     binds = objects.map{|o| [o.class.to_s, o.id]}.flatten
     {
-      :select => "groups.*, count(pp.group_id) AS pcount",
-      :joins => "INNER JOIN permissions as pp on pp.group_id = groups.id", 
+      :select => "`groups`.*, count(pp.group_id) AS pcount",
+      :joins => "INNER JOIN permissions as pp on pp.group_id = `groups`.id",
       :conditions => [conditions, *binds],
       :having => "count(pp.group_id) > 0",    # otherwise attached_to([]) returns all groups
-      :group => column_names.map { |n| 'groups.' + n }.join(','),
+      :group => column_names.map { |n| '`groups`.' + n }.join(','),
       :readonly => false
     }
   }
-  
+
   def self.visible_to(reader=nil)
     case Radiant.config['reader.directory_visibility']
     when 'public'
@@ -72,23 +72,23 @@ class Group < ActiveRecord::Base
       self.none
     end
   end
-  
+
   def visible_to?(reader=nil)
     self.class.visible_to(reader).map(&:id).include? self.id
   end
-  
+
   def members
     readers
   end
-  
+
   def url
     homepage.url if homepage
   end
-  
+
   def filename
     name.downcase.gsub(/\W/, '_')
   end
-  
+
   def send_welcome_to(reader)
     if reader.activated?                                                             # welcomes are also triggered on activation
       if message = Message.belonging_to(self).for_function('group_welcome').first    # only if a group_welcome message exists *belonging to this group*
@@ -108,7 +108,7 @@ class Group < ActiveRecord::Base
   def membership_for(reader)
     self.memberships.for(reader).first
   end
-  
+
   # we can't has_many through the polymorphic permission relationship, so this is called from has_groups
   # and for eg. Page, it defines:
   # Permission.for_pages named_scope
@@ -124,12 +124,11 @@ class Group < ActiveRecord::Base
       classname.constantize.find_these(ids)
     }
   end
-  
+
 private
 
   def set_slug
     self.slug ||= self.name.slugify.to_s
   end
-  
-end
 
+end

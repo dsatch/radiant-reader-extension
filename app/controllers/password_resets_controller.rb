@@ -31,10 +31,11 @@ class PasswordResetsController < ReaderActionController
   def edit
     if logged_in?
       @error = flash[:error] = t('reader_extension.already_logged_in')
+      render :action => :new
     else
       @error = flash[:error] = t('reader_extension.reset_not_found') unless @reader
+      render
     end
-    render
   end
 
   def update
