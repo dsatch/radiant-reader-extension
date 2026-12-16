@@ -14,6 +14,8 @@ Gem::Specification.new do |spec|
   spec.metadata["homepage_uri"]    = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
 
+  spec.add_dependency "csv"
+
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]
   end

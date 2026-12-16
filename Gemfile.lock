@@ -2,10 +2,12 @@ PATH
   remote: .
   specs:
     radiant_reader (4.0.0.alpha)
+      csv
 
 GEM
   remote: https://rubygems.org/
   specs:
+    csv (3.2.8)
     minitest (5.27.0)
     rake (13.4.2)
 
@@ -20,6 +22,7 @@ DEPENDENCIES
   rake
 
 CHECKSUMS
+  csv (3.2.8) sha256=2f5e11e8897040b97baf2abfe8fa265b314efeb8a9b7f756db9ebcf79e7db9fe
   minitest (5.27.0) sha256=2d3b17f8a36fe7801c1adcffdbc38233b938eb0b4966e97a6739055a45fa77d5
   radiant_reader (4.0.0.alpha)
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701

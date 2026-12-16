@@ -18,6 +18,24 @@ Plugging extensions into Radiant on Rails 8 waits on radiant/radiant#467 (mounta
 4. Messages: message functions and statuses, who a message goes to, and delivery records.
 5. Radius tags: the reader, group and message tags, all kept.
 
+### Accounts (ported)
+
+`RadiantReader::Accounts` holds the rules from the old `Reader` model. A reader is passed in as anything with the old columns, and finding, saving and signing in stay with the Rails layer.
+
+- `combine_names`: the full name, forename and surname kept in step, as before saving.
+- `preferred_name` and `preferred_informal_name`: the nickname if there is one.
+- `filename`, `postal_address?` and `postal_address`, a `RadiantReader::PostalAddress` that prints as snail 0.5.7 did (copied, MIT licensed, since today's snail formats differently).
+- `errors`: the save checks in the old order, as `[field, error, options]`. This includes the email already used by an admin user (`taken_by_author`) or another reader, and the old RFC 822 address pattern.
+- `activated?`, `inactive?` and `activation_time`.
+- `directory` (the `reader.directory_visibility` setting), `visible_to?` and `can_see?`.
+- `search_conditions`: the `reader.searchable_columns` search.
+- `attributes_from_user` and `user_updates`: the columns a reader shares with its admin user, both ways.
+- `csv`: the directory download.
+
+"Blank" follows Rails 2.3: only ASCII whitespace counts, so a non-breaking space is content. One change: an email address with non-ASCII characters used to raise an error from the old pattern; it's now invalid. Password checks are ported, but hashing and sign-in wait for #467.
+
+The tests run the old model in a separate Ruby with ActiveRecord stubbed, against a copy of snail 0.5.7 in `test/legacy/snail`.
+
 The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
