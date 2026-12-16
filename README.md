@@ -86,6 +86,35 @@ Kept as it was:
 
 The tests run the old modules with ActiveRecord stubbed.
 
+### Messages (ported)
+
+`RadiantReader::Messages` holds the rules from the old `Message`, `MessageFunction` and `MessageReader` models, the notifier and the admin message page's send action. Messages and deliveries are passed in as anything with the old columns.
+
+- Functions: `FUNCTIONS` (welcome, invitation, group welcome, group invitation, password reset and activation), `function`, `add_function`, `humanize_function` and `function_description_key`.
+- Statuses: `STATUSES`, `status_name` and `published?`. `administrative?`, `administrative_listed?`, `ordinary_listed?` and `published_listed?` give the lists, where Hidden counts as published.
+- `errors`: a message needs a subject and a body.
+- `functional`: the message to send for a function, for the whole site or a group.
+- Who a message goes to: `possible_readers`, `delivered_reader_ids`, `delivered_to?`, `delivery_to` and `recipients`, for the page's options: everyone, those not yet sent it, inactive readers and selected groups.
+- Sending: `deliver` gives the readers whose send failed; `outcome` gives the page's notice, the new status and the groups to record.
+- `email`: the message email's sender, Reply-To, subject, layout and host, from the settings or the admin who wrote it.
+
+"Selected groups who are subscribed to newsletter" isn't here: NZFFA added it to its fork with group 211 in the code, and the membership manager ports it with its `membership.newsletter_group_id` setting.
+
+Five fixes, decided by Dean Satchell on 16 December 2026:
+
+- **Sent messages are marked Published.** The old send meant to, but assigned a local variable, so a group's message list and the `r:group:messages` tags never showed a sent message.
+- **Deliveries count up to now.** The old list of who a message was sent to stopped at the time the server last started, so sending to those not yet sent it went again to everyone sent since then.
+- **Every send is recorded.** Sending to everyone, inactive readers or those not yet sent it failed after the emails went out, because the page read the selected groups, so the send wasn't recorded. Those are now recorded with no groups.
+- **A group without its own message uses the site's.** For a function such as a group invitation, the old code failed when the group had no message of its own, though its comment said it fell back.
+- **The subject prefix and Reply-To are set.** The subject starts with the `email.prefix` setting, which is blank by default, and replies go to the sender address. The old notifier meant to set both but didn't.
+
+Kept as it was:
+
+- **Sending to no one says all deliveries failed.**
+- **Function names are compared exactly,** where the old database query could ignore case. The admin form only stores the standard names.
+
+The tests run the old models, notifier and send action with ActiveRecord and ActionMailer stubbed, and Radiant's `Status` (MIT), copied into `test/legacy/radiant`.
+
 The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
