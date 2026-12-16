@@ -18,6 +18,8 @@ Plugging extensions into Radiant on Rails 8 waits on radiant/radiant#467 (mounta
 4. Messages: message functions and statuses, who a message goes to, and delivery records.
 5. Radius tags: the reader, group and message tags, all kept.
 
+All five are ported.
+
 ### Accounts (ported)
 
 `RadiantReader::Accounts` holds the rules from the old `Reader` model. A reader is passed in as anything with the old columns, and finding, saving and signing in stay with the Rails layer.
@@ -114,6 +116,37 @@ Kept as it was:
 - **Function names are compared exactly,** where the old database query could ignore case. The admin form only stores the standard names.
 
 The tests run the old models, notifier and send action with ActiveRecord and ActionMailer stubbed, and Radiant's `Status` (MIT), copied into `test/legacy/radiant`.
+
+### Radius tags (ported)
+
+`RadiantReader::Tags` holds every tag from the old `ReaderTags`, `GroupTags` and `MessageTags` modules, 82 in all, with their attributes, plus the two old names that render their replacements (`r:truncate` and `r:recipient:edit_url`). `Tags.define_on` adds them to a Radius context. What they need from Rails, such as the reader signed in, finding readers and groups, the routes and the translations, comes from `tag.globals.reader_env`, which the engine will set; the module's comment lists what it answers.
+
+- Readers: `r:reader` and its fields, organisation and postal address, `r:if_reader`, `r:unless_reader`, `r:readers:each`, `r:reader_list`, `r:reader_welcome` and `r:reader:controls`.
+- Page access: `r:reader_access` and its `r:groups:each`.
+- Groups: `r:group` and its fields, home page, messages and subgroups.
+- Email messages: `r:site`, `r:recipient` and `r:sender` and their fields and links.
+- Messages on pages: `r:message` and its subject, body, address and link.
+- `r:truncated`, `r:reader_css` and `r:reader_js`.
+
+Five fixes, decided by Dean Satchell on 17 December 2026:
+
+- **What readers type is escaped.** Their names, email, description, address, phone and other fields, in the reader and recipient tags and the welcome greeting, show exactly as typed. Before, a reader could put HTML or script in their profile and it ran on other members' pages. Text that admins write, such as group names and message subjects, is unchanged.
+- **`r:reader_access` lists inherited groups**, the page's own and then those of the pages above it, each once, as pages now inherit them. Before, a page below a members-only page said "unrestricted".
+- **`r:sender:name` and `r:sender:address` show the sender.** They looked their values up under the wrong names, so they were always blank.
+- **`r:readers:each group="..."` lists that group's readers,** by its id or name. Before, it always showed an error.
+- **`r:truncated` with no `words`, `chars` or `length` keeps 30 words,** the reader helper's own default. Before, it showed all the text with "…" added.
+
+Two more changes, which need no decision:
+
+- **The looping tags join their results.** `r:readers:each`, `r:group:messages:each` and `r:reader_access`'s `r:groups:each` returned their list as it was, which Ruby 1.9 and later print in brackets and quotes, such as `["<li>Ann</li>", "<li>Bo</li>"]`. Radiant's own looping tags join theirs.
+- **`r:readers:each` checks its `by` and `order` attributes**, as `r:group:subgroups:each` does, instead of putting them straight into the database query. A wrong value still shows an error.
+
+Kept as it was, as decided:
+
+- **New readers' passwords are kept in plain text until they first log in,** so welcome emails can show them with `r:recipient:password`.
+- **`r:reader:postal_address` leaves an empty line for a missing first line, city, postcode or country.** It skips a missing second line or province.
+
+The tests render about 80 templates with Radius through the old modules and the port, with the same readers, groups, messages and pages (`test/support/tag_fixtures.rb`), and compare the results. The old modules run with ActiveRecord, ActionView and the routes stubbed, on a stand-in for Radiant's page context; `truncate` and `pagination_find_options` are copied there from Rails 2.3.18 and Radiant 1.1.4, both MIT licensed.
 
 The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
 

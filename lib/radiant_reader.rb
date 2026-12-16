@@ -4,6 +4,7 @@ require "radiant_reader/accounts"
 require "radiant_reader/groups"
 require "radiant_reader/permissions"
 require "radiant_reader/messages"
+require "radiant_reader/tags"
 
 # The reader extension's rules, ported to plain Ruby for Rails 8, part by
 # part. The old Radiant extension stays in app/ and lib/ until the port is
