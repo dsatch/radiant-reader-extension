@@ -40,17 +40,31 @@ module RadiantReader
     def restricted?(record_group_ids) = record_group_ids.any?
     def reader_visible?(record_group_ids) = record_group_ids.empty?
 
-    # A restricted page isn't cached.
+    # A restricted record isn't cached.
     def cache?(cacheable, record_group_ids) = cacheable && !restricted?(record_group_ids)
 
-    # The public site's check before showing a page, by its own groups
-    # only: :ok, or :login_required, :activation_required or
-    # :access_denied, in that order.
-    def page_access(page_group_ids, reader_group_ids, activated: false, admin: false)
-      return :ok unless restricted?(page_group_ids)
+    # Pages. One change (Dean, 16 Dec 2026): a page is protected by its own
+    # groups and those of every page above it, so a page below a
+    # members-only page is members-only too. A reader in any of those
+    # groups may see it. The old site went by the page's own groups alone,
+    # so pages below a restricted page were public unless they had groups
+    # of their own. chain: each page's own group ids, from the page up to
+    # the top: [own, parent's, grandparent's, ...].
+
+    def page_visible?(chain, reader_group_ids, admin: false) = visible?(page_group_ids(chain), reader_group_ids, admin:)
+    def page_listed?(chain, reader_group_ids) = listed?(page_group_ids(chain), reader_group_ids)
+    def page_restricted?(chain) = restricted?(page_group_ids(chain))
+    def page_reader_visible?(chain) = reader_visible?(page_group_ids(chain))
+    def page_cache?(cacheable, chain) = cache?(cacheable, page_group_ids(chain))
+
+    # The public site's check before showing a page: :ok, or
+    # :login_required, :activation_required or :access_denied, in that
+    # order, as before.
+    def page_access(chain, reader_group_ids, activated: false, admin: false)
+      return :ok unless page_restricted?(chain)
       return :login_required if reader_group_ids.nil?
       return :activation_required unless activated
-      return :access_denied unless visible?(page_group_ids, reader_group_ids, admin:)
+      return :access_denied unless page_visible?(chain, reader_group_ids, admin:)
 
       :ok
     end
@@ -71,11 +85,8 @@ module RadiantReader
     def group_id_list(record_group_ids) = record_group_ids.join(",")
     def parse_group_id_list(text) = text.split(/,\s*/)
 
-    # Pages also take their ancestors' groups (in group_ids, not in
-    # visible? or page_access). chain: each page's own group ids, from the
-    # page up to the top: [own, parent's, grandparent's, ...]. The old code
-    # gathered them recursively; the result is each group once, in this
-    # order.
+    # A page's groups with those of the pages above it, each once, in
+    # chain order (the old group_ids, which gathered them recursively).
     def page_group_ids(chain) = chain.flatten.uniq
     def inherited_group_ids(chain) = chain.drop(1).flatten.uniq
 

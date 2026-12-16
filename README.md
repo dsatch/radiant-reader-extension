@@ -71,14 +71,17 @@ The tests run the old model with ActiveRecord stubbed, against a copy of ancestr
 
 - `group_ids`: a record's groups, read by its base class (`Page` for every page type).
 - `visible?`: whether a reader may see a record, where admins see everything. `listed?` gives the lists, where being an admin doesn't count.
-- `page_access`: the public site's check, giving `:ok`, `:login_required`, `:activation_required` or `:access_denied`.
+- The page checks, by a page's groups with those of every page above it: `page_visible?`, `page_listed?`, `page_restricted?`, `page_reader_visible?`, `page_cache?` and `page_access`, the public site's check, giving `:ok`, `:login_required`, `:activation_required` or `:access_denied`.
 - Smaller helpers: `restricted?`, `reader_visible?`, `cache?` (restricted pages aren't cached), `single_group_id`, `permitted_readers`, `permit`, `group_id_list` and `parse_group_id_list`.
 - `page_group_ids` and `inherited_group_ids`: a page's groups, with those of the pages above it.
 - `attached_group_ids`, `inherited_groups`, `inherited_group?`, `group_inherited?` and `permission_for`: the admin permissions screen and its toggle.
 
-Kept as they were:
+One change, decided by Dean Satchell on 16 December 2026:
 
-- **Only a page's own groups protect it.** `visible?` and `page_access` look at those alone. A page below a restricted page is public unless it has groups of its own, though the admin permissions screen shows it as inherited.
+- **Pages inherit their ancestors' groups.** A page below a members-only page is members-only too. A reader in any of the page's own groups, or any group of a page above it, may see it, and admins see everything. The old site went by a page's own groups alone, so a page below a restricted page was public unless it had groups of its own, though the admin permissions screen showed it as inherited. The tests check the page rules against the old checks run on each page's inherited groups.
+
+Kept as it was:
+
 - **The admin screen and its toggle look up permissions by the page's own class name.** Permissions are stored as `Page`. So for a page of another type, such as an `ArchivePage`, the screen misses inherited groups. The toggle also makes a permission that the page's own groups never see.
 
 The tests run the old modules with ActiveRecord stubbed.

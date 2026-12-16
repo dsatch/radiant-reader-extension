@@ -127,6 +127,25 @@ class PermissionsTest < Minitest::Test
         r["permit"] = [10, 14, 99].map { |g| p2 = pg.dup; p2.groups = pg.groups.dup; p2.permit(Grp.new(g)); p2.groups.map(&:id) }
         out["pages"][id] = r
       end
+      # Second pass: each page given all its groups with its ancestors'
+      # (the old group_ids), then the old checks run again. This is the rule
+      # Dean chose: pages inherit.
+      inherited = pages.transform_values { |pg| pg.group_ids.map { Grp.new(_1) } }
+      pages.each { |id, pg| pg.groups = inherited[id] }
+      out["inherited"] = pages.to_h do |id, pg|
+        access = readers.map do |rd|
+          c = Controller.new; c.current_reader = rd; c.page = pg
+          begin
+            c.find_page("/x"); "ok"
+          rescue ReaderError::LoginRequired then "login_required"
+          rescue ReaderError::ActivationRequired then "activation_required"
+          rescue ReaderError::AccessDenied then "access_denied"
+          end
+        end
+        [id, { "groups" => pg.groups.map(&:id), "visible" => readers.map { pg.visible_to?(_1) }, "access" => access,
+               "listed" => readers.map { Page.visible_to(_1)[:conditions] },
+               "restricted" => pg.restricted?, "reader_visible" => pg.reader_visible?, "cache" => pg.cache? }]
+      end
       p = pages[1]; p.group_id_list = "10, 12,13"; out["parsed"] = $found; p.group_id_list = ""; out["parsed_empty"] = $found
       load File.join(root, "app/models/permission.rb")
       out["for"] = [pages[2], pages[4]].map { Permission.for(_1)[:conditions] }
@@ -147,7 +166,7 @@ class PermissionsTest < Minitest::Test
       ids = own_ids(id)
       READERS.each_with_index do |r, i|
         assert_equal old["visible"][i], P.visible?(ids, reader_ids(r), admin: r[3]), "page #{id}, reader #{i}"
-        assert_equal old["access"][i], P.page_access(ids, reader_ids(r), activated: r[2], admin: r[3]).to_s, "page #{id}, reader #{i}"
+        assert_equal old["access"][i], P.page_access([ids], reader_ids(r), activated: r[2], admin: r[3]).to_s, "page #{id}, reader #{i} (own groups)"
       end
       assert_equal old["restricted"], P.restricted?(ids)
       assert_equal old["reader_visible"], P.reader_visible?(ids)
@@ -233,10 +252,35 @@ class PermissionsTest < Minitest::Test
     assert_equal o["parsed_empty"], P.parse_group_id_list("")
   end
 
-  def test_children_are_not_protected_by_their_parents
-    # As before, only a page's own groups decide access: page 5 inherits
-    # groups 12 and 10 from ArchivePage 4, but anyone can see it.
-    assert_equal :ok, P.page_access(own_ids(5), nil), "page 5, under restricted ArchivePage 4, is public"
-    assert_equal [12, 10], P.inherited_group_ids(chain(5))
+  # Pages inherit (Dean, 16 Dec 2026): the page checks match the old
+  # checks run on each page's groups with its ancestors'.
+  def test_pages_inherit_their_ancestors_groups
+    o = results
+    PAGES.each do |id, _, _|
+      old = o["inherited"][id.to_s]
+      c = chain(id)
+      assert_equal old["groups"], P.page_group_ids(c), "page #{id}"
+      READERS.each_with_index do |r, i|
+        assert_equal old["visible"][i], P.page_visible?(c, reader_ids(r), admin: r[3]), "page #{id}, reader #{i}"
+        assert_equal old["access"][i], P.page_access(c, reader_ids(r), activated: r[2], admin: r[3]).to_s, "page #{id}, reader #{i}"
+        sql, *binds = Array(old["listed"][i])
+        rows = old["groups"].empty? ? [nil] : old["groups"]
+        assert_equal rows.any? { |g| g.nil? || (sql.include?("IN(") && binds.include?(g)) }, P.page_listed?(c, reader_ids(r)), "page #{id}, reader #{i}"
+      end
+      assert_equal old["restricted"], P.page_restricted?(c)
+      assert_equal old["reader_visible"], P.page_reader_visible?(c)
+      assert_equal old["cache"], P.page_cache?(true, c)
+    end
+    # Page 5, under ArchivePage 4 (groups 12 and 10), was public; now only
+    # those groups' members, and admins, may see it.
+    assert_equal :login_required, P.page_access(chain(5), nil)
+    assert_equal :access_denied, P.page_access(chain(5), [14], activated: true)
+    assert_equal :ok, P.page_access(chain(5), [12], activated: true)
+    assert_equal :ok, P.page_access(chain(5), [], activated: true, admin: true)
+    # Page 8 has its own group 11 and inherits 11 and 10: members of either.
+    assert_equal :ok, P.page_access(chain(8), [10], activated: true)
+    assert_equal :ok, P.page_access(chain(8), [11], activated: true)
+    # A top-level page with no groups stays public.
+    assert_equal :ok, P.page_access(chain(1), nil)
   end
 end
