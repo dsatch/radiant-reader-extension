@@ -15,6 +15,9 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = spec.homepage
 
   spec.add_dependency "csv"
+  spec.add_dependency "stringex", "~> 2.8"
+  # stringex requires ostruct, which Ruby 4.0 no longer includes, without declaring it.
+  spec.add_dependency "ostruct"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]

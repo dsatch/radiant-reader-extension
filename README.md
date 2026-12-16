@@ -41,6 +41,30 @@ Two changes, decided by Dean Satchell on 16 December 2026:
 
 The tests run the old model in a separate Ruby with ActiveRecord stubbed, against a copy of snail 0.5.7 in `test/legacy/snail`.
 
+### Groups (ported)
+
+`RadiantReader::Groups` holds the rules from the old `Group` and `Membership` models and the ancestry gem (1.2.4) that kept the group tree. A group is passed in as anything with the old columns.
+
+- `slug` and `slugify`: a new group without a slug gets one from its name.
+- `errors`: the save checks in the old order. These cover the ancestry format, a group under itself, a missing name or slug, and a name or slug already used.
+- The tree, in ancestry's format (the ids from the top down, joined by `/`): `ancestor_ids`, `parent_id`, `root_id`, `root?`, `depth`, `child_ancestry`, `ancestry_under`, `child?`, `descendant?` and `moved_ancestry` for the groups below one that moves.
+- `arrange`: the nested tree the admin pages and menus showed. `by_position` sorts children as the views did, and `options_from_tree` gives the indented group menus.
+- `directory` and `visible?`: the `reader.directory_visibility` setting for groups.
+- `filename`, `welcome` and `distinct`.
+
+Kept as they were:
+
+- **Ordering:** the tree is ordered by ancestry, not position. The views sorted each group's children by position, but not the top-level groups. The group menus weren't sorted at all.
+- **Deleting a group:** this deletes every group below it, but leaves their memberships.
+- **Admitting a reader twice:** this makes a second membership. Lists still show each reader once.
+
+Two changes:
+
+- **Slugs:** these come from today's stringex (2.8.6) instead of 1.3.3, as Dean decided on 16 December 2026. The two agree on ordinary names, and existing slugs are kept. They differ on dotted names, money and rare symbols. Like Radiant before it, stringex adds its methods to `String`; `stringex_lite` is loaded, which leaves out its ActiveRecord hooks.
+- **A group with no name:** this used to raise an error when its slug was made. Now the save checks report it.
+
+The tests run the old model with ActiveRecord stubbed, against a copy of ancestry 1.2.4 in `test/legacy/ancestry`.
+
 The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
