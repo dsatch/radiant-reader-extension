@@ -1,0 +1,20 @@
+require_relative "lib/radiant_reader/version"
+
+Gem::Specification.new do |spec|
+  spec.name        = "radiant_reader"
+  spec.version     = RadiantReader::VERSION
+  spec.authors     = [ "Dean Satchell" ]
+  spec.homepage    = "https://github.com/dsatch/radiant-reader-extension"
+  spec.summary     = "Site visitor accounts, groups and messages for Radiant CMS."
+  spec.description = "The Radiant reader extension, on its way to Rails 8."
+  spec.license     = "MIT"
+
+  spec.required_ruby_version = ">= 3.3"
+
+  spec.metadata["homepage_uri"]    = spec.homepage
+  spec.metadata["source_code_uri"] = spec.homepage
+
+  spec.files = Dir.chdir(File.expand_path(__dir__)) do
+    Dir["lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]
+  end
+end

@@ -6,6 +6,22 @@ It uses authlogic to handle sessions and provides complete interfaces both for t
 
 The visitors are referred to as 'readers' here. Readers never see the admin interface, but your site authors and admins are automatically given reader status.
 
+## Rails 8 port
+
+This `rails8` branch is porting the extension to Rails 8 as the `radiant_reader` gem. It starts from revision 2558b51 of jomz/radiant-reader-extension's `with_rails_lts` branch, which the Specialty Timbers NZ site runs.
+
+Plugging extensions into Radiant on Rails 8 waits on radiant/radiant#467 (mountable engines), so the rules are ported first, as plain Ruby with tests that run copies of the old code side by side, part by part:
+
+1. Reader accounts: validations, names, activation, who can see whom, search, postal address and vCard.
+2. Groups: the group tree, slugs, visibility, membership and welcome messages.
+3. Group permissions: which readers may see a page or other grouped record, including groups inherited from parent pages.
+4. Messages: message functions and statuses, who a message goes to, and delivery records.
+5. Radius tags: the reader, group and message tags, all kept.
+
+The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
+
+Run the tests with `bundle install` and `bundle exec rake`.
+
 ## Status
 
 Compatible with radiant 1, which is nearly out. You can use radiant edge to try this out. Expect a few point releases as radiant 1 is finalised.
