@@ -65,6 +65,24 @@ Two changes:
 
 The tests run the old model with ActiveRecord stubbed, against a copy of ancestry 1.2.4 in `test/legacy/ancestry`.
 
+### Group permissions (ported)
+
+`RadiantReader::Permissions` holds the rules from the old `GroupedModel` and `GroupedPage` modules, the `Permission` model and the site controller's page check. A permission ties a group to a page, message or other record, and is passed in as anything with `group_id`, `permitted_type` and `permitted_id`.
+
+- `group_ids`: a record's groups, read by its base class (`Page` for every page type).
+- `visible?`: whether a reader may see a record, where admins see everything. `listed?` gives the lists, where being an admin doesn't count.
+- `page_access`: the public site's check, giving `:ok`, `:login_required`, `:activation_required` or `:access_denied`.
+- Smaller helpers: `restricted?`, `reader_visible?`, `cache?` (restricted pages aren't cached), `single_group_id`, `permitted_readers`, `permit`, `group_id_list` and `parse_group_id_list`.
+- `page_group_ids` and `inherited_group_ids`: a page's groups, with those of the pages above it.
+- `attached_group_ids`, `inherited_groups`, `inherited_group?`, `group_inherited?` and `permission_for`: the admin permissions screen and its toggle.
+
+Kept as they were:
+
+- **Only a page's own groups protect it.** `visible?` and `page_access` look at those alone. A page below a restricted page is public unless it has groups of its own, though the admin permissions screen shows it as inherited.
+- **The admin screen and its toggle look up permissions by the page's own class name.** Permissions are stored as `Page`. So for a page of another type, such as an `ArchivePage`, the screen misses inherited groups. The toggle also makes a permission that the page's own groups never see.
+
+The tests run the old modules with ActiveRecord stubbed.
+
 The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
