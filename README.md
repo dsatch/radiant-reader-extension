@@ -12,7 +12,7 @@ This `rails8` branch is porting the extension to Rails 8 as the `radiant_reader`
 
 Plugging extensions into Radiant on Rails 8 waits on radiant/radiant#467 (mountable engines), so the rules are ported first, as plain Ruby with tests that run copies of the old code side by side, part by part:
 
-1. Reader accounts: validations, names, activation, who can see whom, search, postal address and vCard.
+1. Reader accounts: validations, names, activation, who can see whom, search and postal address.
 2. Groups: the group tree, slugs, visibility, membership and welcome messages.
 3. Group permissions: which readers may see a page or other grouped record, including groups inherited from parent pages.
 4. Messages: message functions and statuses, who a message goes to, and delivery records.
@@ -32,7 +32,12 @@ Plugging extensions into Radiant on Rails 8 waits on radiant/radiant#467 (mounta
 - `attributes_from_user` and `user_updates`: the columns a reader shares with its admin user, both ways.
 - `csv`: the directory download.
 
-"Blank" follows Rails 2.3: only ASCII whitespace counts, so a non-breaking space is content. One change: an email address with non-ASCII characters used to raise an error from the old pattern; it's now invalid. Password checks are ported, but hashing and sign-in wait for #467.
+"Blank" follows Rails 2.3: only ASCII whitespace counts, so a non-breaking space is content. Password checks are ported, but hashing and sign-in wait for #467.
+
+Two changes, decided by Dean Satchell on 16 December 2026:
+
+- Email addresses with non-ASCII characters, such as `kiri@whānau.nz`, are accepted when they're valid UTF-8 and otherwise fit the old pattern. The old pattern raised an error on them. ASCII addresses are judged as before.
+- vCards are dropped. The old code called `Vpim::Vcard::Maker`, which the vcard gem the site runs (0.2.16) doesn't define, so vCard downloads failed. The Rails layer leaves out the `.vcf` formats and links.
 
 The tests run the old model in a separate Ruby with ActiveRecord stubbed, against a copy of snail 0.5.7 in `test/legacy/snail`.
 

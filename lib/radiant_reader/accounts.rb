@@ -14,11 +14,13 @@ module RadiantReader
     USER_COLUMNS = %w[name email created_at password password_confirmation notes].freeze
 
     # The old RFC822 address pattern (lib/rfc822.rb, by Cal Henderson and
-    # Tim Fletcher, CC BY-SA 2.5), matched byte by byte as before.
+    # Tim Fletcher, CC BY-SA 2.5), matched byte by byte, with one change
+    # (Dean, 16 Dec 2026): it also accepts non-ASCII characters, which the
+    # old pattern crashed on. ASCII addresses are judged as before.
     EMAIL = begin
-      qtext = '[^\\x0d\\x22\\x5c\\x80-\\xff]'
-      dtext = '[^\\x0d\\x5b-\\x5d\\x80-\\xff]'
-      atom = '[^\\x00-\\x20\\x22\\x28\\x29\\x2c\\x2e\\x3a-\\x3c\\x3e\\x40\\x5b-\\x5d\\x7f-\\xff]+'
+      qtext = '[^\\x0d\\x22\\x5c]'
+      dtext = '[^\\x0d\\x5b-\\x5d]'
+      atom = '[^\\x00-\\x20\\x22\\x28\\x29\\x2c\\x2e\\x3a-\\x3c\\x3e\\x40\\x5b-\\x5d\\x7f]+'
       quoted_pair = '\\x5c[\\x00-\\x7f]'
       domain_literal = "\\x5b(?:#{dtext}|#{quoted_pair})*\\x5d"
       quoted_string = "\\x22(?:#{qtext}|#{quoted_pair})*\\x22"
@@ -106,8 +108,15 @@ module RadiantReader
       elsif email_reader && email_reader != own
         errors << [:email, :taken, {}]
       end
-      errors << [:email, :invalid, {}] unless reader.email.to_s.b.match?(EMAIL)
+      errors << [:email, :invalid, {}] unless valid_email?(reader.email)
       errors
+    end
+
+    # Whether an address fits the pattern. Non-ASCII characters must be
+    # valid UTF-8.
+    def valid_email?(email)
+      email = email.to_s.dup.force_encoding(Encoding::UTF_8)
+      email.valid_encoding? && email.b.match?(EMAIL)
     end
 
     def activated?(reader) = !inactive?(reader)

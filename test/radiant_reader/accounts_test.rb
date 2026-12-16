@@ -175,12 +175,12 @@ class AccountsTest < Minitest::Test
       assert_equal old["keeping"], [[true, false], [false, false], [false, true]].map { |nr, ch| !(nr || ch) }, "case #{i}"
       if old["email_ok"].is_a?(String)
         # The old pattern raised on a non-ASCII address (an error page on
-        # saving); it's now invalid.
+        # saving); it's now accepted when it's otherwise valid.
         assert_equal "Encoding::CompatibilityError", old["email_ok"]
         @raised = true
-        refute c["email"].to_s.b.match?(A::EMAIL)
+        assert A.valid_email?(c["email"]), c["email"]
       else
-        assert_equal old["email_ok"], c["email"].to_s.b.match?(A::EMAIL), "case #{i}: #{c["email"]}"
+        assert_equal old["email_ok"], A.valid_email?(c["email"]), "case #{i}: #{c["email"]}"
       end
     end
     assert @raised, "a case covers a non-ASCII address"
@@ -255,6 +255,15 @@ class AccountsTest < Minitest::Test
     assert_equal [[:password, :too_short, { count: 5 }]], check.(ok.dup.tap { _1.password = nil; _1.password_confirmation = nil })
     assert_equal [], check.(ok.dup.tap { _1.password = nil }, new_record: false), "an existing reader keeping their password"
     assert_equal [[:password, :too_short, { count: 5 }]], check.(ok.dup.tap { _1.password = "abc"; _1.password_confirmation = "abc" }, new_record: false, password_changed: true)
+  end
+
+  def test_non_ascii_email_addresses
+    assert A.valid_email?("jö@example.nz")
+    assert A.valid_email?("kiri@whānau.nz")
+    assert A.valid_email?("\"Tōkyō office\"@example.jp")
+    refute A.valid_email?("jö@")
+    refute A.valid_email?("j ö@example.nz")
+    refute A.valid_email?("j\xFF@example.nz".b), "not valid UTF-8"
   end
 
   def test_activation
