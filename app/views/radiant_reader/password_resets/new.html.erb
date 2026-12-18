@@ -1,0 +1,38 @@
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  &gt;
+  <%= t('reader_extension.reset_password').titlecase %>
+<% end %>
+<% content_for :title do %>
+  <%= t('reader_extension.reset_password').titlecase %>
+<% end %>
+<% content_for :form do %>
+  <p>
+    <%= t('reader_extension.password_reset_instructions') %>
+    <strong>
+      <%= t('reader_extension.password_reset_reassurance') %>
+    </strong>
+  </p>
+  <% if @error %>
+    <p class="haserror">
+      <%= @error %>
+    </p>
+  <% end %>
+  <div class="password_form">
+    <% email = current_reader.email if current_reader %>
+    <%= form_tag password_reset_path, class: 'friendly' do %>
+      <p>
+        <label for="email">
+          <%= t('reader_extension.your_email') %>
+        </label>
+        <br>
+        <%= text_field_tag 'email', email, class: 'titular' %>
+      </p>
+      <p>
+        <%= submit_tag t('reader_extension.send_reset_button') %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<%= yield :form %>

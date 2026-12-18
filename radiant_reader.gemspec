@@ -15,6 +15,7 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = spec.homepage
 
   spec.add_dependency "bcrypt", "~> 3.1"
+  spec.add_dependency "radiant_layouts", ">= 2.0.0.pre"
   spec.add_dependency "csv"
   spec.add_dependency "stringex", "~> 2.8"
   # stringex requires ostruct, which Ruby 4.0 no longer includes, without declaring it.

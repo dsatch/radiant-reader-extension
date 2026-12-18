@@ -148,7 +148,34 @@ Kept as it was, as decided:
 
 The tests render about 80 templates with Radius through the old modules and the port, with the same readers, groups, messages and pages (`test/support/tag_fixtures.rb`), and compare the results. The old modules run with ActiveRecord, ActionView and the routes stubbed, on a stand-in for Radiant's page context; `truncate` and `pagination_find_options` are copied there from Rails 2.3.18 and Radiant 1.1.4, both MIT licensed.
 
-The Rails layer comes after #467: accounts, sessions, activation, password resets and the admin pages. The old extension stays in `app/` and `lib/` until then, as the source the tests compare against.
+### Rails layer (started)
+
+The Rails layer didn't wait for #467. It builds on [dsatch/radiant's `integration` branch](https://github.com/dsatch/radiant/tree/integration), which merges the open Radiant pull requests it needs, under `RadiantReader`, so a later namespacing change is mostly renames. So far:
+
+- **The engine and tables.** One migration creates the reader's tables on a new site and leaves an existing site's alone.
+- **Models.** Groups, memberships and permissions; the Reader, whose passwords use bcrypt, with old authlogic hashes checked and replaced at the next sign-in; and messages, sent as Radiant pages in the message's layout, with the reader's tags on Radiant's pages.
+- **Signing in, activation and password reset**, at the old addresses (`/account/login`, `/account/activate/:id/:code`, `/account/repassword/:id/:code` and the rest), with every old route named as before. The pages render in the Radiant layout the `reader.layout` setting names, through the [radiant_layouts](https://github.com/dsatch/radiant-share-layouts-extension) gem, with the old Haml views rewritten in ERB, as Radiant's are.
+
+Signing in no longer uses authlogic. `RadiantReader::ReaderSession` follows authlogic 2.1's rules for readers, and a test runs authlogic 2.1.11's own session modules (copied into `test/legacy/authlogic`, MIT licensed) side by side with it:
+
+- by nickname or email address and password, with errors on the field, worded by the locale file;
+- 50 failures in a row lock the reader out for two hours from the last attempt;
+- a sign-in counts the login, keeps the last and current sign-in times and addresses, and renews the activation and password reset links' token;
+- the reader is remembered in the session and in a cookie, for three months with "remember me" (the activation and reset links' token is also renewed on each request a signed-in reader makes, as authlogic did, since recording `last_request_at` saves the reader);
+- HTTP basic authentication works, and so does a feed's single access token, for that request;
+- every request records `last_request_at`;
+- an admin user signed in to Radiant is signed in as their reader, and signing out signs them out of Radiant too.
+
+Four changes from the old behaviour, decided by Dean on 19 December 2026:
+
+- **A failed sign-in says so.** A wrong password and an unknown nickname or email get the same message, "we don't recognise that combination", with the forgotten-password link, so the page doesn't say which addresses have accounts. Missing details and the lockout show their own messages. The old form highlighted the field and showed no text. (The highlighted field still differs between the two, as before.)
+- **The signed-out greeting shows.** Both the account controls and `r:reader_welcome` asked for a translation that didn't exist. They now use the existing "Welcome! To take part, please log in or register.", and "please log in." alone when registration is off (where the tag used to show nothing).
+- **An admin's reader is signed in once**, when no reader or a different one is signed in. The old code signed them in again on every request, counting a login each time.
+- **The cookie is hidden from page scripts** (httponly), sent only over HTTPS when the site is served over HTTPS, and not sent with other sites' requests (SameSite=Lax).
+
+Each page is also rendered twice in the tests, with the new views and with copies of the old Haml views, and the two compared. Two changes Rails 8 makes for us: the inline sign-in and account controls answer JavaScript requests only from the site's own scripts, and Gravatars are gone: readers will upload their own photos instead, optional, with their initials when there's none and admins able to remove one (Dean, 19 December 2026). Until then the `person` part is empty.
+
+The account pages (registration, profile, directory, dashboard, preferences) and the admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
 
@@ -237,7 +264,7 @@ The laying-out is achieved by defining lots of fake page parts in the reader vie
 * `<r:content part="breadhead" />` is a more minimal breadcrumb trail that omits the present page and is suitable for use above the page title
 * `<r:content part="controls" />` will show a standard 'hello [name]' block with login and logout and so on, but only on an uncached page. If the page is cached it will render an empty div with class 'remote_controls' that you can populate with javascipt. An ajax call to `/reader_session/show` will return the same controls block.
 * `<r:content part="signals" />` will render any confirmation or error flashes. Not suitable for cached pages.
-* `<r:content part="person" />` will render a gravatar and link for the current reader
+* `<r:content part="person" />` rendered a gravatar and link for the current reader; in the Rails 8 port it's empty until readers can upload photos
 
 You don't really need anything but the main title and content tags:
 

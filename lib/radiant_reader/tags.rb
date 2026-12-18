@@ -250,8 +250,11 @@ module RadiantReader
           welcome << e.t("reader_extension.navigation.activate")
         end
         %(<div class="controls"><p>) + welcome + %(</p></div>)
-      elsif e.allow_registration?
-        %(<div class="controls"><p>#{e.t('reader_extension.navigation.welcome_please_log_in', login_url: e.url(:reader_login_url), register_url: e.url(:new_reader_url))}</p></div>)
+      else
+        # Fix: the old key, navigation.welcome_please_log_in, didn't exist,
+        # and nothing showed without registration (Dean, 19 Dec 2026).
+        greeting = e.allow_registration? ? "welcome_please_log_in" : "welcome_please_log_in_only"
+        %(<div class="controls"><p>#{e.t("reader_extension.#{greeting}", login_url: e.url(:reader_login_url), register_url: e.url(:new_reader_url))}</p></div>)
       end
     end
 

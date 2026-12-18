@@ -91,15 +91,12 @@ module RadiantReader
       assert_equal "Waikato news", html(m.reload.preview(ann))
     end
 
-    test "links that need the account pages say so" do
+    test "links to the account pages are the reader's routes" do
       ann = reader("Ann Smith")
-      m = new_message("<a href=\"<r:recipient:activation_url />\">activate</a>")
-      error = assert_raises(TagEnvironment::NotYetAvailable) { m.preview(ann) }
-      assert_match "activate_me_url", error.message
-      assert_match "account pages", error.message
-      refute m.deliver_to(ann), "a failed send gives false"
-      refute m.delivered_to?(ann)
-      assert_empty ActionMailer::Base.deliveries
+      m = new_message("<r:recipient:activation_url /> <r:recipient:repassword_url /> <r:site:login_url />")
+      ann.reload
+      assert_match %r{\Ahttps?://[^/]+/account/activate/#{ann.id}/\S+ https?://[^/]+/account/repassword/#{ann.id}/\S+ https?://[^/]+/account/login\z},
+                   html(m.preview(ann))
     end
 
     test "deliver sends to each reader, records it and publishes the message" do

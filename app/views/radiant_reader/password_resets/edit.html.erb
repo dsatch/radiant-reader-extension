@@ -1,0 +1,83 @@
+<% content_for :form do %>
+  <% if @reader %>
+    <%= form_for @reader, url: password_reset_path, method: :put, html: { class: 'friendly', autocomplete: "off" } do |f| %>
+      <% if @reader.errors.any? %>
+        <p class="errornote">
+          <strong>
+            <%= t('reader_extension.sorry').titlecase %>
+            <%= t('reader_extension.form_problem') + '.' %>
+          </strong>
+        </p>
+        <%= error_messages_except @reader, [:password, :password_confirmation] %>
+      <% end %>
+      <%= hidden_field_tag :id, params[:id] %>
+      <%= hidden_field_tag :confirmation_code, @reader.perishable_token %>
+      <p>
+        <%= f.label :password, t('reader_extension.new_password'), class: 'required' %>
+        <br>
+        <%= f.password_field :password, class: 'titular' %>
+      </p>
+      <p>
+        <%= f.label :password_confirmation, t('reader_extension.confirm_password'), class: 'required' %>
+        <br>
+        <%= f.password_field :password_confirmation, class: 'titular' %>
+      </p>
+      <p>
+        <%= f.submit t('reader_extension.set_new_password') %>
+      </p>
+      <p>
+        <%= t('reader_extension.password_not_yet_changed', url: reader_login_url).html_safe %>
+      </p>
+    <% end %>
+  <% else %>
+    <%= form_tag edit_password_reset_path, method: 'GET', class: 'friendly', autocomplete: "off" do %>
+      <%= hidden_field_tag :id, params[:id] %>
+      <p>
+        <label for="confirmation_code">
+          <%= t('reader_extension.confirmation_code') %>
+        </label>
+        <br>
+        <%= text_field_tag 'confirmation_code', '', class: 'titular' %>
+      </p>
+      <p>
+        <%= submit_tag t('reader_extension.continue') %>
+      </p>
+    <% end %>
+    <ul class="actions">
+      <li>
+        <%= link_to t("reader_extension.restart_password_change"), new_password_reset_url %>
+      </li>
+    </ul>
+  <% end %>
+<% end %>
+<% content_for :title do %>
+  <% if @reader %>
+    <%= t('reader_extension.change_password') %>
+  <% else %>
+    <%= t('reader_extension.enter_code') %>
+  <% end %>
+<% end %>
+<% content_for :introduction do %>
+  <div class="introduction">
+    <% if @reader %>
+      <p>
+        <strong>
+          <%= t('reader_extension.hello').titlecase %>
+          <%= @reader.preferred_name + '!' %>
+        </strong>
+        <%= t('reader_extension.new_password_instructions') %>
+      </p>
+    <% else %>
+      <p class="errornote">
+        <%= t('reader_extension.sorry_reset_not_found') %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  &gt;
+  <%= t('reader_extension.reset_password') %>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<%= yield :form %>

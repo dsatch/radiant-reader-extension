@@ -1,0 +1,41 @@
+<% content_for :instructions do %>
+  <% if current_reader && current_reader.activated? %>
+    <p>
+      <%= t("reader_extension.activation_complete") %>
+    </p>
+    <% if session[:return_to] %>
+      <p>
+        <%= link_to t("reader_extension.return_to_page"), session[:return_to] %>
+      </p>
+    <% end %>
+  <% else %>
+    <div class="activation">
+      <% if @error %>
+        <p class="errornotice">
+          <%= @error %>
+        </p>
+      <% end %>
+      <p>
+        <%= t('reader_extension.thanks_and_activation_instructions') %>
+      </p>
+      <p>
+        <%= link_to(t("reader_extension.resend_activation"), new_reader_activation_url) + '.' %>
+      </p>
+    </div>
+  <% end %>
+<% end %>
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.Home'), '/' %>
+  &gt;
+  <%= t('reader_extension.activate_account') %>
+<% end %>
+<% content_for :title do %>
+  <% if current_reader && current_reader.activated? %>
+    <%= t('reader_extension.hello').titlecase %>
+    <%= current_reader.preferred_name %>
+  <% else %>
+    <%= t('reader_extension.activation_sent') %>
+  <% end %>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<%= yield :instructions %>

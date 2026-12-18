@@ -3,8 +3,7 @@ module RadiantReader
   # are in RadiantReader::Accounts (names, checks, directory, addresses)
   # and RadiantReader::Passwords; this class finds and saves.
   #
-  # Not here yet: signing in (Reader.current, sessions), which comes with
-  # the account pages. The imported scope is
+  # Signing in is RadiantReader::ReaderSession. The imported scope is
   # left out: its old_id column is NZFFA's, not the reader's. vCards were
   # dropped (Dean, 16 Dec 2026).
   class Reader < ActiveRecord::Base
@@ -53,6 +52,12 @@ module RadiantReader
       if password_changed? && password.to_s.bytesize > Passwords::MAX_BYTES
         errors.add(:password, :too_long, count: Passwords::MAX_BYTES)
       end
+    end
+
+    # The reader signed in for this request (see Current).
+    def self.current = Current.reader
+    def self.current=(reader)
+      Current.reader = reader
     end
 
     def self.group_ids_of(groups) = groups.map { _1.is_a?(Group) ? _1.id : _1 }

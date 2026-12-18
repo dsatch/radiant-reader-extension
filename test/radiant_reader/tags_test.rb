@@ -50,8 +50,6 @@ class TagsTest < Minitest::Test
     ["open", 1, true, "<r:reader:controls/>"],
     ["open", 3, true, "<r:reader:controls/>"],
     ["open", 2, true, "<r:reader:controls/>", [:escape]],
-    ["open", nil, true, "<r:reader:controls/>|<r:reader_welcome/>"],
-    ["open", nil, false, "<r:reader_welcome/>"],
     ["cached", 1, true, "<r:reader_welcome/>"],
     ["rails", 1, true, "<r:reader_welcome/>"],
     ["open", 1, true, "<r:reader id=\"3\"><r:reader:controls/><r:reader:name/></r:reader>"],
@@ -116,6 +114,8 @@ class TagsTest < Minitest::Test
     bad_by: ["open", 1, true, "<r:readers:each by=\"phone\">x</r:readers:each>"],
     bad_order: ["open", 1, true, "<r:readers:each order=\"sideways\">x</r:readers:each>"],
     site_outside_email: ["open", 1, true, "<r:site>[in]</r:site>|<r:site:name/>|<r:site:login_url/>"],
+    signed_out_controls: ["open", nil, true, "<r:reader:controls/>|<r:reader_welcome/>"],
+    signed_out_closed: ["open", nil, false, "<r:reader_welcome/>"],
     truncated: ["open", 1, true, "<r:truncated>#{(1..35).map { "w#{_1}" }.join(' ')}</r:truncated>|<r:truncated>a b</r:truncated>"]
   }.freeze
 
@@ -437,6 +437,18 @@ class TagsTest < Minitest::Test
     assert_equal "<div><strong>`by' attribute of `each' tag must be set to a valid field name</strong></div>", render(*FIXES[:bad_by]).first
     assert_match(/SQL syntax near 'SIDEWAYS'/, old_fix(:bad_order))
     assert_equal %(<div><strong>`order' attribute of `each' tag must be set to either "asc" or "desc"</strong></div>), render(*FIXES[:bad_order]).first
+  end
+
+  # Dean, 19 Dec 2026: the signed-out greeting uses the locale text that
+  # exists (the old key, under navigation, didn't), and asks only for a
+  # log-in when registration is off, where the old tag showed nothing.
+  def test_signed_out_controls_use_the_existing_greeting
+    greeting = "T(reader_extension.%swelcome_please_log_in;login_url=URL(reader_login_url);register_url=URL(new_reader_url))"
+    assert_equal %(|<div class="controls"><p>#{format(greeting, 'navigation.')}</p></div>), old_fix(:signed_out_controls)
+    assert_equal %(|<div class="controls"><p>#{format(greeting, '')}</p></div>), render(*FIXES[:signed_out_controls]).first
+    assert_equal "", old_fix(:signed_out_closed), "the old tag showed nothing"
+    assert_equal %(<div class="controls"><p>T(reader_extension.welcome_please_log_in_only;login_url=URL(reader_login_url);register_url=URL(new_reader_url))</p></div>),
+                 render(*FIXES[:signed_out_closed]).first
   end
 
   def test_site_is_radiants_outside_email

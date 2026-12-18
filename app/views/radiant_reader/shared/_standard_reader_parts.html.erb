@@ -1,0 +1,23 @@
+<%# The old person part showed the reader's Gravatar. It's left empty until readers can upload their own photos. %>
+<% content_for :section_navigation do %>
+  <%= link_to t('reader_extension.navigation.readers'), readers_url, class: 'section' %>
+  <% if current_reader %>
+    <%= link_to t('reader_extension.navigation.dashboard'), reader_dashboard_url %>
+    <%= link_to t('reader_extension.navigation.directory'), reader_index_url %>
+    <%= link_to t('reader_extension.navigation.profile'), reader_profile_url %>
+    <%= link_to t('reader_extension.navigation.account'), reader_account_url %>
+    <%= link_to t('reader_extension.navigation.log_out'), reader_logout_url %>
+  <% end %>
+  <% if Radiant::Config['reader.help_url'] %>
+    <%= link_to t('reader_extension.navigation.help'), Radiant::Config['reader.help_url'] %>
+  <% end %>
+<% end %>
+<% content_for :controls do %>
+  <%= render partial: 'radiant_reader/accounts/controls' %>
+<% end %>
+<% content_for :signals do %>
+  <%= render partial: 'radiant_reader/accounts/flasher' %>
+<% end %>
+<% content_for :welcome do %>
+  <%= t("reader_extension.welcome", name: current_reader.name) if current_reader %>
+<% end %>

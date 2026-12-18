@@ -1,0 +1,15 @@
+<% content_for :title do %>
+  <%= t('reader_extension.reset_message_sent') %>
+<% end %>
+<% content_for :instructions do %>
+  <p>
+    <%= t('reader_extension.reset_message_instructions') %>
+  </p>
+  <% content_for :breadcrumbs do %>
+    <%= link_to t('reader_extension.home').titlecase, '/' %>
+    &gt;
+    <%= t('reader_extension.reset_password') %>
+  <% end %>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<%= yield :instructions %>

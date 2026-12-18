@@ -1,6 +1,7 @@
 # Radiant loads this itself before the gems; required here too so the
 # gem can load on its own.
 require "radiant/extension"
+require "radiant_layouts"
 
 module RadiantReader
   # The reader extension as a Radiant extension (Rails engine). Its models,
@@ -25,9 +26,33 @@ module RadiantReader
     # - The reader's Radius tags are added to ::Page, as Radiant's extension
     #   docs describe. MessagePage is a ::Page, rendered with ::Layout.
     #   Outside email, its r:site calls Radiant's own (TagEnvironment#radiant_tag).
+    # - Every Radiant controller (::ApplicationController) knows the
+    #   signed-in reader (RadiantReader::ControllerExtensions), and the
+    #   reader's own controllers are Radiant ones, using its admin sign-in
+    #   (current_user, skip_login_required) and pagination.
+    # - The reader's routes go ahead of Radiant's, since Radiant's last route
+    #   serves every other address as a page. Radiant has no way yet for an
+    #   extension to add routes, so the engine is mounted at the root from
+    #   here.
+    # - Its pages render in Radiant layouts with the radiant_layouts gem.
+    initializer "radiant_reader.routes" do |app|
+      app.routes.prepend { mount RadiantReader::Engine, at: "/" }
+    end
+
     config.to_prepare do
       ::User.include(RadiantReader::UserLink) unless ::User < RadiantReader::UserLink
+      unless ::ApplicationController < RadiantReader::ControllerExtensions
+        ::ApplicationController.include(RadiantReader::ControllerExtensions)
+      end
       RadiantReader::Tags.define_on_page(::Page) { |page| RadiantReader::TagEnvironment.new(page) }
+    end
+
+    # A path setting for the routes, or its default if it's blank or the
+    # settings table isn't there yet (as when a new site is set up).
+    def self.path_setting(key, default)
+      Radiant::Config[key].presence || default
+    rescue ActiveRecord::ActiveRecordError
+      default
     end
   end
 end
