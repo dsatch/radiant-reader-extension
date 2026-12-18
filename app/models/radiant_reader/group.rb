@@ -1,0 +1,101 @@
+module RadiantReader
+  # A group of readers, from the old app/models/group.rb. The rules (slug,
+  # checks, tree, menus) are in RadiantReader::Groups; this class finds and
+  # saves. The tree is the old ancestry column, kept without the ancestry
+  # gem.
+  #
+  # Not here yet, waiting for the models they use: readers and members
+  # (Reader), messages and send_welcome_to (Message), visible_to (the
+  # reader.directory_visibility setting) and the per-class retrieval
+  # methods (pages, page_permissions).
+  class Group < ActiveRecord::Base
+    # Radiant's models, which the reader links to.
+    belongs_to :created_by, class_name: "::User", optional: true
+    belongs_to :updated_by, class_name: "::User", optional: true
+    belongs_to :homepage, class_name: "::Page", optional: true
+
+    has_many :permissions, dependent: :destroy
+    has_many :memberships
+
+    default_scope { order(:position) }
+
+    scope :with_home_page, -> { where.not(homepage_id: nil).includes(:homepage) }
+    scope :subscribable, -> { where(public: true) }
+    scope :unsubscribable, -> { where(public: false) }
+    scope :find_these, ->(ids) { where(id: [ids].flatten.compact) }
+    # Was Group.except, which now means something else in Rails; Rails'
+    # own excluding does the same for records. This takes groups or ids.
+    scope :except_groups, ->(groups) { where.not(id: [groups].flatten.compact.map { _1.try(:id) || _1 }) }
+    scope :containing, ->(reader) { joins(:memberships).where(memberships: { reader_id: reader.id }).distinct }
+    scope :attached_to, lambda { |objects|
+      pairs = objects.map { |o| Permission.where(permitted_type: o.class.name, permitted_id: o.id) }
+      where(id: pairs.inject { |all, one| all.or(one) }&.select(:group_id) || none)
+    }
+
+    before_validation { self.slug = Groups.slug(slug:, name:) }
+    validate do
+      others = self.class.unscoped.where.not(id:)
+      Groups.errors(self, name_taken: others.exists?(name:), slug_taken: others.exists?(slug:)).each do |field, error, options|
+        errors.add(field, error, **options)
+      end
+    end
+    before_update :move_descendants, if: :ancestry_changed?
+    before_destroy :destroy_descendants
+
+    # Group.arrange: the groups (or a relation's) as a nested hash.
+    def self.arrange = Groups.arrange(all.to_a)
+
+    def members = memberships # until Reader arrives
+    def url = homepage&.url
+    def filename = Groups.filename(self)
+    def permission_for(object) = permissions.find_by(permitted_type: object.class.name, permitted_id: object.id)
+    def membership_for(reader) = memberships.find_by(reader_id: reader.id)
+
+    # The tree, as the ancestry gem gave it.
+
+    def ancestor_ids = Groups.ancestor_ids(ancestry)
+    def parent_id = Groups.parent_id(ancestry)
+    def root_id = Groups.root_id(id, ancestry)
+    def root? = Groups.root?(ancestry)
+    def depth = Groups.depth(ancestry)
+    def child_ancestry = Groups.child_ancestry(id, ancestry_in_database)
+
+    def parent_id=(parent_id)
+      self.parent = parent_id.presence && self.class.unscoped.find(parent_id)
+    end
+
+    def parent=(parent)
+      self.ancestry = parent && Groups.ancestry_under(parent.id, parent.ancestry_in_database)
+    end
+
+    def parent = parent_id && self.class.unscoped.find_by(id: parent_id)
+    def root = root_id == id ? self : self.class.unscoped.find_by(id: root_id)
+    def ancestors = self.class.where(id: ancestor_ids)
+    def path = self.class.where(id: ancestor_ids + [id])
+    def children = self.class.where(ancestry: child_ancestry)
+    def descendants = self.class.where(ancestry: child_ancestry).or(self.class.where("ancestry LIKE ?", "#{child_ancestry}/%"))
+    def subtree = self.class.where(id:).or(descendants)
+
+    private
+
+    def move_descendants
+      old_child_ancestry = Groups.child_ancestry(id, ancestry_in_database)
+      self.class.unscoped.where(ancestry: old_child_ancestry)
+        .or(self.class.unscoped.where("ancestry LIKE ?", "#{old_child_ancestry}/%")).each do |descendant|
+        moved = Groups.moved_ancestry(descendant.ancestry, old_child_ancestry:, id:, new_ancestry: ancestry)
+        descendant.update_column(:ancestry, moved)
+      end
+    end
+
+    # As the ancestry gem did: every group below is destroyed, each without
+    # its own tree callbacks, since this already reaches them all.
+    def destroy_descendants
+      return if @destroying_as_descendant || Groups::ORPHAN_STRATEGY != :destroy
+
+      descendants.unscope(:order).each do |descendant|
+        descendant.instance_variable_set(:@destroying_as_descendant, true)
+        descendant.destroy
+      end
+    end
+  end
+end

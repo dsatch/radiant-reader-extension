@@ -20,6 +20,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "ostruct"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    Dir["lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]
+    Dir["{app,config,db}/**/*", "lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]
   end
 end

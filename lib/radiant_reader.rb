@@ -7,7 +7,16 @@ require "radiant_reader/messages"
 require "radiant_reader/tags"
 
 # The reader extension's rules, ported to plain Ruby for Rails 8, part by
-# part. The old Radiant extension stays in app/ and lib/ until the port is
-# done, as the source the tests compare against.
+# part, and the Rails engine that uses them inside Radiant. The old Radiant
+# extension stays in legacy/ until the port is done, as the source the
+# tests compare against.
 module RadiantReader
+  # The reader's tables keep their old names (readers, groups, ...), so
+  # existing sites keep their data. Defined before the engine's
+  # isolate_namespace, which would otherwise prefix them radiant_reader_.
+  def self.table_name_prefix = ""
 end
+
+# The engine only loads inside a Rails app (Radiant); the rules above work
+# without Rails.
+require "radiant_reader/engine" if defined?(Rails::Engine)
