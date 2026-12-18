@@ -4,8 +4,8 @@ module RadiantReader
   # saves. The tree is the old ancestry column, kept without the ancestry
   # gem.
   #
-  # Not here yet: send_welcome_to, which comes with sending messages, and
-  # pages and page_permissions, with group permissions on pages.
+  # Not here yet: pages and page_permissions, with group permissions on
+  # pages.
   class Group < ActiveRecord::Base
     # Radiant's models, which the reader links to.
     belongs_to :created_by, class_name: "::User", optional: true
@@ -68,6 +68,15 @@ module RadiantReader
 
     def members = readers
     def admit(reader) = readers << reader
+
+    # A group's welcome goes to an activated reader, and only when the group
+    # has its own group_welcome message (Groups.welcome).
+    def send_welcome_to(reader)
+      return unless reader.activated?
+
+      message = Message.belonging_to(self).for_function("group_welcome").first
+      Groups.welcome(reader_activated: true, group_welcome_message: message)&.deliver_to(reader)
+    end
     def url = homepage&.url
     def filename = Groups.filename(self)
     def permission_for(object) = permissions.find_by(permitted_type: Permission.stored_type(object), permitted_id: object.id)

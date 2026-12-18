@@ -74,6 +74,29 @@ module RadiantReader
 
     def self.names = (DEFINITIONS.keys + DEPRECATED.keys).sort
 
+    # Renders one tag, as define_on does.
+    def self.call(name, tag)
+      if (block = DEFINITIONS[name])
+        block.call(tag)
+      else
+        substitute = DEPRECATED.fetch(name)
+        env(tag).warn("Deprecated radius tag <r:#{name}> Please use <r:#{substitute}> instead.")
+        tag.render(substitute, tag.attr.dup, &tag.block)
+      end
+    end
+
+    # Adds every tag to a Radiant page class, as Radiant's docs say an
+    # extension should: each becomes a "tag:name" method, which Radiant's
+    # PageContext finds. env_for(page) gives the page's TagEnvironment.
+    def self.define_on_page(page_class, &env_for)
+      names.each do |name|
+        page_class.send(:define_method, "tag:#{name}") do |tag|
+          tag.globals.reader_env ||= env_for.call(self)
+          RadiantReader::Tags.call(name, tag)
+        end
+      end
+    end
+
     def self.env(tag) = tag.globals.reader_env
 
     # Fix: what a reader typed shows as typed. nil stays nil, as the tags

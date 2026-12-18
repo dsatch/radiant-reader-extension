@@ -2,10 +2,7 @@ module RadiantReader
   # A message to readers, from the old app/models/message.rb. The rules are
   # in RadiantReader::Messages.
   #
-  # Not here yet: sending (deliver, deliver_to, preview) and the mailer,
-  # which render the message's Radius tags (such as <r:recipient:name />)
-  # in its Radiant layout, so they come with the reader's tags in Radiant's
-  # page rendering and the layouts extension. The old Message.except scope
+  # Sending is ReaderNotifier's: see deliver_to. The old Message.except scope
   # isn't ported: it filtered on groups.id, which a message query doesn't
   # have, and nothing used it.
   class Message < ActiveRecord::Base
@@ -99,6 +96,43 @@ module RadiantReader
 
     def record_delivery(reader)
       MessageReader.find_or_create_by!(message_id: id, reader_id: reader.id).update!(sent_at: Time.current)
+    end
+
+    # Sending.
+
+    # Sends the message to each reader and gives those it failed for.
+    # Fix (Dean, 16 Dec 2026): the message is marked published unless every
+    # send failed; the old method meant to, but changed nothing.
+    def deliver(readers)
+      failures = []
+      list = readers.respond_to?(:find_each) ? readers.find_each : readers
+      count = 0
+      list.each do |reader|
+        count += 1
+        failures << reader unless deliver_to(reader)
+      end
+      published! unless Messages.outcome(failures: failures.size, readers: count)[:notice] == :all_failed
+      failures
+    end
+
+    # Sends the message to one reader and records it. A failure is logged
+    # and gives false, as before. sender is unused, as it was.
+    def deliver_to(reader, sender = nil)
+      ReaderNotifier.reader_message(reader, self, sender).deliver_now
+      record_delivery(reader)
+      true
+    rescue StandardError => e
+      Rails.logger.warn "@@  delivery failed: #{e.inspect}"
+      false
+    end
+
+    # The email as it would go to a reader (the first who could receive it,
+    # or a reader for the admin signed in, made if need be, as before),
+    # without sending it. It's built straight away, as the old one was, so
+    # a tag that can't be rendered raises here.
+    def preview(reader = nil)
+      reader ||= possible_readers.first || Reader.for_user(::UserActionObserver.current_user)
+      ReaderNotifier.reader_message(reader, self).message
     end
 
     def delivered_to?(reader) = deliveries.exists?(reader_id: reader.id)

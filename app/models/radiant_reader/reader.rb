@@ -3,10 +3,8 @@ module RadiantReader
   # are in RadiantReader::Accounts (names, checks, directory, addresses)
   # and RadiantReader::Passwords; this class finds and saves.
   #
-  # Not here yet: activation (activate!) and the welcome, activation,
-  # invitation and password reset messages and group welcomes, which come
-  # with sending messages, and signing in (Reader.current,
-  # sessions), which comes with the account pages. The imported scope is
+  # Not here yet: signing in (Reader.current, sessions), which comes with
+  # the account pages. The imported scope is
   # left out: its old_id column is NZFFA's, not the reader's. vCards were
   # dropped (Dean, 16 Dec 2026).
   class Reader < ActiveRecord::Base
@@ -163,6 +161,32 @@ module RadiantReader
     def inactive? = Accounts.inactive?(self)
     def newly_activated? = !!newly_activated
 
+    # Activating sends the welcome message and each group's welcome.
+    def activate!
+      self.activated_at = Accounts.activation_time
+      self.newly_activated = true
+      save!
+      send_welcome_message
+      send_group_welcomes
+    end
+
+    %i[activation invitation welcome password_reset].each do |function|
+      define_method(:"send_#{function}_message") { send_functional_message(function) }
+    end
+
+    def send_group_invitation_message(group = nil) = send_functional_message("group_invitation", group)
+
+    # Sends the message for a function: the group's own, or the site's (see
+    # Message.functional). The emailed link's token is renewed first. With
+    # no such message it raises, as before; a failed send gives false.
+    def send_functional_message(function, group = nil)
+      reset_perishable_token!
+      message = Message.functional(function, group)
+      raise StandardError, "No #{function} message could be found" unless message
+
+      message.deliver_to(self)
+    end
+
     def is_user? = !user.nil?
     def is_admin? = is_user? && user.admin?
 
@@ -184,6 +208,8 @@ module RadiantReader
     end
 
     private
+
+    def send_group_welcomes = groups.each { |group| group.send_welcome_to(self) }
 
     def combine_names
       self.name, self.forename, self.surname =
