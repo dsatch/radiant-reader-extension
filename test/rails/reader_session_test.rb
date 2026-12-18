@@ -112,6 +112,18 @@ module RadiantReader
       end
     end
 
+    # The same as authlogic, apart from the decided change: finding the
+    # signed-in reader no longer renews the token in their emailed links
+    # (Dean, 19 Dec 2026). A failed attempt still saves the failure count,
+    # and so still renews it, as before. Says whether the port differs.
+    def assert_same_find(pair, message = nil)
+      old, new = pair
+      authlogic_renewed = new[:returned] && old[:readers].any? { _1["perishable token renewed"] }
+      old = old.merge(readers: old[:readers].map { _1.merge("perishable token renewed" => false) }) if new[:returned]
+      assert_same_outcome([old, new], message)
+      authlogic_renewed
+    end
+
     # The same, apart from the cookie's decided flags.
     def assert_same_outcome(pair, message = nil)
       old, new = pair.map(&:dup)
@@ -234,7 +246,8 @@ module RadiantReader
           session: { "reader_credentials" => @bo.persistence_token, "reader_credentials_id" => @bo.id } },
         {}
       ]
-      cases.each { |options| assert_same_outcome(find(**options), options.inspect) }
+      renewed = cases.count { |options| assert_same_find(find(**options), options.inspect) }
+      assert_equal 9, renewed, "the cases where authlogic renewed the token and the port doesn't"
 
       both = find(cookies: { "reader_credentials" => "#{token}::#{@ann.id}" },
                   session: { "reader_credentials" => @bo.persistence_token, "reader_credentials_id" => @bo.id }).last
@@ -265,8 +278,8 @@ module RadiantReader
       out = [OldReaderSession, ReaderSession].map do |klass|
         outcome(signed_in) { |controller| klass.find(controller).destroy }
       end
-      old = assert_same_outcome(out)
-      assert_equal [{ "reader_credentials" => "", "reader_credentials_id" => "" }, {}], [old[:session], old[:cookies]]
+      assert assert_same_find(out), "authlogic's sign-out saved the request time, renewing the token"
+      assert_equal [{ "reader_credentials" => "", "reader_credentials_id" => "" }, {}], out.last.values_at(:session, :cookies)
     end
   end
 end

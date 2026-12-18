@@ -55,7 +55,12 @@ module RadiantReader
         else
           # One message for an unknown reader or a wrong password, so the page
           # doesn't say which addresses have accounts (Dean, 19 Dec 2026).
-          @error = true if @reader_session.unrecognised?
+          # Both fields are marked too, for the same reason, so the form
+          # highlights both and Rails wraps both inputs.
+          if @reader_session.unrecognised?
+            @error = true
+            %i[email password].each { |field| @reader_session.errors.add(field, t("reader_extension.login_unknown")) if @reader_session.errors[field].empty? }
+          end
           respond_to do |format|
             format.html { render action: :new }
             format.js { render action: :new, formats: [:html], layout: false }

@@ -60,8 +60,9 @@ module RadiantReader
       post "/account/reader_session", params: { reader_session: { email: "annie", password: "wrong" } }
       assert_response :success
       assert_select "p.haserror label[for=reader_session_password]"
-      assert_select "p:not(.haserror) label[for=reader_session_email]"
+      assert_select "p.haserror label[for=reader_session_email]", 1, "both fields, as decided"
       assert_select ".field_with_errors input#reader_session_password", 1, "Rails marks the field, as Rails 2 did"
+      assert_select ".field_with_errors input#reader_session_email", 1, "both fields, as decided"
       assert_equal 1, @ann.reload.failed_login_count
     end
 
@@ -192,6 +193,15 @@ module RadiantReader
       refute_match "gravatar", response.body
     end
 
+    test "a reset link still works after the reader browses while signed in" do
+      sign_in
+      code = @ann.reload.perishable_token
+      3.times { get "/account/reader_activation" }
+      put "/account/password_reset", params: { id: @ann.id, confirmation_code: code,
+                                              reader: { password: "testify1", password_confirmation: "testify1" } }
+      assert @ann.reload.valid_password?("testify1")
+    end
+
     test "a new password with the right code is set and signs the reader in" do
       put "/account/password_reset", params: { id: @ann.id, confirmation_code: @ann.perishable_token,
                                               reader: { password: "testify1", password_confirmation: "testify1" } }
@@ -229,8 +239,12 @@ module RadiantReader
         assert_response :success
         assert_select "form p.haserror a[href$='/account/password_reset/new']"
         refute_match "This is not recognised", response.body
-        css_select("form p.haserror:not(:has(label))").map { _1.text.squish }
+        [css_select("form p.haserror:not(:has(label))").map { _1.text.squish },
+         css_select("form p.haserror label").map { _1["for"] }]
       end
+      assert_equal [%w[reader_session_email reader_session_password]] * 2, messages.map(&:last), "both fields, both times"
+      assert_equal 2, css_select(".field_with_errors input").size
+      messages = messages.map(&:first)
       assert_equal [["Sorry: we don't recognise that combination of username and password. Forgotten your password?"]] * 2, messages
     end
 
@@ -270,9 +284,10 @@ module RadiantReader
       travel 1.minute do
         3.times { get "/account/reader_activation" }
       end
-      # Each request still saves last_request_at, which renews the reader's
-      # emailed-link token, as for every signed-in reader in authlogic.
-      assert_equal [1, signed_in_at], [reader.reload.login_count, reader.current_login_at]
+      token = reader.reload.perishable_token
+      assert_equal [1, signed_in_at], [reader.login_count, reader.current_login_at]
+      get "/account/reader_activation"
+      assert_equal token, reader.reload.perishable_token, "browsing leaves the emailed links' token alone"
       sign_in # another reader signs in, in the same browser
       get "/account/reader_activation"
       assert_equal 2, reader.reload.login_count, "the admin's own reader takes over again, as before"

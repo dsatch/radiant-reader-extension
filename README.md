@@ -161,14 +161,14 @@ Signing in no longer uses authlogic. `RadiantReader::ReaderSession` follows auth
 - by nickname or email address and password, with errors on the field, worded by the locale file;
 - 50 failures in a row lock the reader out for two hours from the last attempt;
 - a sign-in counts the login, keeps the last and current sign-in times and addresses, and renews the activation and password reset links' token;
-- the reader is remembered in the session and in a cookie, for three months with "remember me" (the activation and reset links' token is also renewed on each request a signed-in reader makes, as authlogic did, since recording `last_request_at` saves the reader);
+- the reader is remembered in the session and in a cookie, for three months with "remember me";
 - HTTP basic authentication works, and so does a feed's single access token, for that request;
-- every request records `last_request_at`;
+- every request records `last_request_at`, now without renewing the token in the reader's emailed links (authlogic saved the reader to record it, so a reset link stopped working if the reader went on browsing while signed in; Dean, 19 December 2026);
 - an admin user signed in to Radiant is signed in as their reader, and signing out signs them out of Radiant too.
 
 Four changes from the old behaviour, decided by Dean on 19 December 2026:
 
-- **A failed sign-in says so.** A wrong password and an unknown nickname or email get the same message, "we don't recognise that combination", with the forgotten-password link, so the page doesn't say which addresses have accounts. Missing details and the lockout show their own messages. The old form highlighted the field and showed no text. (The highlighted field still differs between the two, as before.)
+- **A failed sign-in says so.** A wrong password and an unknown nickname or email get the same message, "we don't recognise that combination", with the forgotten-password link, so the page doesn't say which addresses have accounts. Missing details and the lockout show their own messages. Both fields are highlighted for either, for the same reason. The old form highlighted only the field at fault and showed no text.
 - **The signed-out greeting shows.** Both the account controls and `r:reader_welcome` asked for a translation that didn't exist. They now use the existing "Welcome! To take part, please log in or register.", and "please log in." alone when registration is off (where the tag used to show nothing).
 - **An admin's reader is signed in once**, when no reader or a different one is signed in. The old code signed them in again on every request, counting a login each time.
 - **The cookie is hidden from page scripts** (httponly), sent only over HTTPS when the site is served over HTTPS, and not sent with other sites' requests (SameSite=Lax).

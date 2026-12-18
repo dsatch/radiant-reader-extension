@@ -26,6 +26,11 @@ module RadiantReader
   #   RSS or Atom request with the reader's single access token in the
   #   reader_credentials parameter, for that request only.
   # - Each request a reader makes records its time in last_request_at.
+  #   Authlogic saved the reader to do it, which renewed the token in the
+  #   reader's emailed activation and reset links, so a link stopped
+  #   working if the reader went on browsing while signed in. As Dean
+  #   decided (19 Dec 2026), only the time is written now, so the token
+  #   changes when the reader signs in, activates, resets or is saved.
   class ReaderSession
     extend ActiveModel::Translation # its name and field names, for forms and errors
     include ActiveModel::Conversion
@@ -120,8 +125,7 @@ module RadiantReader
 
       @record = attempted_record
       update_session unless @single_access
-      record.last_request_at = now
-      save_record
+      record_request
       true
     end
 
@@ -239,6 +243,15 @@ module RadiantReader
     end
 
     # Saves without the reader's checks, as authlogic did.
+    # The request's time, and updated_at as a save would set it (the
+    # lockout's two hours count from updated_at), without the save
+    # callbacks that renew the perishable token.
+    def record_request
+      return if record.readonly?
+
+      record.update_columns(last_request_at: now, updated_at: now)
+    end
+
     def save_record(reader = record)
       reader.save(validate: false) if reader&.changed? && !reader.readonly?
     end
