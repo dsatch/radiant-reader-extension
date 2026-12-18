@@ -1,6 +1,7 @@
 require "radiant_reader/version"
 require "radiant_reader/postal_address"
 require "radiant_reader/accounts"
+require "radiant_reader/passwords"
 require "radiant_reader/groups"
 require "radiant_reader/permissions"
 require "radiant_reader/messages"

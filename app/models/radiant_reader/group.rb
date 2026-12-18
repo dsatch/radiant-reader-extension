@@ -4,10 +4,9 @@ module RadiantReader
   # saves. The tree is the old ancestry column, kept without the ancestry
   # gem.
   #
-  # Not here yet, waiting for the models they use: readers and members
-  # (Reader), messages and send_welcome_to (Message), visible_to (the
-  # reader.directory_visibility setting) and the per-class retrieval
-  # methods (pages, page_permissions).
+  # Not here yet, waiting for the Message model: messages and
+  # send_welcome_to. Also to come: the per-class retrieval methods (pages,
+  # page_permissions), with group permissions on pages.
   class Group < ActiveRecord::Base
     # Radiant's models, which the reader links to.
     belongs_to :created_by, class_name: "::User", optional: true
@@ -16,6 +15,7 @@ module RadiantReader
 
     has_many :permissions, dependent: :destroy
     has_many :memberships
+    has_many :readers, -> { distinct }, through: :memberships
 
     default_scope { order(:position) }
 
@@ -42,10 +42,22 @@ module RadiantReader
     before_update :move_descendants, if: :ancestry_changed?
     before_destroy :destroy_descendants
 
+    # Who sees which groups, by the reader.directory_visibility setting.
+    def self.visible_to(reader = nil)
+      case Groups.directory(::Radiant::Config["reader.directory_visibility"], reader && reader.group_ids)
+      when :all then all
+      when :viewers_groups then where(id: reader.group_ids)
+      else none
+      end
+    end
+
+    def visible_to?(reader = nil) = self.class.visible_to(reader).exists?(id)
+
     # Group.arrange: the groups (or a relation's) as a nested hash.
     def self.arrange = Groups.arrange(all.to_a)
 
-    def members = memberships # until Reader arrives
+    def members = readers
+    def admit(reader) = readers << reader
     def url = homepage&.url
     def filename = Groups.filename(self)
     def permission_for(object) = permissions.find_by(permitted_type: object.class.name, permitted_id: object.id)

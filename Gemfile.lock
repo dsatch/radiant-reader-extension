@@ -20,6 +20,7 @@ PATH
   remote: .
   specs:
     radiant_reader (4.0.0.alpha)
+      bcrypt (~> 3.1)
       csv
       ostruct
       stringex (~> 2.8)
