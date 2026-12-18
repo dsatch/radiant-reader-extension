@@ -1,6 +1,5 @@
 require "rails/test_helper"
-require "haml"
-require "haml/rails_template"
+require_relative "../support/reader_pages"
 
 module RadiantReader
   # The sign-in, activation and password reset pages, through Radiant, in
@@ -9,38 +8,7 @@ module RadiantReader
   # with the new ERB views and with copies of the old Haml views, and the
   # two compared.
   class AccountPagesTest < ActionDispatch::IntegrationTest
-    LAYOUT = <<~RADIUS.freeze
-      <div id="page"><h1><r:title /></h1><nav><r:breadcrumbs /></nav>
-      <% %w[controls signals welcome person section_navigation introduction body].each do |part| %>
-      <div id="<%= part %>"><r:content part="<%= part %>" /></div>
-      <% end %>
-      </div>
-    RADIUS
-
-    setup do
-      @show_exceptions = Rails.application.env_config["action_dispatch.show_exceptions"]
-      Rails.application.env_config["action_dispatch.show_exceptions"] = :none # errors raise in the tests
-      Layout.create!(name: "Reader", content: ERB.new(LAYOUT).result)
-      { "reader.layout" => "Reader", "email.name" => "Tree Growers", "email.address" => "office@example.nz", "email.prefix" => nil,
-        "email.layout" => nil, "site.name" => "Tree Growers", "site.host" => "trees.example.com" }.each do |key, value|
-        Radiant::Config[key] = value
-      end
-      %w[activation password_reset welcome].each do |function|
-        Message.create!(subject: function.humanize, body: "<r:recipient:name />", function_id: function)
-      end
-      @ann = Reader.create!(name: "Ann Smith", nickname: "annie", email: "ann@example.nz", password: "Pinewood7",
-                            password_confirmation: "Pinewood7", activated_at: 1.year.ago)
-      @bo = Reader.create!(name: "Bo Li", email: "bo@example.nz", password: "Kauri88", password_confirmation: "Kauri88")
-      ActionMailer::Base.deliveries.clear
-    end
-
-    teardown { Rails.application.env_config["action_dispatch.show_exceptions"] = @show_exceptions }
-
-    def sign_in(email = "annie", password = "Pinewood7")
-      post "/account/reader_session", params: { reader_session: { email:, password: } }
-    end
-
-    def signed_in_reader = Reader.current
+    include ReaderPages
 
     # The old specs: reader_sessions has none; these follow the controller.
 
@@ -187,9 +155,14 @@ module RadiantReader
       assert_select "input[name=confirmation_code][value='']"
     end
 
-    test "no page links to Gravatar: the person part stays empty until readers can upload photos" do
+    test "the person part shows the reader's initials, linked to their page, where the Gravatar was" do
       get "/account/repassword/#{@ann.id}/#{@ann.perishable_token}"
-      assert_select "#person", text: ""
+      assert_select "#person div.speaker a[href='http://www.example.com/directory/readers/#{@ann.id}'] " \
+                    "span.photo.initials.offset[title=annie]", "AS"
+      assert_select "#person span.photo[style='width:40px;height:40px;line-height:40px']"
+      Radiant::Config["reader.gravatar_size"] = 64
+      get "/account/repassword/#{@ann.id}/#{@ann.perishable_token}"
+      assert_select "#person span.photo[style*='width:64px']"
       refute_match "gravatar", response.body
     end
 
@@ -316,92 +289,6 @@ module RadiantReader
       assert_redirected_to "/account/reader_session"
     end
 
-    # Each page, rendered with the new views and with the old ones.
-
-    OLD_VIEWS = %w[reader_sessions/new.html.haml reader_sessions/_login_form.html.haml
-                   reader_activations/show.html.haml reader_activations/_activation_required.haml
-                   password_resets/new.html.haml password_resets/create.html.haml password_resets/edit.html.haml
-                   accounts/_controls.html.haml accounts/_flasher.html.haml
-                   shared/_standard_reader_parts.html.haml shared/not_allowed.html.haml].freeze
-
-    # The old views, changed only where Rails 8 needs it: blocks that make
-    # forms are output (=) rather than run (-), errors are read the Rails 8
-    # way, and names are given in full for the engine. Haml doesn't escape,
-    # as Haml 3 didn't. Two decided changes are made to the copies too, and
-    # tested on their own above: the Gravatar in the person part is taken
-    # out, and the signed-out greeting uses the locale's text.
-    def self.old_views
-      @old_views ||= begin
-        dir = Dir.mktmpdir("old_reader_views")
-        Minitest.after_run { FileUtils.remove_entry(dir) }
-        legacy = File.expand_path("../../legacy/app/views", __dir__)
-        OLD_VIEWS.each do |view|
-          source = File.read(File.join(legacy, view))
-                       .gsub("- form_for", "= form_for").gsub("- form_tag", "= form_tag")
-                       .gsub(/\.errors\.on\((:\w+)\)/, '.errors[\1].first')
-                       .gsub("ReaderSession.new", "RadiantReader::ReaderSession.new(controller)")
-                       .gsub("'shared/standard_reader_parts'", "'radiant_reader/shared/standard_reader_parts'")
-                       .gsub("'accounts/", "'radiant_reader/accounts/")
-                       .gsub("admin_pages_url", "main_app.admin_pages_url")
-                       .sub(/^- content_for :person do\n.*?standard_gravatar_for\(@reader\)\n/m, "")
-                       .sub("t('reader_extension.navigation.welcome_please_log_in'",
-                            "t(Radiant::Config['reader.allow_registration?'] ? 'reader_extension.welcome_please_log_in' : " \
-                            "'reader_extension.welcome_please_log_in_only'")
-          path = File.join(dir, "radiant_reader", view)
-          FileUtils.mkdir_p(File.dirname(path))
-          File.write(path, source)
-        end
-        dir
-      end
-    end
-
-    def with_old_views
-      saved = RadiantReader::ApplicationController._view_paths
-      Haml::RailsTemplate.set_options(escape_html: false)
-      RadiantReader::ApplicationController.prepend_view_path(self.class.old_views)
-      yield
-    ensure
-      RadiantReader::ApplicationController._view_paths = saved
-    end
-
-    # The page as nested tags, attributes sorted, whitespace collapsed,
-    # empty class attributes and form tokens left out. Without_messages
-    # leaves out the sign-in messages the old page never showed.
-    def canonical(html, without_messages: false)
-      walk = lambda do |node|
-        case node
-        when Nokogiri::XML::Text then node.text.squish.presence
-        when Nokogiri::XML::Element
-          attributes = node.attribute_nodes.map { [_1.name, _1.value] }
-                           .reject { |name, value| name == "class" && value.blank? }
-                           .map { |name, value| name == "value" && node["name"] == "authenticity_token" ? [name, "-"] : [name, value] }
-                           .sort.map { " #{_1}=#{_2.inspect}" }.join
-          "<#{node.name}#{attributes}>#{node.children.filter_map(&walk).join(' ')}</#{node.name}>"
-        else node.children.filter_map(&walk).join(" ")
-        end
-      end
-      fragment = Nokogiri::HTML.fragment(html)
-      if without_messages
-        assert fragment.css("form p.haserror.message").any?, "the new page shows a message"
-        fragment.css("form p.haserror.message").each(&:remove)
-      end
-      walk.(fragment)
-    end
-
-    # Runs the requests from the same start with each set of views.
-    def both_ways(without_messages: false, &requests)
-      [false, true].map do |old|
-        body = nil
-        ActiveRecord::Base.transaction(requires_new: true) do
-          reset!
-          old ? with_old_views { instance_exec(&requests) } : instance_exec(&requests)
-          body = [response.status, canonical(response.body, without_messages: without_messages && !old)]
-          raise ActiveRecord::Rollback
-        end
-        body
-      end
-    end
-
     PAGES = {
       "sign-in page" => -> { get "/account/login" },
       "sign-in page with registration" => lambda {
@@ -464,7 +351,7 @@ module RadiantReader
     PAGES.each do |name, requests|
       test "the #{name} matches the old views" do
         new, old = both_ways(without_messages: WITH_MESSAGES.include?(name), &requests)
-        assert_equal old, new
+        assert_same_page old, new
         assert_match(/\S/, new.last)
       end
     end

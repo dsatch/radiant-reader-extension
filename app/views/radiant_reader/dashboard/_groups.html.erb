@@ -1,0 +1,12 @@
+<% if current_reader.groups.any? %>
+  <div class="dashboard_module">
+    <h3>
+      <%= t('reader_extension.dashboard.groups') %>
+    </h3>
+    <ul class="groups">
+      <% current_reader.groups.arrange.each do |group, children| %>
+        <%= render_group_node(group, simple: true, children: children) %>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

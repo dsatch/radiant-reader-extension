@@ -1,0 +1,7 @@
+<p>
+  <% if current_reader.newly_activated? %>
+    <%= t_html("reader_extension.dashboard.welcome", name: current_reader.preferred_name, site: Radiant.config['site.title']) %>
+  <% else %>
+    <%= t_html("reader_extension.dashboard.introduction", name: current_reader.preferred_name, site: Radiant.config['site.title']) %>
+  <% end %>
+</p>

@@ -1,0 +1,18 @@
+<% reader = local_assigns.fetch(:reader, @reader) %>
+<% memberships = reader.memberships %>
+<% if memberships.any? %>
+  <ul class="groups">
+    <% memberships.each do |membership| %>
+      <% if membership.group.visible_to?(current_reader) %>
+        <li>
+          <%= link_to_group(membership.group) %>
+          <% if membership.role? %>
+            <span class="role">
+              <%= membership.role %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    <% end %>
+  </ul>
+<% end %>

@@ -175,7 +175,19 @@ Four changes from the old behaviour, decided by Dean on 19 December 2026:
 
 Each page is also rendered twice in the tests, with the new views and with copies of the old Haml views, and the two compared. Two changes Rails 8 makes for us: the inline sign-in and account controls answer JavaScript requests only from the site's own scripts, and Gravatars are gone: readers will upload their own photos instead, optional, with their initials when there's none and admins able to remove one (Dean, 19 December 2026). Until then the `person` part is empty.
 
-The account pages (registration, profile, directory, dashboard, preferences) and the admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
+**The rest of the account pages** followed: registration (with its hidden email field and spam trap), the dashboard, the account settings and profile forms, the directory, a reader's own and other readers' pages, groups and their members (with CSV downloads), and the messages sent to a reader. Their parts are still Radiant admin UI regions, so a site or another gem can add to them, as `Radiant::AdminUI.instance.account.edit.add(:form, "my_fields")`. Changes Dean decided on 19 December 2026:
+
+- **The forms take only their own fields.** The old pages saved any reader column posted, so a reader could set their own disabled flag, activation date or admin user link. Registration and the settings take names, email and password, the profile form the fields the settings switch on; another gem adds its own with `RadiantReader::Accounts.add_form_fields`.
+- **Changing the email address or password needs the current password.** The old page had a check for it that nothing called.
+- **Subscription boxes change only the public groups they show**, as on the membership manager's forms; the old form replaced all the reader's groups with the ones ticked.
+- **The private and grouped directories work.** They called `@groups.any`, which doesn't exist, so they always failed.
+- **Initials where the Gravatars were**, until readers can upload photos. Uploads need Active Storage, which Radiant doesn't load yet, and libvips to resize them.
+
+Also changed: vCard links are gone with vCards (decided 15 December); what readers typed is escaped, as in the tags; a reader's description keeps Textile and the old GENEROUS tags through today's sanitize gem; and readers' email addresses are hidden from harvesters as Rails 2's `mail_to encode: :hex` did, ported and checked against actionpack 2.3.18's own (copied into `test/legacy/actionpack`, MIT licensed). The profile form's countries are snail 0.5.7's list.
+
+Kept as before, though worth knowing: the directory lists only readers whose `disabled` column is false, and the column has had no default since it was added in 2015, so readers no admin has saved since then aren't listed; the directory's caching checks a setting nothing sets, so it's never cached; saving the profile form with an error shows the account form; a new password is kept in `clear_password` until the reader next signs in; and the messages list (`/directory/messages`) has no page, as before.
+
+The admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
 

@@ -1,0 +1,19 @@
+<% if current_reader.messages.any? %>
+  <div class="dashboard_module">
+    <h3>
+      <%= t('reader_extension.dashboard.messages') %>
+    </h3>
+    <ul>
+      <% current_reader.messages.each do |message| %>
+        <li>
+          <%= link_to_message(message) %>
+          <% if message.delivered_to?(current_reader) %>
+            <span class="note">
+              <%= t('reader_extension.sent_on', date: friendly_date(message.delivery_to(current_reader).sent_at)) %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

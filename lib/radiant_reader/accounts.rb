@@ -188,5 +188,49 @@ module RadiantReader
         end
       end
     end
+
+    # The fields the account pages take, as Dean decided (19 Dec 2026): the
+    # old pages saved any reader column posted, so a reader could set their
+    # own disabled flag, activation date or admin user link. Registration
+    # and the account settings take names, email and password; the profile
+    # form takes the fields the settings switch on. group_ids is checked
+    # apart. Another gem adds its own form fields with add_form_fields.
+    ACCOUNT_FIELDS = %w[forename surname nickname email password password_confirmation].freeze
+    PROFILE_FIELDS = %w[forename surname nickname phone mobile post_country post_line1 post_line2 post_city
+                        post_province postcode unshareable].freeze
+
+    def form_fields(config = {})
+      optional = {
+        "honorific" => config["reader.show_honorifics?"],
+        "dob" => config["reader.show_dobs?"], "dob_secret" => config["reader.show_dobs?"],
+        "post_organisation" => config["reader.postal.use_organisation?"],
+        "description" => config["reader.show_descriptions?"]
+      }
+      (ACCOUNT_FIELDS + PROFILE_FIELDS + optional.select { |_, on| on }.keys + extra_form_fields).uniq
+    end
+
+    def extra_form_fields = (@extra_form_fields ||= [])
+    def add_form_fields(*fields) = extra_form_fields.concat(fields.flatten.map(&:to_s)).uniq!
+
+    # Changing the email address or setting a new password needs the
+    # current password, as Dean decided (19 Dec 2026). The old settings page
+    # had a check for it that was never used.
+    def needs_current_password?(reader, fields)
+      new_password = !blank?(fields["password"])
+      new_email = fields.key?("email") && fields["email"].to_s.strip.downcase != reader.email.to_s.strip.downcase
+      new_password || new_email
+    end
+
+    # The public groups a form's subscription boxes set, keeping the
+    # reader's other groups, as Dean decided for the membership manager's
+    # forms: saving changes only the groups whose boxes the form shows. The
+    # old form replaced all the reader's groups with the ones ticked. Nil if
+    # the form showed no boxes.
+    def subscribed_group_ids(current_ids, public_ids, ticked_ids)
+      return nil if ticked_ids.nil?
+
+      ticked = ticked_ids.map(&:to_s).reject(&:empty?).map(&:to_i)
+      (current_ids - public_ids) | (ticked & public_ids)
+    end
   end
 end

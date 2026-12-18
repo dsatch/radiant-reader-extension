@@ -1,0 +1,4 @@
+<% reader = local_assigns.fetch(:reader, @reader) %>
+<% if Radiant.config['reader.show_descriptions?'] && !reader.description.blank? %>
+  <%= clean_html(reader.description) %>
+<% end %>

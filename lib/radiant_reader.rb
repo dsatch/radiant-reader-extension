@@ -21,4 +21,9 @@ end
 
 # The engine only loads inside a Rails app (Radiant); the rules above work
 # without Rails.
-require "radiant_reader/engine" if defined?(Rails::Engine)
+if defined?(Rails::Engine)
+  require "sanitize"
+  require "radiant_reader/generous"
+  require "radiant_reader/regions"
+  require "radiant_reader/engine"
+end

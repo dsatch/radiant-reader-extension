@@ -1,0 +1,15 @@
+<% readers = local_assigns.fetch(:readers, []) %>
+<% if readers.any? %>
+  <% if readers.respond_to?(:previous_page) && readers.previous_page %>
+    <%= pagination_and_summary_for(readers, t('reader_extension.person')) %>
+  <% else %>
+    <table class="readers">
+      <tbody>
+        <%= render partial: 'radiant_reader/readers/reader', collection: readers %>
+      </tbody>
+    </table>
+  <% end %>
+  <% if readers.respond_to?(:next_page) && readers.next_page %>
+    <%= pagination_and_summary_for(readers, t('reader_extension.person')) %>
+  <% end %>
+<% end %>

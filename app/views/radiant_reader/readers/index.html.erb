@@ -1,0 +1,21 @@
+<% content_for :introduction do %>
+  <p>
+    <%= t("reader_extension.readers_introduction_#{Radiant.config['reader.directory_visibility']}") %>
+    <% if current_reader && Radiant.config['reader.directory_visibility'] != 'none' %>
+      <%= t("reader_extension.readers_introduction_edit", url: reader_edit_profile_url).html_safe %>
+    <% end %>
+  </p>
+<% end %>
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  <%= t_html('reader_extension.separator') %>
+  <%= t('reader_extension.people').titlecase %>
+<% end %>
+<% content_for :title do %>
+  <%= t('reader_extension.readers_title').titlecase %>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<% content_for :main do %>
+  <%= render_region :main %>
+<% end %>
+<%= yield :main %>

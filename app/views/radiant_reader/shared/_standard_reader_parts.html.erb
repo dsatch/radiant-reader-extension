@@ -1,4 +1,11 @@
-<%# The old person part showed the reader's Gravatar. It's left empty until readers can upload their own photos. %>
+<%# The person part showed the reader's Gravatar. It shows their initials until readers can upload photos (Dean, 19 Dec 2026). %>
+<% content_for :person do %>
+  <% if @reader && !@reader.new_record? %>
+    <div class="speaker">
+      <%= link_to reader_photo(@reader, size: (Radiant::Config["reader.gravatar_size"] || 40).to_i, class: "offset"), reader_url(@reader) %>
+    </div>
+  <% end %>
+<% end %>
 <% content_for :section_navigation do %>
   <%= link_to t('reader_extension.navigation.readers'), readers_url, class: 'section' %>
   <% if current_reader %>

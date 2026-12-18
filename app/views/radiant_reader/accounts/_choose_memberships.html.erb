@@ -1,0 +1,19 @@
+<% if RadiantReader::Group.subscribable.any? %>
+  <h3>
+    <%= t('reader_extension.subscriptions').titlecase %>
+  </h3>
+  <p>
+    <%# Empty, so a form with every box unticked still says so: saving changes only these groups (Dean, 19 Dec 2026). %>
+    <%= hidden_field_tag "reader[group_ids][]", "", id: nil %>
+    <% RadiantReader::Group.subscribable.each do |group| %>
+      <%= check_box_tag "reader[group_ids][]", group.id, @reader.is_in?(group), id: "reader_group_#{group.id}" %>
+      <label for="reader_group_<%= group.id %>">
+        <%= group.name %>
+      </label>
+      <span class="formnote">
+        <%= group.invitation %>
+      </span>
+      <br>
+    <% end %>
+  </p>
+<% end %>

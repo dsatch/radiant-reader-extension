@@ -1,0 +1,13 @@
+<div class="group">
+  <h3>
+    <%= link_to group.name, group_url(group) %>
+  </h3>
+  <span class="context">
+    <%= t("reader_extension.member_count", count: group.readers.count) + '.' %>
+  </span>
+  <% if group.description %>
+    <p>
+      <%= group.description %>
+    </p>
+  <% end %>
+</div>

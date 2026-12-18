@@ -1,0 +1,44 @@
+<tr class="reader">
+  <% if reader.unshareable? %>
+    <td colspan="7">
+      <%= t("reader_extension.listing_denied") %>
+    </td>
+  <% else %>
+    <%# The reader's initials where the Gravatar was, until readers can upload photos (Dean, 19 Dec 2026). %>
+    <td class="photo">
+      <%= link_to reader_photo(reader, size: 18), reader_url(reader), title: reader.preferred_name %>
+    </td>
+    <td class="name">
+      <h3>
+        <%= link_to reader.name, reader_url(reader) %>
+        <% if reader.preferred_name != reader.name %>
+          <span class="note">
+            <%= reader.preferred_name %>
+          </span>
+        <% end %>
+      </h3>
+    </td>
+    <td class="email">
+      <p>
+        <%= rails2_mail_to reader.email, nil, encode: 'hex', replace_at: " #{t('reader_extension.at')} " %>
+      </p>
+    </td>
+    <% [:phone, :mobile].each do |field| %>
+      <% value = reader.send(field) %>
+      <% unless value.blank? %>
+        <td class="<%= field %>">
+          <p>
+            <%= value %>
+          </p>
+        </td>
+      <% else %>
+        <td class="missing">
+          <p>
+            <%= t("reader_extension.no_#{field}") %>
+          </p>
+        </td>
+      <% end %>
+    <% end %>
+    <%# The last column held the vCard link; vCards are gone (Dean, 15 Dec 2026). %>
+  <% end %>
+</tr>

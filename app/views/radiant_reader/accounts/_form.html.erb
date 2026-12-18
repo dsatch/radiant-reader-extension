@@ -1,0 +1,102 @@
+<% reader = local_assigns.fetch(:reader, @reader) %>
+<%= form_for reader, url: reader.new_record? ? readers_path : reader_path(reader), html: { class: 'friendly' } do |f| %>
+  <% render_region :form do |form| %>
+    <% form.edit_name do %>
+      <%= render partial: 'radiant_reader/accounts/edit_names', locals: { f: f } %>
+    <% end %>
+
+    <% form.edit_email do %>
+      <% if reader.new_record? %>
+        <p>
+          <%= f.label reader.email_field, t('activerecord.attributes.reader.email'), class: 'required' %>
+          <br>
+          <%= text_field_tag reader.email_field, params[reader.email_field] || reader.email, id: "reader_#{reader.email_field}", class: 'standard' %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.email') %></span>
+        </p>
+        <div class="innocuous">
+          <p>
+            <%= f.label :email, nil, class: 'required' %>
+            <br>
+            <%= f.text_field :email, class: 'standard', value: "" %>
+            <br>
+            <span class="formnote"><%= t('reader_extension.spam_trap') %></span>
+          </p>
+        </div>
+      <% else %>
+        <p>
+          <%= f.label :email, nil, class: 'required' %>
+          <br>
+          <%= f.text_field :email, class: 'standard' %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.email') %></span>
+        </p>
+      <% end %>
+    <% end %>
+
+    <% form.edit_password do %>
+      <% if reader.new_record? %>
+        <p>
+          <%= f.label :password, nil, class: 'required' %>
+          <br>
+          <%= f.password_field :password, class: 'standard', autocomplete: 'off' %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.new_password') %></span>
+        </p>
+        <p>
+          <%= f.label :password_confirmation, nil, class: 'required' %>
+          <br>
+          <%= f.password_field :password_confirmation, class: 'standard', autocomplete: 'off' %>
+        </p>
+      <% else %>
+        <div class="display_password">
+          <p>
+            <%= f.label :password, nil, class: 'optional' %>
+            <span class="password">
+              &bull;&bull;&bull;&bull;&bull;
+            </span>
+            <span class="formnote"><%= link_to t('reader_extension.change_password'), '#', class: 'toggle', rel: ".display_password, .new_password" %></span>
+          </p>
+        </div>
+        <div class="new_password hidden">
+          <p>
+            <%= f.label :password, t('reader_extension.new_password'), class: 'required' %>
+            <br>
+            <%= f.password_field :password, class: 'standard', autocomplete: 'off' %>
+            <span class="formnote"><%= t('reader_extension.form_notes.account.new_password') %></span>
+          </p>
+          <p>
+            <%= f.label :password_confirmation, t('reader_extension.confirm_new_password'), class: 'required' %>
+            <br>
+            <%= f.password_field :password_confirmation, class: 'standard', autocomplete: 'off' %>
+          </p>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% form.edit_current_password do %>
+      <%# New: changing the email address or password needs the current password (Dean, 19 Dec 2026). %>
+      <% unless reader.new_record? %>
+        <p class="<%= 'haserror' if reader.errors[:current_password].any? %>">
+          <%= label_tag 'reader_current_password', t('reader_extension.current_password'), class: 'optional' %>
+          <br>
+          <%= password_field_tag 'reader[current_password]', nil, id: 'reader_current_password', class: 'standard', autocomplete: 'current-password' %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.current_password') %></span>
+        </p>
+      <% end %>
+    <% end %>
+
+    <% form.edit_groups do %>
+      <%= render partial: 'radiant_reader/accounts/choose_memberships' %>
+    <% end %>
+
+    <% form.buttons do %>
+      <p>
+        <%= submit_tag reader.new_record? ? t('reader_extension.create_account') : t("reader_extension.update_account") %>
+        or
+        <%= link_to 'cancel', request.referer %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,114 @@
+<% reader = local_assigns.fetch(:reader, @reader) %>
+<%= form_for reader, url: reader_path(reader), html: { class: 'friendly' } do |f| %>
+  <% render_region :profile_form do |form| %>
+    <% form.edit_honorific do %>
+      <% if Radiant.config['reader.show_honorifics?'] %>
+        <p>
+          <%= f.label :honorific, nil, class: 'optional' %>
+          <br>
+          <%= f.text_field :honorific, class: 'standard' %>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.honorific') %></span>
+        </p>
+      <% end %>
+    <% end %>
+
+    <% form.edit_name do %>
+      <%= render partial: 'radiant_reader/accounts/edit_names', locals: { f: f } %>
+    <% end %>
+
+    <% form.edit_dob do %>
+      <% if Radiant.config['reader.show_dobs?'] %>
+        <p>
+          <%= f.label :dob, nil, class: 'optional' %>
+          <br>
+          <span class="dateparts">
+            <%= f.date_select :dob, order: [:day, :month, :year], start_year: Time.now.year - 100, end_year: Time.now.year, include_blank: true %>
+          </span>
+          <%= f.check_box :dob_secret %>
+          <%= f.label :dob_secret %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.dob') %></span>
+        </p>
+      <% end %>
+    <% end %>
+
+    <% form.edit_phone do %>
+      <p>
+        <%= f.label :phone, nil, class: 'optional' %>
+        <br>
+        <%= f.text_field :phone, class: 'standard' %>
+        <span class="formnote"><%= t('reader_extension.form_notes.account.phone') %></span>
+      </p>
+    <% end %>
+
+    <% form.edit_mobile do %>
+      <p>
+        <%= f.label :mobile, nil, class: 'optional' %>
+        <br>
+        <%= f.text_field :mobile, class: 'standard' %>
+        <span class="formnote"><%= t('reader_extension.form_notes.account.mobile') %></span>
+      </p>
+    <% end %>
+
+    <% form.edit_address do %>
+      <p>
+        <%= f.label :post_country, nil, class: 'optional' %>
+        <%= f.select :post_country, country_options_for_select(reader.post_country) %>
+        <br>
+        <span class="formnote"><%= t('reader_extension.form_notes.account.post_country') %></span>
+      </p>
+      <% if Radiant.config['reader.postal.use_organisation?'] %>
+        <p>
+          <%= f.label :post_organisation, nil, class: 'optional' %>
+          <%= f.text_field :post_organisation, class: 'standard' %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.post_organisation') %></span>
+        </p>
+      <% end %>
+      <p>
+        <%= f.label :post_line1, t('activerecord.attributes.reader.postal_address'), class: 'optional' %>
+        <br>
+        <%= f.text_field :post_line1, class: 'standard' %>
+        <br>
+        <%= f.text_field :post_line2, class: 'standard' %>
+        <br>
+        <%= f.label :post_city, nil, class: 'optional' %>
+        <%= f.text_field :post_city, class: 'standard' %>
+        <br>
+        <%= f.label :post_province, nil, class: 'optional' %>
+        <%= f.text_field :post_province, class: 'standard' %>
+        <br>
+        <%= f.label :postcode, nil, class: 'optional' %>
+        <%= f.text_field :postcode, class: 'standard' %>
+      </p>
+    <% end %>
+
+    <% form.edit_description do %>
+      <% if Radiant.config['reader.show_descriptions?'] %>
+        <p>
+          <%= f.label :description, nil, class: 'optional' %>
+          <br>
+          <%= f.text_area :description, class: Radiant.config['forum.toolbar?'] ? 'rte' : 'standard' %>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.description') %></span>
+        </p>
+      <% end %>
+    <% end %>
+
+    <% form.edit_shareability do %>
+      <p>
+        <%= f.check_box :unshareable, class: 'reversed' %>
+        <%= f.label :unshareable %>
+        <br>
+        <span class="formnote"><%= t('reader_extension.form_notes.account.unshareable') %></span>
+      </p>
+    <% end %>
+
+    <% form.buttons do %>
+      <p>
+        <%= submit_tag reader.new_record? ? t('reader_extension.create_account') : t("reader_extension.update_account") %>
+        or
+        <%= link_to 'cancel', request.referer %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

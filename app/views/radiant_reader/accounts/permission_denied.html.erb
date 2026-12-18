@@ -1,0 +1,25 @@
+<%= render partial: 'radiant_reader/accounts/flasher' %>
+<div class="apologetic">
+  <p class="haserror">
+    <%= t('reader_extension.page_permission_denied') %>
+    <% if current_reader %>
+      <%= t('reader_extension.if_mistake_see_admin') %>
+      <% content_for :title do %>
+        <%= t('reader_extension.sorry_access_denied') %>
+      <% end %>
+    <% else %>
+      <%= t('reader_extension.please_log_in') + '.' %>
+      <% content_for :title do %>
+        <%= t('reader_extension.please_log_in') %>
+      <% end %>
+    <% end %>
+  </p>
+  <% unless current_reader %>
+    <%= render partial: 'radiant_reader/reader_sessions/login_form' %>
+  <% end %>
+</div>
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  &gt;
+  <%= t('reader_extension.access_denied') %>
+<% end %>

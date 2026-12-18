@@ -214,6 +214,7 @@ en:
     forgotten_password: "Forgotten your password?"
     form_notes:
       account:
+        current_password: "needed to change your email address or password"
         description: "This appears at the top of your profile page."
         dob: "This is used for some calculations and might appear in your profile."
         email: "we will send activation instructions to this address"
@@ -337,6 +338,8 @@ en:
     page_private: "Sorry: you don't have permission to view that page."
     password: "Password"
     password_incorrect: "Sorry. Wrong password."
+    current_password: "Current password"
+    current_password_wrong: "is not your current password"
     password_mismatch: "Passwords don't match! Please try again."
     password_not_yet_changed: "Your password hasn't changed yet, so if you've just remembered it please <a href='%{url}'>log in as usual</a>."
     password_reset_instructions: "Please enter your email address below. If we recognise it, we'll send you a message with a confirmation link (or if your account is not yet active, we'll send the activation message again)."

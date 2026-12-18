@@ -45,6 +45,7 @@ module RadiantReader
         ::ApplicationController.include(RadiantReader::ControllerExtensions)
       end
       RadiantReader::Tags.define_on_page(::Page) { |page| RadiantReader::TagEnvironment.new(page) }
+      RadiantReader::Regions.install
     end
 
     # A path setting for the routes, or its default if it's blank or the

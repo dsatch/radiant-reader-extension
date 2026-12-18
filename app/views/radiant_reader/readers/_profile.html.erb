@@ -1,0 +1,44 @@
+<% reader = local_assigns.fetch(:reader, @reader) %>
+<div class="contact">
+  <% if reader.unshareable? %>
+    <% if reader == current_reader %>
+      <p class="warning">
+        <%= t('reader_extension.you_are_not_shared') %>
+      </p>
+    <% end %>
+  <% else %>
+    <h3>
+      <%# The name linked to the reader's vCard; vCards are gone (Dean, 15 Dec 2026). %>
+      <%= reader.name %>
+      <% if reader == current_reader %>
+        <span class="note">
+          <%= link_to t("reader_extension.edit_profile"), reader_edit_profile_url, class: 'edit' %>
+        </span>
+      <% end %>
+    </h3>
+    <ul>
+      <% if (email = reader.email) %>
+        <li>
+          <%= t("reader_extension.directory.email") + ': ' %>
+          <%= email_link email %>
+        </li>
+      <% end %>
+      <% %w[phone mobile].each do |field| %>
+        <% if (value = reader.send(field.to_sym)) %>
+          <li>
+            <%= t("reader_extension.directory.#{field}") + ': ' %>
+            <%= value %>
+          </li>
+        <% end %>
+      <% end %>
+      <% if reader.postal_address? %>
+        <li>
+          <span class="indent">
+            <%= t("reader_extension.directory.postal_address") + ': ' %>
+          </span>
+          <%= reader.postal_address.to_html.html_safe %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

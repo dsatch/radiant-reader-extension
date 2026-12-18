@@ -1,0 +1,38 @@
+<% content_for :breadhead do %>
+  <%= link_to t('reader_extension.readers_title').titlecase, reader_index_url %>
+  <%= t_html('reader_extension.separator') %>
+  <%= link_to t('reader_extension.groups').titlecase, groups_url %>
+  <%= t_html('reader_extension.separator') %>
+<% end %>
+<% content_for :title do %>
+  <%= @group.name %>
+<% end %>
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  <%= t_html('reader_extension.separator') %>
+  <%= link_to t('reader_extension.people').titlecase, readers_url %>
+  <%= t_html('reader_extension.separator') %>
+  <%= yield :breadhead %>
+  <%= yield :title %>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<% content_for :introduction do %>
+  <p>
+    <%= t('reader_extension.download_group_as') %>
+    <%= link_to t("reader_extension.csv_file"), group_url(@group, format: :csv), class: 'csv' %>
+    <%# The vCard links are gone with vCards (Dean, 15 Dec 2026). %>
+  </p>
+<% end %>
+<% content_for :main do %>
+  <% if @group.memberships.any? %>
+    <h2>
+      <%= t('reader_extension.group_members') %>
+    </h2>
+    <table class="readers">
+      <tbody>
+        <%= render partial: 'radiant_reader/memberships/membership', collection: @group.memberships.by_reader_name %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>
+<%= yield :main %>

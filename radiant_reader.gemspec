@@ -20,6 +20,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "stringex", "~> 2.8"
   # stringex requires ostruct, which Ruby 4.0 no longer includes, without declaring it.
   spec.add_dependency "ostruct"
+  spec.add_dependency "sanitize", "~> 7.0"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db}/**/*", "lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]

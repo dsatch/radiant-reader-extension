@@ -1,9 +1,127 @@
 module RadiantReader
-  # From the old app/helpers/reader_helper.rb: the parts the sign-in,
-  # activation and password pages use. The rest comes with the pages that
-  # use it. Its Gravatar helpers aren't ported: readers will upload their
-  # own photos instead (Dean, 19 Dec 2026).
+  # From the old app/helpers/reader_helper.rb: the parts the reader's own
+  # pages use. The admin pages' parts come with them. Its Gravatar helpers
+  # aren't ported: readers will upload their own photos instead, with their
+  # initials until they do (Dean, 19 Dec 2026).
   module ReaderHelper
+    # A reader's initials, in place of a photo: the first letter of their
+    # forename and surname, or of their preferred name if they have
+    # neither. Readers can't upload photos yet, so for now everyone has
+    # initials.
+    def reader_photo(reader, size: 40, **options)
+      return "".html_safe unless reader
+
+      letters = [reader.forename, reader.surname].filter_map { _1.to_s.strip[0] }.join
+      letters = reader.preferred_name.to_s.strip[0].to_s if letters.empty?
+      classes = ["photo", "initials", options.delete(:class)].compact.join(" ")
+      content_tag(:span, letters.upcase, class: classes, title: reader.preferred_name,
+                                         style: "width:#{size}px;height:#{size}px;line-height:#{size}px", **options)
+    end
+
+    # Locale text that holds HTML, shown as written, as the old Haml views
+    # did, with the values put into it escaped: they may be what a reader
+    # typed, such as their name.
+    def t_html(key, **values)
+      t(key, **values.transform_values { _1.is_a?(String) ? ERB::Util.html_escape(_1) : _1 }).html_safe
+    end
+
+    def link_to_reader(reader)
+      if (page = (::ReaderPage.first if defined?(::ReaderPage)))
+        page.url_for(reader)
+      else
+        reader_url(reader)
+      end
+    end
+
+    def link_to_group(group)
+      if (page = group.homepage)
+        link_to group.name, page.url
+      else
+        link_to group.name, group_url(group)
+      end
+    end
+
+    def link_to_message(message)
+      link_to message.subject, message_url(message)
+    end
+
+    # A reader's description: Textile, then only the tags the old GENEROUS
+    # sanitize setting allowed. Readers write it, so nothing else gets
+    # through.
+    def clean_html(text)
+      Sanitize.fragment(textilize(text), Sanitize::Config.merge(RadiantReader::GENEROUS)).html_safe
+    end
+
+    # Rails 2's textilize, which Rails 8 doesn't have. Its default options
+    # were never used, so it's plain RedCloth.
+    def textilize(text)
+      text.blank? ? "" : RedCloth.new(text.to_s, []).to_html
+    end
+
+    def pagination_and_summary_for(list, name = "")
+      %(<div class="pagination">
+        #{will_paginate list, container: false}
+        <span class="pagination_summary">
+          #{pagination_summary(list, name)}
+        </span>
+      </div>
+    ).html_safe
+    end
+
+    def pagination_summary(list, name = "")
+      total = list.total_entries
+      start = list.offset + 1
+      finish = [list.offset + list.per_page, list.total_entries].min
+      t("reader_extension.showing_of_total", count: total, start:, finish:, name:, names: name.pluralize)
+    end
+
+    def friendly_date(datetime)
+      I18n.l(datetime, format: friendly_date_format(datetime)) if datetime
+    end
+
+    def friendly_date_format(datetime)
+      return unless datetime && (date = datetime.to_date)
+
+      if date == Date.today then :today
+      elsif date == Date.yesterday then :yesterday
+      elsif date > 6.days.ago.to_date then :recently
+      elsif date.year == Date.today.year then :this_year
+      else :standard
+      end
+    end
+
+    def country_options_for_select(selected = nil, default_selected = "USA")
+      options_for_select(RadiantReader::PostalAddress::COUNTRIES, selected || default_selected)
+    end
+
+    def email_link(address)
+      rails2_mail_to(address, nil, encode: :hex, replace_at: " at ", class: "mailto")
+    end
+
+    # Rails 2.3's mail_to with encode: :hex, which Rails 8 dropped: the
+    # address is shown as character entities, with " at " for @, and linked
+    # with each letter and digit %-encoded, so harvesters reading the page
+    # source find no address. Ported from actionpack 2.3.18 (MIT licensed).
+    RAILS2_ESCAPES = { "&" => "&amp;", ">" => "&gt;", "<" => "&lt;", '"' => "&quot;" }.freeze
+
+    def rails2_mail_to(email_address, name = nil, encode: nil, replace_at: nil, **html_options)
+      email_address = email_address.to_s
+      obfuscated = email_address.gsub(/[&"><]/, RAILS2_ESCAPES) # Rails 2.3's html_escape left ' alone
+      obfuscated = obfuscated.gsub("@", replace_at) if replace_at
+      return mail_to(email_address, name || obfuscated.html_safe, html_options) unless encode.to_s == "hex"
+
+      text = name ? ERB::Util.html_escape(name) : obfuscated.each_byte.map { format("&#%d;", _1) }.join
+      href = "mailto:".each_byte.map { format("&#%d;", _1) }.join +
+             email_address.each_byte.map { |c| c.chr =~ /\w/ ? format("%%%x", c) : c.chr }.join
+      attributes = html_options.map { |key, value| %( #{key}="#{ERB::Util.html_escape(value)}") }.join
+      %(<a#{attributes} href="#{href.gsub('"', "&quot;")}">#{text}</a>).html_safe
+    end
+
+    def render_group_node(group, locals = {})
+      @current_node = group
+      locals = locals.reverse_merge(level: 0, simple: false).merge(group:)
+      render partial: "radiant_reader/groups/group_node", locals:
+    end
     # The record's errors as a list, leaving out some fields, with each
     # field's last error as before. Messages come from the locale file and
     # may hold a link, so they're shown as written.

@@ -1,0 +1,206 @@
+require "haml"
+require "haml/rails_template"
+
+module RadiantReader
+  # What the reader's page tests share: a Radiant layout showing each part,
+  # the settings and readers they start from, and the copies of the old
+  # Haml views each page is compared with.
+  module ReaderPages
+    extend ActiveSupport::Concern
+
+    LAYOUT = <<~RADIUS.freeze
+      <div id="page"><h1><r:title /></h1><nav><r:breadcrumbs /></nav>
+      <% %w[controls signals welcome person section_navigation introduction body sidebar].each do |part| %>
+      <div id="<%= part %>"><r:content part="<%= part %>" /></div>
+      <% end %>
+      </div>
+    RADIUS
+
+    included do
+      setup do
+        @show_exceptions = Rails.application.env_config["action_dispatch.show_exceptions"]
+        Rails.application.env_config["action_dispatch.show_exceptions"] = :none # errors raise in the tests
+        Layout.create!(name: "Reader", content: ERB.new(LAYOUT).result)
+        { "reader.layout" => "Reader", "email.name" => "Tree Growers", "email.address" => "office@example.nz", "email.prefix" => nil,
+          "email.layout" => nil, "site.name" => "Tree Growers", "site.host" => "trees.example.com" }.each do |key, value|
+          Radiant::Config[key] = value
+        end
+        %w[activation password_reset welcome].each do |function|
+          Message.create!(subject: function.humanize, body: "<r:recipient:name />", function_id: function)
+        end
+        @ann = Reader.create!(name: "Ann Smith", nickname: "annie", email: "ann@example.nz", password: "Pinewood7",
+                              password_confirmation: "Pinewood7", activated_at: 1.year.ago)
+        @bo = Reader.create!(name: "Bo Li", email: "bo@example.nz", password: "Kauri88", password_confirmation: "Kauri88")
+        ActionMailer::Base.deliveries.clear
+      end
+
+      teardown { Rails.application.env_config["action_dispatch.show_exceptions"] = @show_exceptions }
+    end
+
+    def sign_in(email = "annie", password = "Pinewood7")
+      post "/account/reader_session", params: { reader_session: { email:, password: } }
+    end
+
+    def signed_in_reader = Reader.current
+
+    # Each page, rendered with the new views and with the old ones.
+
+    OLD_VIEWS = %w[reader_sessions/new.html.haml reader_sessions/_login_form.html.haml
+                   reader_activations/show.html.haml reader_activations/_activation_required.haml
+                   password_resets/new.html.haml password_resets/create.html.haml password_resets/edit.html.haml
+                   accounts/_controls.html.haml accounts/_flasher.html.haml
+                   accounts/_choose_memberships.html.haml accounts/_edit_names.html.haml accounts/_form.html.haml
+                   accounts/_preamble.html.haml accounts/_profile_form.html.haml accounts/dashboard.html.haml
+                   accounts/edit.html.haml accounts/edit_profile.html.haml accounts/new.html.haml
+                   accounts/permission_denied.html.haml
+                   readers/_description.html.haml readers/_directory.html.haml readers/_links.html.haml
+                   readers/_list.html.haml readers/_memberships.html.haml readers/_profile.html.haml
+                   readers/_reader.html.haml readers/index.html.haml readers/show.html.haml
+                   groups/_group.html.haml groups/_group_node.html.haml groups/index.html.haml groups/show.html.haml
+                   memberships/_membership.html.haml messages/preview.html.haml messages/show.html.haml
+                   dashboard/_description.html.haml dashboard/_directory.html.haml dashboard/_groups.html.haml
+                   dashboard/_messages.html.haml dashboard/_profile.html.haml dashboard/_welcome.html.haml
+                   shared/_standard_reader_parts.html.haml shared/not_allowed.html.haml].freeze
+
+    # The field the account form adds, as Dean decided (19 Dec 2026), in
+    # the old form's Haml, so the copies are compared with it in.
+    CURRENT_PASSWORD_FIELD = <<~HAML.gsub(/^/, "    ")
+      - form.edit_current_password do
+        - unless reader.new_record?
+          %p{:class => reader.errors[:current_password].any? ? 'haserror' : ''}
+            = label_tag 'reader_current_password', t('reader_extension.current_password'), :class => 'optional'
+            %br
+            = password_field_tag 'reader[current_password]', nil, :id => 'reader_current_password', :class => 'standard', :autocomplete => 'current-password'
+            %br
+            %span.formnote= t('reader_extension.form_notes.account.current_password')
+
+    HAML
+
+    PHOTO = "= content_tag(:div, link_to(reader_photo(@reader, size: (Radiant::Config['reader.gravatar_size'] || 40).to_i, " \
+            "class: 'offset'), reader_url(@reader)), class: 'speaker')"
+
+    # The old views, changed only where Rails 8 needs it: blocks that make
+    # forms are output (=) rather than run (-), errors are read the Rails 8
+    # way, names are given in full for the engine, and Rails 2's hex
+    # mail_to is the ported one (tested against actionpack 2.3.18's own).
+    # Haml doesn't escape, as Haml 3 didn't. The decided changes are made to
+    # the copies too, and tested on their own: initials where the Gravatar
+    # was, no vCard links, the signed-out greeting from the locale, the
+    # current password field, and the directory's @groups.any? fix.
+    def self.old_views
+      @old_views ||= begin
+        dir = Dir.mktmpdir("old_reader_views")
+        Minitest.after_run { FileUtils.remove_entry(dir) }
+        legacy = File.expand_path("../../legacy/app/views", __dir__)
+        OLD_VIEWS.each do |view|
+          source = File.read(File.join(legacy, view))
+                       .gsub("- form_for", "= form_for").gsub("- form_tag", "= form_tag")
+                       .gsub(/\.errors\.on\((:\w+)\)/, '.errors[\1].first')
+                       .gsub("ReaderSession.new", "RadiantReader::ReaderSession.new(controller)")
+                       .gsub(%r{(:partial => |partial: )'(shared|accounts|readers|groups|memberships|dashboard|reader_sessions)/},
+                             "\\1'radiant_reader/\\2/")
+                       .gsub("Group.subscribable", "RadiantReader::Group.subscribable")
+                       .gsub("admin_pages_url", "main_app.admin_pages_url")
+                       .sub(/^- content_for :person do\n  - if @reader && !@reader.new_record\?\n    = standard_gravatar_for\(@reader\)/,
+                            "- content_for :person do\n  - if @reader && !@reader.new_record?\n    #{PHOTO}")
+                       .sub("t('reader_extension.navigation.welcome_please_log_in'",
+                            "t(Radiant::Config['reader.allow_registration?'] ? 'reader_extension.welcome_please_log_in' : " \
+                            "'reader_extension.welcome_please_log_in_only'")
+                       .gsub("@groups.any\n", "@groups.any?\n")
+                       .gsub("mail_to reader.email, nil, :encode => 'hex'", "rails2_mail_to reader.email, nil, :encode => 'hex'")
+          source = old_view_changes(view, source)
+          path = File.join(dir, "radiant_reader", view)
+          FileUtils.mkdir_p(File.dirname(path))
+          File.write(path, source)
+        end
+        dir
+      end
+    end
+
+    # The decided changes, view by view, each checked to apply.
+    def self.old_view_changes(view, source)
+      changes = {
+        "accounts/_form.html.haml" => [["    - form.edit_groups do\n", "#{CURRENT_PASSWORD_FIELD}    - form.edit_groups do\n"]],
+        "accounts/new.html.haml" => [[/    %li\n      = t\('reader_extension.getting_gravatar'\)\n.*\n/, ""]],
+        "readers/_reader.html.haml" => [
+          ["    %td.gravatar\n      = link_to gravatar_for(reader, {:size => 18}, {:class => 'gravatar'}), reader_url(reader), :title => reader.preferred_name",
+           "    %td.photo\n      = link_to reader_photo(reader, size: 18), reader_url(reader), :title => reader.preferred_name"],
+          [/\n    %td\.vcard\n.*\n.*\n?/, "\n"]
+        ],
+        "readers/_profile.html.haml" => [
+          ["= link_to reader.name, reader_url(reader, :format => :vcard), :class => 'vcard', :title => t('reader_extension.directory.vcard_link')",
+           "= reader.name"]
+        ],
+        "readers/_links.html.haml" => [[/  %li\n    = link_to t\("reader_extension.directory.vcard_link"\).*\n?/, ""]],
+        "groups/show.html.haml" => [[/    = t\('or'\)\n    = link_to t\("reader_extension.vcard_file"\).*\n    = t\('reader_extension.or_individual_card'\)\n/, ""]]
+      }
+      Array(changes[view]).reduce(source) do |text, (from, to)|
+        changed = text.sub(from, to)
+        raise "#{view}: #{from.inspect} not found" if changed == text
+
+        changed
+      end
+    end
+
+    def with_old_views
+      saved = RadiantReader::ApplicationController._view_paths
+      Haml::RailsTemplate.set_options(escape_html: false)
+      RadiantReader::ApplicationController.prepend_view_path(ReaderPages.old_views)
+      yield
+    ensure
+      RadiantReader::ApplicationController._view_paths = saved
+    end
+
+    # The page as nested tags, attributes sorted, whitespace collapsed,
+    # empty class attributes and form tokens left out. Without_messages
+    # leaves out the sign-in messages the old page never showed.
+    def canonical(html, without_messages: false)
+      walk = lambda do |node|
+        case node
+        when Nokogiri::XML::Comment then nil # the old Haml's // notes
+        when Nokogiri::XML::Text then node.text.squish.presence
+        when Nokogiri::XML::Element
+          attributes = node.attribute_nodes.map { [_1.name, _1.value] }
+                           .reject { |name, value| name == "class" && value.blank? }
+                           .map { |name, value| name == "value" && node["name"] == "authenticity_token" ? [name, "-"] : [name, value] }
+                           .sort.map { " #{_1}=#{_2.inspect}" }.join
+          "<#{node.name}#{attributes}>#{node.children.filter_map(&walk).join(' ')}</#{node.name}>"
+        else node.children.filter_map(&walk).join(" ")
+        end
+      end
+      fragment = Nokogiri::HTML.fragment(html)
+      if without_messages
+        assert fragment.css("form p.haserror.message").any?, "the new page shows a message"
+        fragment.css("form p.haserror.message").each(&:remove)
+      end
+      walk.(fragment)
+    end
+
+    # The two pages, the same; if not, the first place they differ.
+    def assert_same_page(old, new)
+      return pass if old == new
+
+      at = old.last.chars.zip(new.last.chars).index { _1 != _2 } || [old.last.size, new.last.size].min
+      flunk "status #{old.first} and #{new.first}; first difference at #{at}:\n" \
+            "old: ...#{old.last[[at - 200, 0].max, 400]}\nnew: ...#{new.last[[at - 200, 0].max, 400]}"
+    end
+
+    # Runs the requests from the same start with each set of views.
+    def both_ways(without_messages: false, &requests)
+      [false, true].map do |old|
+        body = nil
+        ActiveRecord::Base.transaction(requires_new: true) do
+          reset!
+          # Fresh copies, since the rollback leaves the ones in memory changed.
+          instance_variables.map { instance_variable_get(_1) }.grep(ActiveRecord::Base).select(&:persisted?).each(&:reload)
+          old ? with_old_views { instance_exec(&requests) } : instance_exec(&requests)
+          body = [response.status, canonical(response.body, without_messages: without_messages && !old)]
+          # The registration form's random email field name.
+          body[1] = body[1].gsub(session[:email_field], "EMAIL_FIELD") if session[:email_field]
+          raise ActiveRecord::Rollback
+        end
+        body
+      end
+    end
+  end
+end

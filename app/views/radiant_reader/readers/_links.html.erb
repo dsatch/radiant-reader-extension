@@ -1,0 +1,12 @@
+<h3>
+  <%= t('reader_extension.dashboard.directory') %>
+</h3>
+<ul>
+  <li>
+    <%= link_to t("reader_extension.directory.link"), readers_url %>
+  </li>
+  <li>
+    <%= link_to t("reader_extension.directory.csv_link"), readers_url(format: :csv), class: 'csv' %>
+  </li>
+  <%# The vCard link is gone with vCards (Dean, 15 Dec 2026). %>
+</ul>

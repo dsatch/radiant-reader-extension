@@ -1,0 +1,5 @@
+<% unless current_reader.description.blank? %>
+  <div class="dashboard_module">
+    <%= render partial: 'radiant_reader/readers/description', locals: { reader: current_reader } %>
+  </div>
+<% end %>
