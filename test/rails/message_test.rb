@@ -1,9 +1,6 @@
 require "rails/test_helper"
 
-# A text filter for the tests. Radiant names a filter from its class with
-# String#to_name, from its string_extensions plugin, which Radiant 8 doesn't
-# load yet (so any text filter fails to load), so the test loads it.
-require Rails.root.join("lib/plugins/string_extensions/lib/string_extensions").to_s
+# A text filter for the tests.
 class ShoutFilter < ::TextFilter
   def filter(text) = text.upcase
 end

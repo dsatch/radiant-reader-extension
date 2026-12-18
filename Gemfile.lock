@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/dsatch/radiant.git
-  revision: 3e3e3622a81130d260347fb51df5a25a398220b7
+  revision: 64a730b368b2fe129efd5e4b4be072a5d5340aad
   branch: integration
   specs:
     radiant (1.1.4)
