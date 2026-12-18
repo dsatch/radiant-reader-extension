@@ -203,9 +203,13 @@ module RadiantReader
       assert_includes ::Page.new.tags, "recipient:name"
       assert_includes ::Page.new.tags, "truncate", "deprecated names too"
 
-      page.parts.first.content = "<r:site:title />"
-      error = assert_raises(StandardTags::TagError, Tags::TagError) { page.render }
-      assert_match "only works in email", error.message, "the reader's r:site replaces Radiant's, as before"
+      Radiant::Config["site.title"] = "Tree Growers' site"
+      page.parts.first.content = "<r:site:title /> at <r:site><r:host /></r:site>"
+      assert_equal "Tree Growers' site at trees.example.com", page.render, "Radiant's own r:site, outside email"
+
+      page.parts.first.content = "<r:site:name />"
+      error = assert_raises(Tags::TagError) { page.render }
+      assert_match "only works in email", error.message, "the reader's site tags stay email-only"
 
       page.parts.first.content = "<r:readers:each><r:reader:name /></r:readers:each>"
       error = assert_raises(TagEnvironment::NotYetAvailable) { page.render }

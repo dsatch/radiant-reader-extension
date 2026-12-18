@@ -24,7 +24,7 @@ module RadiantReader
     #   UserActionStamps and Radiant::Config.
     # - The reader's Radius tags are added to ::Page, as Radiant's extension
     #   docs describe. MessagePage is a ::Page, rendered with ::Layout.
-    #   Like the old reader, its r:site replaces Radiant's own r:site.
+    #   Outside email, its r:site calls Radiant's own (TagEnvironment#radiant_tag).
     config.to_prepare do
       ::User.include(RadiantReader::UserLink) unless ::User < RadiantReader::UserLink
       RadiantReader::Tags.define_on_page(::Page) { |page| RadiantReader::TagEnvironment.new(page) }

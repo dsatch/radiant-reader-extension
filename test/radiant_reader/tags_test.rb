@@ -115,6 +115,7 @@ class TagsTest < Minitest::Test
     no_group: ["open", 1, true, "<r:readers:each group=\"Nobody\">#{ROW}</r:readers:each>"],
     bad_by: ["open", 1, true, "<r:readers:each by=\"phone\">x</r:readers:each>"],
     bad_order: ["open", 1, true, "<r:readers:each order=\"sideways\">x</r:readers:each>"],
+    site_outside_email: ["open", 1, true, "<r:site>[in]</r:site>|<r:site:name/>|<r:site:login_url/>"],
     truncated: ["open", 1, true, "<r:truncated>#{(1..35).map { "w#{_1}" }.join(' ')}</r:truncated>|<r:truncated>a b</r:truncated>"]
   }.freeze
 
@@ -334,6 +335,13 @@ class TagsTest < Minitest::Test
     def t(key, **values) = W.t(key, **values)
     def warn(message) = @log << message
     def url(route, *args, **options) = W.url(route, *args, **options)
+    # Radiant's own r:site just expands. Each call is counted.
+    def radiant_tag(name, tag)
+      (@radiant ||= []) << name
+      tag.expand
+    end
+
+    def radiant_calls = @radiant || []
   end
 
   def render(key, reader, allow, template)
@@ -352,6 +360,7 @@ class TagsTest < Minitest::Test
     context.define_tag("pagination") { |tag| "PAGES(#{tag.locals.paginated_list.total_pages})" if tag.locals.paginated_list }
     context.globals.page = world.pages[key]
     context.globals.reader_env = env
+    @env = env
     [Radius::Parser.new(context, tag_prefix: "r").parse(template), env.log]
   end
 
@@ -428,6 +437,15 @@ class TagsTest < Minitest::Test
     assert_equal "<div><strong>`by' attribute of `each' tag must be set to a valid field name</strong></div>", render(*FIXES[:bad_by]).first
     assert_match(/SQL syntax near 'SIDEWAYS'/, old_fix(:bad_order))
     assert_equal %(<div><strong>`order' attribute of `each' tag must be set to either "asc" or "desc"</strong></div>), render(*FIXES[:bad_order]).first
+  end
+
+  def test_site_is_radiants_outside_email
+    only = "<div><strong>r:site currently only works in email</strong></div>"
+    assert_equal "#{only}|#{only}|#{only}", old_fix(:site_outside_email)
+    assert_equal "[in]|#{only}|#{only}", render(*FIXES[:site_outside_email]).first
+    assert_equal %w[site site site], @env.radiant_calls, "Radiant's r:site, then the reader's subtags"
+    assert_equal "x", render("email", nil, true, "<r:site>x</r:site>").first
+    assert_empty @env.radiant_calls, "in email, the reader's own"
   end
 
   def test_truncated_defaults_to_30_words

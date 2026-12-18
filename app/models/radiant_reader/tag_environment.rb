@@ -31,6 +31,14 @@ module RadiantReader
 
     def group_messages(group) = group.messages.to_a
 
+    # Radiant's own tag of that name, which the reader's replaces on Page.
+    def radiant_tag(name, tag)
+      own = tag.globals.page.method("tag:#{name}").super_method
+      raise Tags::TagError, "Radiant has no r:#{name} tag" unless own
+
+      own.arity.zero? ? own.call : own.call(tag)
+    end
+
     def allow_registration? = !!Radiant::Config["reader.allow_registration?"]
     def strip_tags(html) = ActionController::Base.helpers.strip_tags(html)
     def t(key, **values) = I18n.t(key, **values)

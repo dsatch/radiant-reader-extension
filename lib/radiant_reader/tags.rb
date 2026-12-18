@@ -21,6 +21,8 @@ module RadiantReader
   # - page_group_chain(page): the page's groups, then each parent page's,
   #   up to the top, as lists (on a ReaderPage, the groups the reader can
   #   see, as one list, as before);
+  # - radiant_tag(name, tag): Radiant's own tag of that name, which a
+  #   reader tag replaced (r:site, outside email);
   # - rails_page?(page), allow_registration?, strip_tags(html),
   #   t(key, **values), warn(message) and url(route, *args, **options),
   #   with the old route names, such as url(:reader_login_url, host: h).
@@ -333,16 +335,27 @@ module RadiantReader
       end)
     end
 
+    # Change (Dean, 18 Dec 2026): outside email, r:site is Radiant's own,
+    # so r:site:title, r:site:host and r:site:dev_host work on pages. The
+    # old tag replaced Radiant's and failed outside email. The reader's
+    # site:name, site:url and site:login_url still work only in email.
     tag "site" do |tag|
       vars = mailer_vars(tag)
-      raise TagError, "r:site currently only works in email" unless vars
+      next env(tag).radiant_tag("site", tag) unless vars
       raise TagError, "no site" unless (tag.locals.site = vars[:@site])
 
       tag.expand
     end
-    tag("site:name") { |tag| (s = tag.locals.site).is_a?(Hash) ? s[:name] : s.name }
-    tag("site:url") { |tag| (s = tag.locals.site).is_a?(Hash) ? s[:url] : s.base_domain }
-    tag("site:login_url") { |tag| env(tag).url(:reader_login_url, host: mailer_vars(tag)[:@host]) }
+
+    def self.email_site(tag)
+      raise TagError, "r:site currently only works in email" unless mailer_vars(tag)
+
+      tag.locals.site
+    end
+
+    tag("site:name") { |tag| (s = email_site(tag)).is_a?(Hash) ? s[:name] : s.name }
+    tag("site:url") { |tag| (s = email_site(tag)).is_a?(Hash) ? s[:url] : s.base_domain }
+    tag("site:login_url") { |tag| email_site(tag) && env(tag).url(:reader_login_url, host: mailer_vars(tag)[:@host]) }
 
     tag "recipient" do |tag|
       vars = mailer_vars(tag)
