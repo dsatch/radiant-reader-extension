@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/dsatch/radiant.git
-  revision: bd4fd1c89d09eb25818992ad0f6375c0f585deef
+  revision: d39fb4356c2e8cf0ba7d00c15df7d4683cecee6c
   branch: integration
   specs:
     radiant (1.1.4)
@@ -8,6 +8,7 @@ GIT
       acts_as_tree
       bcrypt (~> 3.1)
       importmap-rails
+      ostruct
       positioning (~> 0.5.1)
       propshaft
       radius (~> 0.7)
