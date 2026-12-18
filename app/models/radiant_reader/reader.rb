@@ -3,9 +3,9 @@ module RadiantReader
   # are in RadiantReader::Accounts (names, checks, directory, addresses)
   # and RadiantReader::Passwords; this class finds and saves.
   #
-  # Not here yet: messages and activation (activate!, the welcome,
-  # activation, invitation and password reset messages, group welcomes),
-  # which wait for the Message model, and signing in (Reader.current,
+  # Not here yet: activation (activate!) and the welcome, activation,
+  # invitation and password reset messages and group welcomes, which come
+  # with sending messages, and signing in (Reader.current,
   # sessions), which comes with the account pages. The imported scope is
   # left out: its old_id column is NZFFA's, not the reader's. vCards were
   # dropped (Dean, 16 Dec 2026).
@@ -18,6 +18,8 @@ module RadiantReader
     belongs_to :user, class_name: "::User", optional: true
     belongs_to :created_by, class_name: "::User", optional: true
     belongs_to :updated_by, class_name: "::User", optional: true
+    has_many :message_readers
+    has_many :messages, through: :message_readers
     has_many :memberships
     has_many :groups, -> { distinct }, through: :memberships
     accepts_nested_attributes_for :memberships

@@ -4,9 +4,8 @@ module RadiantReader
   # saves. The tree is the old ancestry column, kept without the ancestry
   # gem.
   #
-  # Not here yet, waiting for the Message model: messages and
-  # send_welcome_to. Also to come: the per-class retrieval methods (pages,
-  # page_permissions), with group permissions on pages.
+  # Not here yet: send_welcome_to, which comes with sending messages, and
+  # pages and page_permissions, with group permissions on pages.
   class Group < ActiveRecord::Base
     # Radiant's models, which the reader links to.
     belongs_to :created_by, class_name: "::User", optional: true
@@ -28,7 +27,7 @@ module RadiantReader
     scope :except_groups, ->(groups) { where.not(id: [groups].flatten.compact.map { _1.try(:id) || _1 }) }
     scope :containing, ->(reader) { joins(:memberships).where(memberships: { reader_id: reader.id }).distinct }
     scope :attached_to, lambda { |objects|
-      pairs = objects.map { |o| Permission.where(permitted_type: o.class.name, permitted_id: o.id) }
+      pairs = objects.map { |o| Permission.where(permitted_type: Permission.stored_type(o), permitted_id: o.id) }
       where(id: pairs.inject { |all, one| all.or(one) }&.select(:group_id) || none)
     }
 
@@ -53,6 +52,17 @@ module RadiantReader
 
     def visible_to?(reader = nil) = self.class.visible_to(reader).exists?(id)
 
+    # For each grouped model (see Grouped), from the old
+    # define_retrieval_methods: Permission.for_<plural>, and on a group,
+    # <singular>_permissions and <plural>, such as group.messages.
+    def self.define_retrieval_methods(klass)
+      singular = klass.model_name.element
+      plural = singular.pluralize
+      Permission.scope :"for_#{plural}", -> { where(permitted_type: klass.polymorphic_name) }
+      define_method(:"#{singular}_permissions") { permissions.public_send(:"for_#{plural}") }
+      define_method(plural) { klass.find_these(public_send(:"#{singular}_permissions").map(&:permitted_id)) }
+    end
+
     # Group.arrange: the groups (or a relation's) as a nested hash.
     def self.arrange = Groups.arrange(all.to_a)
 
@@ -60,7 +70,7 @@ module RadiantReader
     def admit(reader) = readers << reader
     def url = homepage&.url
     def filename = Groups.filename(self)
-    def permission_for(object) = permissions.find_by(permitted_type: object.class.name, permitted_id: object.id)
+    def permission_for(object) = permissions.find_by(permitted_type: Permission.stored_type(object), permitted_id: object.id)
     def membership_for(reader) = memberships.find_by(reader_id: reader.id)
 
     # The tree, as the ancestry gem gave it.
