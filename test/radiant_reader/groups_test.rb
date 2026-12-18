@@ -103,7 +103,7 @@ class GroupsTest < Minitest::Test
       require "ancestry/has_ancestry"; require "ancestry/class_methods"; require "ancestry/instance_methods"; require "ancestry/exceptions"
       class Page; end; class Message; end; class Permission; end
       module Radiant; def self.config = $config; end
-      load File.join(root, "app/models/group.rb")
+      load File.join(root, "legacy/app/models/group.rb")
       def Group.find(id) = $groups.fetch(id)
       out = { "declared" => $declared }
       out["order"] = Group.ordered_by_ancestry
@@ -146,7 +146,7 @@ class GroupsTest < Minitest::Test
       out["arranged"] = Group.arrange_nodes(nodes)
       flat = ->(tree) { tree.map { |g, kids| [g.id, flat.(kids)] } }
       out["arranged"] = flat.(out["arranged"])
-      src = File.read(File.join(root, "app/helpers/reader_helper.rb"))[/^  def options_from_tree.*?^  end\n/m]
+      src = File.read(File.join(root, "legacy/app/helpers/reader_helper.rb"))[/^  def options_from_tree.*?^  end\n/m]
       helper = Object.new; helper.instance_eval(src)
       tree = Group.arrange_nodes(nodes)
       out["options"] = [nil, 1, 12, 10, 404].map { |ex| helper.options_from_tree(tree, :except => ex && nodes.find { _1.id == ex }) }

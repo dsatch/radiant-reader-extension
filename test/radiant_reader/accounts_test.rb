@@ -85,9 +85,9 @@ class AccountsTest < Minitest::Test
         def save(*) = @saved = true
         def id = @attrs["id"]
       end; end
-      src = File.read(File.join(root, "lib/rfc822.rb")).sub("nil, 'n'", "Regexp::NOENCODING")
+      src = File.read(File.join(root, "legacy/lib/rfc822.rb")).sub("nil, 'n'", "Regexp::NOENCODING")
       eval(src)
-      load File.join(root, "app/models/reader.rb")
+      load File.join(root, "legacy/app/models/reader.rb")
       class Group; end
       class User; def self.find_by_email(e) = $users[e]; end
       def Reader.find_by_email(e) = $readers[e]

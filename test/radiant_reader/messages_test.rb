@@ -34,7 +34,7 @@ class MessagesTest < Minitest::Test
       module I18n; def self.t(key) = "T(#{key})"; end
       class Hash; def symbolize_keys = transform_keys(&:to_sym); end
       load File.join(root, "test/legacy/radiant/status.rb")
-      load File.join(root, "app/models/message_function.rb")
+      load File.join(root, "legacy/app/models/message_function.rb")
       $declared = []
       module ActiveRecord; class Base
         def self.method_missing(name, *args, &b) = ($declared << [name.to_s, args.map(&:to_s)]; nil)
@@ -51,7 +51,7 @@ class MessagesTest < Minitest::Test
       end; end
       class TextFilter; end; class UserActionObserver; end
       booted = Time.now
-      load File.join(root, "app/models/message.rb")
+      load File.join(root, "legacy/app/models/message.rb")
       out = { "declared" => $declared.select { _1[0] == "has_many" || _1[0].start_with?("validates") } }
       out["functions"] = input["names"].map { |n| MessageFunction[n]&.name }
       out["administrative"] = input["names"].map { |n| Message.new("function_id" => n).administrative? }
@@ -79,7 +79,7 @@ class MessagesTest < Minitest::Test
         %i[content_type subject recipients from sent_on body message_layout].each { |n| define_method(n) { |*a| @log << [n.to_s, a.first.is_a?(Hash) ? a.first.keys.map(&:to_s).sort : Array(a.first).join(", ")] } }
         def default_url_options = (@duo ||= {})
       end; end
-      load File.join(root, "app/models/reader_notifier.rb")
+      load File.join(root, "legacy/app/models/reader_notifier.rb")
       # Delivery to readers, with reader 3's send failing.
       def ReaderNotifier.deliver_message(reader, message, sender) = (raise "smtp" if reader.id == 3)
       $recorded = []
@@ -114,7 +114,7 @@ class MessagesTest < Minitest::Test
         def self.method_missing(*) = nil
         def self.respond_to_missing?(*) = true
       end; end
-      load File.join(root, "app/controllers/admin/messages_controller.rb")
+      load File.join(root, "legacy/app/controllers/admin/messages_controller.rb")
       class Group; def self.find(ids) = ids.map { |i| Struct.new(:id).new(i.to_i) }; end
       class Reader; def self.in_groups(gs) = ($in_groups = gs.map(&:id); Array.new($count, :r)); end
       class Array; def to_sentence = join(", "); end

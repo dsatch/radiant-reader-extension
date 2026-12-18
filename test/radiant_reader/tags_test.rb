@@ -192,8 +192,8 @@ class TagsTest < Minitest::Test
           end
         end
       end
-      load File.join(root, "app/helpers/reader_helper.rb")
-      %w[group_tags message_tags reader_tags].each { load File.join(root, "lib/#{_1}.rb") }
+      load File.join(root, "legacy/app/helpers/reader_helper.rb")
+      %w[group_tags message_tags reader_tags].each { load File.join(root, "legacy/lib/#{_1}.rb") }
       class Page
         include ReaderTags
         attr_accessor :inherited_mode

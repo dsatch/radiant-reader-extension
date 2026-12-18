@@ -71,7 +71,7 @@ class PermissionsTest < Minitest::Test
         def self.in_groups(groups) = [:in_groups, groups.map(&:id)]
         def self.scoped(o) = :all
       end
-      load File.join(root, "lib/grouped_model.rb")
+      load File.join(root, "legacy/lib/grouped_model.rb")
       ActiveRecord::Base.send :include, GroupedModel
       class Page < ActiveRecord::Base
         attr_accessor :id, :parent, :groups, :klass
@@ -82,7 +82,7 @@ class PermissionsTest < Minitest::Test
       end
       class ArchivePage < Page; end
       Page.has_groups
-      load File.join(root, "lib/grouped_page.rb")
+      load File.join(root, "legacy/lib/grouped_page.rb")
       Page.send :include, GroupedPage
       pages = {}
       input["pages"].each do |id, parent, klass|
@@ -99,7 +99,7 @@ class PermissionsTest < Minitest::Test
         def find_page(path) = page
         def t(k) = k
       end
-      load File.join(root, "lib/site_controller_extensions.rb")
+      load File.join(root, "legacy/lib/site_controller_extensions.rb")
       Controller.send :include, SiteControllerExtensions
       out = { "retrieval" => $retrieval, "pages" => {} }
       pages.each do |id, pg|
@@ -147,7 +147,7 @@ class PermissionsTest < Minitest::Test
                "restricted" => pg.restricted?, "reader_visible" => pg.reader_visible?, "cache" => pg.cache? }]
       end
       p = pages[1]; p.group_id_list = "10, 12,13"; out["parsed"] = $found; p.group_id_list = ""; out["parsed_empty"] = $found
-      load File.join(root, "app/models/permission.rb")
+      load File.join(root, "legacy/app/models/permission.rb")
       out["for"] = [pages[2], pages[4]].map { Permission.for(_1)[:conditions] }
       puts JSON.generate(out)
     RUBY
@@ -218,7 +218,7 @@ class PermissionsTest < Minitest::Test
     o = results
     assert_equal "Page", o["retrieval"]
     assert_equal [{ "permitted_id" => 2, "permitted_type" => "Page" }, { "permitted_id" => 4, "permitted_type" => "ArchivePage" }], o["for"]
-    group_sql = File.read(File.join(ROOT, "app/models/group.rb"))
+    group_sql = File.read(File.join(ROOT, "legacy/app/models/group.rb"))
     assert_includes group_sql, 'binds = objects.map{|o| [o.class.to_s, o.id]}.flatten'
     # Page 5 sits under ArchivePage 4, whose permissions are stored as
     # Page: attached_to finds nothing there.
