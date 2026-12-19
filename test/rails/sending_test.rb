@@ -59,7 +59,7 @@ module RadiantReader
       own = ::Layout.create!(name: "special", content: "special <r:content />")
       assert_equal "special hi", html(new_message("hi", layout_id: own.id).preview(ann)), "the message's own layout wins"
 
-      Radiant::Config["email.layout"] = "missing"
+      ::Layout.find_by!(name: "newsletter").destroy # chosen, then deleted
       assert_equal "hi", html(new_message("hi").preview(ann)), "with no such layout, just the message"
     end
 
