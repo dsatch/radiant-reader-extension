@@ -18,6 +18,9 @@ jobs:
         ruby: [ "3.3", "3.4", "4.0" ]
     steps:
       - uses: actions/checkout@v7
+      # Readers' photos are resized with libvips.
+      - name: Install libvips
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips-dev
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}

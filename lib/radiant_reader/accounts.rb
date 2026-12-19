@@ -197,7 +197,7 @@ module RadiantReader
     # apart. Another gem adds its own form fields with add_form_fields.
     ACCOUNT_FIELDS = %w[forename surname nickname email password password_confirmation].freeze
     PROFILE_FIELDS = %w[forename surname nickname phone mobile post_country post_line1 post_line2 post_city
-                        post_province postcode unshareable].freeze
+                        post_province postcode unshareable photo_upload remove_photo].freeze
 
     def form_fields(config = {})
       optional = {

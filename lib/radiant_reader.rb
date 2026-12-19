@@ -24,6 +24,7 @@ end
 if defined?(Rails::Engine)
   require "sanitize"
   require "radiant_reader/generous"
+  require "image_processing/vips"
   require "radiant_reader/regions"
   require "radiant_reader/engine"
 end

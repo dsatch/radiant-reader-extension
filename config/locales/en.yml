@@ -1,15 +1,15 @@
 en:
   activerecord:
     attributes:
-      group:
+      "radiant_reader/group":
         name: "Name"
         description: "Description"
         parent_id: "Subgroup of"
         homepage_id: "Group home page"
-      membership:
+      "radiant_reader/membership":
         role: "Role"
         admin: "admin?"
-      reader:
+      "radiant_reader/reader":
         dob: "Date of birth"
         dob_secret: "Keep secret"
         description: "A but of text about yourself"
@@ -34,14 +34,16 @@ en:
         postcode: "Postcode"
         surname: "Surname"
         unshareable: "Share none of this information with other users (note that you can omit any fields above)"
-      message:
+        photo_upload: "Photo"
+        remove_photo: "Remove your photo"
+      "radiant_reader/message":
         body: "Message body"
         filter_id: "Filter"
         subject: "Message Subject"
         group_ids: "Groups"
     errors:
       models:
-        reader:
+        "radiant_reader/reader":
           attributes:
             email:
               blank: "please enter your email address"
@@ -55,6 +57,11 @@ en:
               too_long: "this is too long: 100 characters max"
             nickname:
               taken: "this name is already in use here"
+            photo_upload:
+              photo_too_big: "this is over 5 MB: please choose a smaller photo"
+              photo_wrong_type: "this isn't a JPEG, PNG or WebP photo"
+              photo_too_many_pixels: "this photo is too large: please choose one under 40 megapixels"
+              photo_unreadable: "this photo couldn't be read: please try another"
             password:
               too_short: "this must have at least six characters"
               invalid: "this must include at least one non-letter"
@@ -215,6 +222,7 @@ en:
     form_notes:
       account:
         current_password: "needed to change your email address or password"
+        photo: "Optional: a JPEG, PNG or WebP photo up to 5 MB, shown on your page and in the directory. Without one, your initials are shown."
         description: "This appears at the top of your profile page."
         dob: "This is used for some calculations and might appear in your profile."
         email: "we will send activation instructions to this address"

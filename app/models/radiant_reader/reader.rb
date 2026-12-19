@@ -7,6 +7,7 @@ module RadiantReader
   # left out: its old_id column is NZFFA's, not the reader's. vCards were
   # dropped (Dean, 16 Dec 2026).
   class Reader < ActiveRecord::Base
+    include PhotoUpload
     include ::UserActionStamps # Radiant's created_by / updated_by stamps
 
     attr_accessor :email_field, :newly_activated, :skip_user_update

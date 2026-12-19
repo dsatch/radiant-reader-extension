@@ -210,6 +210,15 @@ module RadiantReader
       end
     end
 
+    test "the old site's labels and validation messages are used, in English and Dutch" do
+      reader = Reader.new(email: "not an address")
+      reader.valid?
+      assert_equal ["this doesn't look like an email address"], reader.errors[:email]
+      assert_equal ["please enter a name"], reader.errors[:name]
+      assert_equal ["Home phone", "Subgroup of"], [Reader.human_attribute_name(:phone), Group.human_attribute_name(:parent_id)]
+      I18n.with_locale(:nl) { assert_equal "Bijnaam", Reader.human_attribute_name(:nickname) }
+    end
+
     test "vCards are gone" do
       sign_in
       assert_raises(ActionController::UnknownFormat) { get "/directory/readers/#{@bo.id}.vcard" }

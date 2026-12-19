@@ -8,7 +8,8 @@ module RadiantReader
   # paths' root, so the engine's own are given in full.
   #
   # The Gravatar partials are gone from edit, new and edit_profile, as Dean
-  # decided (19 Dec 2026); readers' own photos will take their place.
+  # decided (19 Dec 2026); the profile form has a field for readers' own
+  # photos instead.
   # Changing the email address or password now needs the current password,
   # also as Dean decided, so the account form has a field for it.
   module Regions
@@ -31,7 +32,7 @@ module RadiantReader
         end
         account.edit_profile = Radiant::AdminUI::RegionSet.new do |edit_profile|
           edit_profile.main.concat %w[preamble profile_form]
-          edit_profile.profile_form.concat %w[edit_honorific edit_name edit_dob edit_phone edit_mobile edit_address
+          edit_profile.profile_form.concat %w[edit_honorific edit_name edit_photo edit_dob edit_phone edit_mobile edit_address
                                               edit_shareability buttons]
         end
         account.new = account.edit

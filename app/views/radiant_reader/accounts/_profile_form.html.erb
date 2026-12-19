@@ -16,6 +16,28 @@
       <%= render partial: 'radiant_reader/accounts/edit_names', locals: { f: f } %>
     <% end %>
 
+    <%# Readers' own photos, where the Gravatar note was (Dean, 19 Dec 2026). %>
+    <% form.edit_photo do %>
+      <p class="photo_upload<%= ' haserror' if reader.errors[:photo_upload].any? %>">
+        <%= f.label :photo_upload, nil, class: 'optional' %>
+        <br>
+        <% if reader.photo? %>
+          <%= reader_photo(reader, size: 128) %>
+          <br>
+          <%= f.check_box :remove_photo %>
+          <%= f.label :remove_photo %>
+          <br>
+        <% end %>
+        <%= f.file_field :photo_upload, accept: RadiantReader::PhotoUpload::TYPES.keys.join(","), class: 'standard' %>
+        <br>
+        <% reader.errors[:photo_upload].each do |message| %>
+          <span class="formnote error"><%= message %></span>
+          <br>
+        <% end %>
+        <span class="formnote"><%= t('reader_extension.form_notes.account.photo') %></span>
+      </p>
+    <% end %>
+
     <% form.edit_dob do %>
       <% if Radiant.config['reader.show_dobs?'] %>
         <p>

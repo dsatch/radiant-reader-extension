@@ -114,6 +114,12 @@ module RadiantReader
       if @reader.save
         flash[:notice] = t("reader_extension.account_updated")
         redirect_to reader_dashboard_url
+      elsif @reader.errors.include?(:photo_upload)
+        # The photo field is on the profile form. Other failed profile saves
+        # still show the account form, as before. The page's regions are
+        # chosen by template, which would otherwise follow the action.
+        @template_name = "edit_profile"
+        render action: "edit_profile"
       else
         render action: "edit"
       end

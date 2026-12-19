@@ -18,7 +18,19 @@ ActiveRecord.maintain_test_schema = false
 ActiveRecord::Schema.verbose = false
 ActiveRecord::Migration.verbose = false
 load File.join(radiant, "db/schema.rb")
-ActiveRecord::MigrationContext.new(RadiantReader::Engine.root.join("db/migrate").to_s).migrate
+# Loading the schema records as run every migration Rails can see up to the
+# schema's version, the reader's included once Radiant's schema is newer
+# than them; take the reader's back off, so they run.
+reader_migrations = ActiveRecord::MigrationContext.new(RadiantReader::Engine.root.join("db/migrate").to_s)
+schema_migrations = ActiveRecord::SchemaMigration.new(ActiveRecord::Base.connection_pool)
+reader_migrations.migrations.each { schema_migrations.delete_version(_1.version.to_s) }
+reader_migrations.migrate
+
+# Uploaded files go in the temporary folder too, not in the radiant gem's.
+ActiveStorage::Blob.services = ActiveStorage::Service::Registry.new(
+  { test: { service: "Disk", root: "#{database_dir}/storage" } }
+)
+ActiveStorage::Blob.service = ActiveStorage::Blob.services.fetch(:test)
 
 require "rails/test_help"
 

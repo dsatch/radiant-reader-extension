@@ -1,15 +1,23 @@
 module RadiantReader
   # From the old app/helpers/reader_helper.rb: the parts the reader's own
   # pages use. The admin pages' parts come with them. Its Gravatar helpers
-  # aren't ported: readers will upload their own photos instead, with their
-  # initials until they do (Dean, 19 Dec 2026).
+  # aren't ported: readers upload their own photos instead, with their
+  # initials when they haven't (Dean, 19 Dec 2026).
   module ReaderHelper
-    # A reader's initials, in place of a photo: the first letter of their
-    # forename and surname, or of their preferred name if they have
-    # neither. Readers can't upload photos yet, so for now everyone has
-    # initials.
+    # A reader's photo at a size in pixels, square, from the smallest
+    # thumbnail at least that big; or, without one, their initials: the
+    # first letter of their forename and surname, or of their preferred
+    # name if they have neither.
     def reader_photo(reader, size: 40, **options)
       return "".html_safe unless reader
+
+      if reader.photo?
+        classes = ["photo", options.delete(:class)].compact.join(" ")
+        variant = reader.photo.variant(PhotoUpload.variant_for(size))
+        return image_tag(main_app.rails_representation_path(variant, only_path: true),
+                         alt: reader.preferred_name, title: reader.preferred_name, width: size, height: size,
+                         class: classes, **options)
+      end
 
       letters = [reader.forename, reader.surname].filter_map { _1.to_s.strip[0] }.join
       letters = reader.preferred_name.to_s.strip[0].to_s if letters.empty?

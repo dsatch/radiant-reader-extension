@@ -1,15 +1,15 @@
 nl:
   activerecord:
     attributes:
-      group:
+      "radiant_reader/group":
         name: "Naam"
         description: "Omschrijving"
         parent_id: "deelgroep"
         homepage_id: "Groep home page"
-      membership:
+      "radiant_reader/membership":
         role: "Rol"
         admin: "administrator?"
-      reader:
+      "radiant_reader/reader":
         dob: "Geboortedatum"
         dob_secret: "Geheim houden"
         description: "Een stukje tekst over jezelf"
@@ -34,14 +34,16 @@ nl:
         postcode: "Postcode"
         surname: "Familienaam"
         unshareable: "Niets van deze informatie delen met anderen (merk op dat je hierboven velden kunt weglaten)"
-      message:
+        photo_upload: "Foto"
+        remove_photo: "Je foto verwijderen"
+      "radiant_reader/message":
         body: "Inhoud"
         filter_id: "Filter"
         subject: "Onderwerp"
         group_ids: "Groepen"
     errors:
       models:
-        reader:
+        "radiant_reader/reader":
           attributes:
             email:
               blank: "gelieve een email adres op te geven"
@@ -55,6 +57,11 @@ nl:
               too_long: "dit is te lang: 100 karakters max"
             nickname: 
               taken: "deze bijnaam is al in gebruik"
+            photo_upload:
+              photo_too_big: "this is over 5 MB: please choose a smaller photo"
+              photo_wrong_type: "this isn't a JPEG, PNG or WebP photo"
+              photo_too_many_pixels: "this photo is too large: please choose one under 40 megapixels"
+              photo_unreadable: "this photo couldn't be read: please try another"
             password:
               too_short: "dit is te kort: 6 karakters min"
               invalid: "dit moet minstens 1 letter bevatten"
@@ -213,6 +220,7 @@ nl:
     form_notes:
       account:
         current_password: "needed to change your email address or password"
+        photo: "Optional: a JPEG, PNG or WebP photo up to 5 MB, shown on your page and in the directory. Without one, your initials are shown."
         description: "Dit verschijnt bovenaan je profielpagina."
         dob: "Dit wordt gebruikt voor berekeningen, en kan op je profiel worden weergegeven."
         email: "we zullen activatie-instructies mailen naar dit adres"

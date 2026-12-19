@@ -21,6 +21,9 @@ Gem::Specification.new do |spec|
   # stringex requires ostruct, which Ruby 4.0 no longer includes, without declaring it.
   spec.add_dependency "ostruct"
   spec.add_dependency "sanitize", "~> 7.0"
+  # Resizes readers' photos and strips their EXIF, with libvips, which must
+  # be installed on the server (brew install vips, apt install libvips42).
+  spec.add_dependency "image_processing", "~> 1.14"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db}/**/*", "lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]

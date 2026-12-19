@@ -76,6 +76,26 @@ module RadiantReader
 
     HAML
 
+    PHOTO_FIELD = <<~HAML.gsub(/^/, "    ")
+      - form.edit_photo do
+        %p{:class => ['photo_upload', ('haserror' if reader.errors[:photo_upload].any?)].compact.join(' ')}
+          = f.label :photo_upload, nil, :class => 'optional'
+          %br
+          - if reader.photo?
+            = reader_photo(reader, size: 128)
+            %br
+            = f.check_box :remove_photo
+            = f.label :remove_photo
+            %br
+          = f.file_field :photo_upload, :accept => RadiantReader::PhotoUpload::TYPES.keys.join(","), :class => 'standard'
+          %br
+          - reader.errors[:photo_upload].each do |message|
+            %span.formnote.error= h(message)
+            %br
+          %span.formnote= t('reader_extension.form_notes.account.photo')
+
+    HAML
+
     PHOTO = "= content_tag(:div, link_to(reader_photo(@reader, size: (Radiant::Config['reader.gravatar_size'] || 40).to_i, " \
             "class: 'offset'), reader_url(@reader)), class: 'speaker')"
 
@@ -86,7 +106,7 @@ module RadiantReader
     # Haml doesn't escape, as Haml 3 didn't. The decided changes are made to
     # the copies too, and tested on their own: initials where the Gravatar
     # was, no vCard links, the signed-out greeting from the locale, the
-    # current password field, and the directory's @groups.any? fix.
+    # current password and photo fields, and the directory's @groups.any? fix.
     def self.old_views
       @old_views ||= begin
         dir = Dir.mktmpdir("old_reader_views")
@@ -121,6 +141,7 @@ module RadiantReader
     def self.old_view_changes(view, source)
       changes = {
         "accounts/_form.html.haml" => [["    - form.edit_groups do\n", "#{CURRENT_PASSWORD_FIELD}    - form.edit_groups do\n"]],
+        "accounts/_profile_form.html.haml" => [["    - form.edit_dob do\n", "#{PHOTO_FIELD}    - form.edit_dob do\n"]],
         "accounts/new.html.haml" => [[/    %li\n      = t\('reader_extension.getting_gravatar'\)\n.*\n/, ""]],
         "readers/_reader.html.haml" => [
           ["    %td.gravatar\n      = link_to gravatar_for(reader, {:size => 18}, {:class => 'gravatar'}), reader_url(reader), :title => reader.preferred_name",

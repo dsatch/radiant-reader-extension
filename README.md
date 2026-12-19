@@ -173,7 +173,7 @@ Four changes from the old behaviour, decided by Dean on 19 December 2026:
 - **An admin's reader is signed in once**, when no reader or a different one is signed in. The old code signed them in again on every request, counting a login each time.
 - **The cookie is hidden from page scripts** (httponly), sent only over HTTPS when the site is served over HTTPS, and not sent with other sites' requests (SameSite=Lax).
 
-Each page is also rendered twice in the tests, with the new views and with copies of the old Haml views, and the two compared. Two changes Rails 8 makes for us: the inline sign-in and account controls answer JavaScript requests only from the site's own scripts, and Gravatars are gone: readers will upload their own photos instead, optional, with their initials when there's none and admins able to remove one (Dean, 19 December 2026). Until then the `person` part is empty.
+Each page is also rendered twice in the tests, with the new views and with copies of the old Haml views, and the two compared. Two changes Rails 8 makes for us: the inline sign-in and account controls answer JavaScript requests only from the site's own scripts, and Gravatars are gone: readers upload their own photos instead, optional, with their initials when there's none and admins able to remove one (Dean, 19 December 2026); see below.
 
 **The rest of the account pages** followed: registration (with its hidden email field and spam trap), the dashboard, the account settings and profile forms, the directory, a reader's own and other readers' pages, groups and their members (with CSV downloads), and the messages sent to a reader. Their parts are still Radiant admin UI regions, so a site or another gem can add to them, as `Radiant::AdminUI.instance.account.edit.add(:form, "my_fields")`. Changes Dean decided on 19 December 2026:
 
@@ -181,11 +181,17 @@ Each page is also rendered twice in the tests, with the new views and with copie
 - **Changing the email address or password needs the current password.** The old page had a check for it that nothing called.
 - **Subscription boxes change only the public groups they show**, as on the membership manager's forms; the old form replaced all the reader's groups with the ones ticked.
 - **The private and grouped directories work.** They called `@groups.any`, which doesn't exist, so they always failed.
-- **Initials where the Gravatars were**, until readers can upload photos. Uploads need Active Storage, which Radiant doesn't load yet, and libvips to resize them.
+- **Readers' own photos where the Gravatars were**, with their initials when they have none; see below.
 
 Also changed: vCard links are gone with vCards (decided 15 December); what readers typed is escaped, as in the tags; a reader's description keeps Textile and the old GENEROUS tags through today's sanitize gem; and readers' email addresses are hidden from harvesters as Rails 2's `mail_to encode: :hex` did, ported and checked against actionpack 2.3.18's own (copied into `test/legacy/actionpack`, MIT licensed). The profile form's countries are snail 0.5.7's list.
 
 Kept as before, though worth knowing: the directory lists only readers whose `disabled` column is false, and the column has had no default since it was added in 2015, so readers no admin has saved since then aren't listed; the directory's caching checks a setting nothing sets, so it's never cached; saving the profile form with an error shows the account form; a new password is kept in `clear_password` until the reader next signs in; and the messages list (`/directory/messages`) has no page, as before.
+
+**Readers' photos.** The profile form has an optional photo field, after the names: a JPEG, PNG or WebP photo up to 5 MB. The type is read from the file itself, not its name. An upload is turned the right way up, cut down to 1024 pixels on its longer side and saved without its metadata (EXIF, which can say where and when a photo was taken), so the file as uploaded isn't kept; one that opens into more than 40 million pixels is refused before it's resized. Pages show square thumbnails at 18, 40 and 128 pixels, made the first time each is shown, at twice those sizes so they're sharp on high-density screens. A reader can replace or remove their photo; admins remove one with `Reader#remove_photo!`, and get a button for it with the admin pages. A refused photo shows the profile form again with the reason.
+
+Photos are stored with Active Storage, which Radiant loads from the `active-storage` branch of dsatch/radiant (merged into its integration branch), where the site's `config/storage.yml` says where files go. Resizing needs **libvips** on the server: `brew install vips` on a Mac, `apt install libvips42` (or `libvips42t64`) on Debian and Ubuntu. CI installs it.
+
+Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 
 The admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
