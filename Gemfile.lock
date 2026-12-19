@@ -7,7 +7,7 @@ GIT
 
 GIT
   remote: https://github.com/dsatch/radiant.git
-  revision: ec37336cc5b8060249b2977135e6023499529079
+  revision: c211f590aee3e00e1174341bc89ca5f3e9dcd04a
   branch: integration
   specs:
     radiant (1.1.4)
@@ -20,6 +20,7 @@ GIT
       propshaft
       radius (~> 0.7)
       rails (~> 8.0)
+      rails-i18n (~> 8.0)
       stimulus-rails
       turbo-rails
       will_paginate
@@ -231,6 +232,9 @@ GEM
     rails-html-sanitizer (1.7.2)
       loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
+    rails-i18n (8.1.2)
+      i18n (>= 0.7, < 2)
+      railties (>= 8.0.0, < 9)
     railties (8.1.4.1)
       actionpack (= 8.1.4.1)
       activesupport (= 8.1.4.1)
@@ -374,6 +378,7 @@ CHECKSUMS
   rails (8.1.4.1) sha256=365c3a0ad2713bd6e60628e5e826622d4ca8dee60b5a7e560e9b20844e9650bc
   rails-dom-testing (2.3.0) sha256=8acc7953a7b911ca44588bf08737bc16719f431a1cc3091a292bca7317925c1d
   rails-html-sanitizer (1.7.2) sha256=a21ef45b7a6639fc8e2282473c547514cb86ae271616162a946bf89148fa2424
+  rails-i18n (8.1.2) sha256=9e034fa2b8907d5869062be3b1d2830b36600cc6b9cfb6f57f0d7dd041adf874
   railties (8.1.4.1) sha256=ff2ef4b5a62cbc89811f88be11c776e2ed71b14dd012eae6a494d37994aa9782
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0

@@ -1,13 +1,4 @@
 nl:
-  # Month names for the date of birth fields, which Rails and Radiant have
-  # no Dutch for, and the fields' order, which stays as in English.
-  date:
-    month_names: [~, januari, februari, maart, april, mei, juni, juli, augustus, september, oktober, november, december]
-    abbr_month_names: [~, jan, feb, mrt, apr, mei, jun, jul, aug, sep, okt, nov, dec]
-    order:
-      - :year
-      - :month
-      - :day
   activerecord:
     attributes:
       "radiant_reader/group":

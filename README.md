@@ -207,6 +207,12 @@ Multi-site compatibility is currently missing but will follow as soon as I can a
 
 The locale strings here are generally defined in a functional rather than grammatical way. That is, they have labels like `activation_required_explanation` rather than being assembled out of lexical units. This is partly for flexibility of translation, but also because it gives you an easy way to change the text on functional pages like reader-preferences and registration forms.
 
+### Languages
+
+The reader brings its own words in English and Dutch (`config/locales`). On Rails 8, Radiant shows English where a language lacks a word, and Rails' own words (month names, date order, validation messages) come from the rails-i18n gem (radiant/radiant#486), so the reader no longer carries Dutch month names of its own. Pages use the site's default language, the one on Radiant's settings page, as before; readers don't choose one.
+
+The reader's locale files don't name a language (`this_file_language`), so they don't make Radiant offer one. Radiant's own admin words in another language come from its language packs, such as the Dutch one; a site whose admin pages should be in Dutch installs that too.
+
 ## Requirements
 
 Versions 3.x of reader are designed to work with radiant 1 and will not work with older versions. There's a '0.9.1' tag in the repository for the last release that will.

@@ -19,9 +19,21 @@ module RadiantReader
       @ann.update!(groups: [@group])
     end
 
-    teardown { I18n.locale = I18n.default_locale }
+    # Radiant shows English where a language lacks a word (radiant/radiant#486),
+    # which would hide a missing one here, so the test turns that off.
+    setup do
+      @fallbacks = I18n.fallbacks
+      I18n.fallbacks = I18n::Locale::Fallbacks.new
+    end
 
-    def missing(page) = response.body.scan(/translation missing: \w+\.((?:reader_extension|activerecord)[\w.\/]*)/).flatten.uniq
+    teardown do
+      I18n.fallbacks = @fallbacks
+      I18n.locale = I18n.default_locale
+    end
+
+    # The reader's missing words, also where a page title-cases the notice
+    # ("Translation Missing: Nl.Reader Extension.You").
+    def missing(_page) = response.body.scan(%r{translation missing: \w+\.((?:reader[_ ]extension|activerecord)[\w./ ]*)}i).flatten.uniq
 
     %w[en nl].each do |locale|
       test "the reader's pages in #{locale}" do
@@ -53,7 +65,7 @@ module RadiantReader
       end
     end
 
-    test "the date of birth field has Dutch month names, day first as the profile form asks" do
+    test "the date of birth field has Dutch month names (from rails-i18n), day first as the profile form asks" do
       Radiant::Config["default_locale"] = "nl"
       sign_in
       get "/account/edit_profile"
@@ -63,6 +75,17 @@ module RadiantReader
     test "the readers' CSV has the old headings" do
       assert_equal "Forename", Reader.csv_for([@ann]).lines.first.split(",").find { _1 == "Forename" }
       assert_no_match(/translation missing/i, Reader.csv_for([@ann]))
+    end
+  end
+end
+
+module RadiantReader
+  # With Radiant's fallbacks on, as on a site, a word the reader's Dutch
+  # lacks shows in English.
+  class TranslationFallbackTest < ActionDispatch::IntegrationTest
+    test "a missing Dutch word shows in English" do
+      I18n.backend.store_translations(:en, reader_extension: { only_in_english: "Only in English" })
+      assert_equal "Only in English", I18n.with_locale(:nl) { I18n.t("reader_extension.only_in_english") }
     end
   end
 end
