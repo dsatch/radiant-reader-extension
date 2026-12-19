@@ -1,0 +1,43 @@
+<% body_classes << "reversed" %>
+
+<% render_region :main do |main| %>
+  <% main.edit_header do %>
+    <h1>Reader configuration</h1>
+  <% end %>
+
+  <% main.edit_form do %>
+    <%= form_for :config, url: admin_reader_settings_url, html: { "data-onsubmit_status" => "Saving changes&#8230;", method: :put } do |f| %>
+      <%= render_region :form_top %>
+      <% render_region :form do |form| %>
+        <% form.edit_registration do %>
+          <fieldset>
+            <h3><%= t('reader_extension.registration').titlecase %></h3>
+            <% %w[reader.allow_registration? reader.require_confirmation? reader.directory_visibility reader.get_profile?
+                  reader.show_honorifics? reader.show_descriptions? reader.show_dobs? reader.layout].each do |key| %>
+              <p><%= edit_config key %></p>
+            <% end %>
+          </fieldset>
+        <% end %>
+
+        <% form.edit_sender do %>
+          <fieldset>
+            <h3>Administrative email</h3>
+            <% %w[email.name email.address email.prefix email.layout].each do |key| %>
+              <p><%= edit_config key %></p>
+            <% end %>
+          </fieldset>
+        <% end %>
+      <% end %>
+
+      <% render_region :form_bottom do |form_bottom| %>
+        <% form_bottom.edit_buttons do %>
+          <p class="buttons">
+            <input class="button" type="submit" value="Save Changes">
+            or
+            <%= link_to "Cancel", admin_reader_settings_url %>
+          </p>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -66,6 +66,7 @@ module RadiantReader
         ::SiteController.prepend(RadiantReader::SiteControllerExtensions)
       end
       RadiantReader::Regions.install
+      RadiantReader::Settings.register
     end
 
     # A path setting for the routes, or its default if it's blank or the

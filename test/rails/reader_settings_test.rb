@@ -1,0 +1,102 @@
+require "rails/test_helper"
+require_relative "../support/reader_pages"
+
+module RadiantReader
+  # The reader's settings page, rendered with the new ERB views and with
+  # copies of the old Haml views and compared; the settings' definitions;
+  # and their defaults, stored once by a migration where a site doesn't
+  # have them, as Dean decided (19 Dec 2026).
+  class ReaderSettingsTest < ActionDispatch::IntegrationTest
+    include ReaderPages
+
+    setup do
+      @admin = User.create!(name: "Admin", login: "admin", email: "admin@example.nz", password: "password",
+                            password_confirmation: "password", admin: true)
+      User.create!(name: "Editor", login: "editor", email: "editor@example.nz", password: "password",
+                   password_confirmation: "password")
+      Layout.create!(name: "Email", content: "<r:content />")
+      Message.create!(subject: "Your account", body: "Hi", function_id: "invitation", created_by: @admin)
+    end
+
+    def admin_sign_in(login = "admin")
+      post "/admin/login", params: { username_or_email: login, password: "password" }
+      follow_redirect!
+    end
+
+    test "the settings page is the same as before" do
+      Radiant::Config["reader.directory_visibility"] = "grouped"
+      assert_same_page(*both_ways do
+        admin_sign_in
+        get "/admin/reader_settings"
+      end)
+      assert_select "#reader_settings span#reader_directory_visibility", "grouped"
+      assert_select "#reader_settings span#reader_allow_registration_", "Yes"
+      assert_select "#reader_settings span#email_address.uri", "office@example.nz"
+      assert_select "#message_settings a[href$=edit]", "Your account"
+      assert_select "#message_settings a.create[href=?]", "http://www.example.com/admin/readers/messages/new?function=group_welcome"
+    end
+
+    test "the edit page is the same as before, with the definitions' boxes and menus" do
+      assert_same_page(*both_ways do
+        admin_sign_in
+        get "/admin/reader_settings/edit"
+      end)
+      assert_select "form[action='http://www.example.com/admin/reader_settings'] input[name=_method][value=put]"
+      assert_select "input[type=checkbox]#reader_allow_registration_[checked]"
+      assert_select "select#reader_directory_visibility option[selected]", "private"
+      assert_equal %w[public private grouped none], css_select("select#reader_directory_visibility option").map(&:text)
+      assert_select "select#reader_layout option", "Email"
+      assert_select "select#email_layout option", "Reader"
+    end
+
+    # A value outside a menu's choices isn't refused: Radiant 8 never runs a
+    # setting's validation (its Config#validate was a Rails 2 callback).
+    test "settings are saved" do
+      admin_sign_in
+      put "/admin/reader_settings", params: { config: { "reader.allow_registration?" => "0", "reader.directory_visibility" => "public",
+                                                        "email.prefix" => "[Trees]" } }
+      assert_redirected_to "/admin/reader_settings"
+      assert_equal false, Radiant::Config["reader.allow_registration?"]
+      assert_equal "public", Radiant::Config["reader.directory_visibility"]
+      assert_equal "[Trees]", Radiant::Config["email.prefix"]
+
+    end
+
+    test "only admins see or change the settings" do
+      admin_sign_in("editor")
+      get "/admin/reader_settings"
+      assert_redirected_to "/admin/pages"
+      put "/admin/reader_settings", params: { config: { "reader.allow_registration?" => "0" } }
+      assert_redirected_to "/admin/pages"
+      refute_equal false, Radiant::Config["reader.allow_registration?"]
+    end
+
+    test "the definitions are the old ones" do
+      definitions = Radiant::Config.definitions
+      assert definitions["reader.allow_registration?"].boolean? || "reader.allow_registration?".end_with?("?")
+      assert_equal %w[public private grouped none], definitions["reader.directory_visibility"].selection.map(&:last)
+      assert_equal "private", definitions["reader.directory_visibility"].default
+      refute definitions["reader.layout"].allow_blank
+      assert definitions["email.layout"].allow_blank
+      assert_equal Layout.all.map(&:name), definitions["reader.layout"].selection.map(&:last)
+      assert_equal 17, Settings::DEFINITIONS.size
+    end
+
+    test "the defaults are stored once, where a site doesn't have them" do
+      rows = Settings::ConfigRow
+      rows.where(key: Settings.defaults.keys + %w[email.name email.layout]).delete_all
+      rows.create!(key: "reader.directory_visibility", value: "public")
+      rows.create!(key: "reader.show_dobs?", value: "")
+
+      stored = Settings.store_defaults
+      assert_equal 11, stored.size, "13 defaults, less the 2 the site has"
+      assert_not_includes stored, "reader.directory_visibility"
+      assert_equal "public", rows.find_by!(key: "reader.directory_visibility").value, "a site's own value stays"
+      assert_equal "", rows.find_by!(key: "reader.show_dobs?").value, "a blank one too"
+      assert_equal "true", rows.find_by!(key: "reader.allow_registration?").value
+      assert_equal "forename surname email", rows.find_by!(key: "reader.searchable_columns").value
+      refute rows.exists?(key: "email.name"), "no default, nothing stored"
+      assert_empty Settings.store_defaults, "a second run stores nothing"
+    end
+  end
+end

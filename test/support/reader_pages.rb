@@ -72,12 +72,14 @@ module RadiantReader
                    admin/messages/_form.html.haml admin/messages/_help.html.haml
                    admin/messages/_message_group_node.html.haml admin/messages/edit.html.haml
                    admin/messages/index.html.haml admin/messages/new.html.haml admin/messages/show.html.haml
-                   admin/group_invitations/new.html.haml admin/group_invitations/preview.html.haml].freeze
+                   admin/group_invitations/new.html.haml admin/group_invitations/preview.html.haml
+                   admin/reader_configuration/edit.html.haml admin/reader_configuration/show.html.haml].freeze
 
     # The admin controllers, whose pages are compared too.
     def self.admin_controllers = [RadiantReader::Admin::ReadersController, RadiantReader::Admin::GroupsController,
                                   RadiantReader::Admin::MembershipsController, RadiantReader::Admin::PermissionsController,
-                                  RadiantReader::Admin::MessagesController, RadiantReader::Admin::GroupInvitationsController]
+                                  RadiantReader::Admin::MessagesController, RadiantReader::Admin::GroupInvitationsController,
+                                  RadiantReader::Admin::ReaderConfigurationController]
 
     # The password fields shown and hidden by Radiant's Stimulus controller
     # rather than Prototype, as Radiant's own user form is now.
@@ -281,6 +283,7 @@ module RadiantReader
           ['strftime("%d %b %Y at %H:%M\\"%S")', 'strftime("%d %b %Y at %H:%M:%S")'],
           ["map{|id| Group.find(id)}", "map{|id| RadiantReader::Group.find(id)}"]
         ],
+        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"]],
         # Invitations: Rails 8's form tag; each column its own field.
         "admin/group_invitations/new.html.haml" => [
           ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'preview_form', :method => 'post'} do",
