@@ -165,6 +165,7 @@ module RadiantReader
                              "\\1'radiant_reader/\\2/")
                        .gsub("Group.subscribable", "RadiantReader::Group.subscribable")
                        .gsub(/(?<![:\w])Group\.arrange/, "RadiantReader::Group.arrange")
+                       .gsub("t('activerecord.attributes.reader.", "t('activerecord.attributes.radiant_reader/reader.")
                        .gsub("admin_pages_url", "main_app.admin_pages_url")
                        .sub(/^- content_for :person do\n  - if @reader && !@reader.new_record\?\n    = standard_gravatar_for\(@reader\)/,
                             "- content_for :person do\n  - if @reader && !@reader.new_record?\n    #{PHOTO}")
@@ -201,8 +202,7 @@ module RadiantReader
         "groups/show.html.haml" => [[/    = t\('or'\)\n    = link_to t\("reader_extension.vcard_file"\).*\n    = t\('reader_extension.or_individual_card'\)\n/, ""]],
         "admin/readers/_form.html.haml" => [
           ["= render :partial => 'avatar' unless @reader.new_record?",
-           "= render :partial => 'photo', :locals => {:f => f} unless @reader.new_record?"],
-          ["t('activerecord.attributes.reader.postal_address')", "t('activerecord.attributes.radiant_reader/reader.postal_address')"]
+           "= render :partial => 'photo', :locals => {:f => f} unless @reader.new_record?"]
         ],
         "admin/readers/_password_fields.html.haml" => [[/\A.*\z/m, STIMULUS_PASSWORD_FIELDS]],
         "admin/readers/index.html.haml" => [

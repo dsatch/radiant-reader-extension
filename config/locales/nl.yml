@@ -1,4 +1,13 @@
 nl:
+  # Month names for the date of birth fields, which Rails and Radiant have
+  # no Dutch for, and the fields' order, which stays as in English.
+  date:
+    month_names: [~, januari, februari, maart, april, mei, juni, juli, augustus, september, oktober, november, december]
+    abbr_month_names: [~, jan, feb, mrt, apr, mei, jun, jul, aug, sep, okt, nov, dec]
+    order:
+      - :year
+      - :month
+      - :day
   activerecord:
     attributes:
       "radiant_reader/group":
@@ -106,6 +115,7 @@ nl:
     access_open: "Open"
     access_restricted: "Toegang ontzegd"
     access_restricted_to: "enkel zichtbaar voor %{groups}"
+    account: "Account"
     account_settings: "Profiel instellingen"
     account_updated: "Uw profiel werd bijgewerkt"
     activate_account: "Activeer uw profiel"
@@ -138,6 +148,7 @@ nl:
     cancel: "annuleren"
     cannot_delete_readers: "Om profielen te wissen moet je admin-rechten hebben"
     cannot_edit_others: "Je hebt geen rechten om iemand anders zijn profiel aan te passen."
+    change: "Wijzigen"
     change_gravatar: "Pas uw gravatar afbeelding aan"
     change_password: "Je wachtwoord aanpassen"
     check_email: "Gelieve je mailbox te controleren voor een activeringsbericht"
@@ -334,6 +345,7 @@ nl:
     notes: "notities"
     optional_login: "[login]"
     optional_phone: "[telefoon]"
+    or: "of"
     or_edit_preferences: 'You can also <a href="%{url}">edit your account preferences</a>.'
     or_edit_profile: 'You can also <a href="%{url}">edit your profile</a> to add more information about yourself.'
     or_individual_card: ' or click on an individual <img src="/images/furniture/vcard-16x16.png" /> to get their card.'
@@ -343,6 +355,7 @@ nl:
     page_permission_denied: "You don't have permission to see the page that you have requested."
     page_private: "Sorry: you don't have permission to view that page."
     password: "Password"
+    password_confirmation: "Bevestig nieuw wachtwoord"
     password_incorrect: "Sorry. Wrong password."
     current_password: "Current password"
     current_password_wrong: "is not your current password"
@@ -444,6 +457,7 @@ nl:
     welcome_please_log_in_only: '<span class="greeting">Welcome!</span> To take part, please <a href="%{login_url}">log in</a>.'
     wrong_email: "you think you might have put the wrong email address in,"
     'yes': "yes"
+    you: "jij"
     you_are_not_shared: "You have chosen not to share your contact information."
     your_description: "Your profile text"
     your_email: "Your email address"

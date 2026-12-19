@@ -201,7 +201,7 @@ module RadiantReader
 
     # The directory as CSV. No access checks are made here.
     def self.csv_for(readers = [])
-      Accounts.csv(readers, header: ->(column) { I18n.t("activerecord.attributes.reader.#{column}") })
+      Accounts.csv(readers, header: ->(column) { I18n.t("activerecord.attributes.radiant_reader/reader.#{column}") })
     end
 
     # Called by the admin user's hook when the user is saved. As before, a
