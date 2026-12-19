@@ -1,0 +1,43 @@
+<p>
+  You can use tags, snippets and assets in your messages just as you would in a page.
+  There are also a few simple mailmerge tags that you can use to place information about the recipient (or yourself) in each message as it is sent out.
+  Most are self-explanatory:
+</p>
+<ul class="help">
+  <li>
+    <code>&lt;r:sender:name /&gt;</code>
+    is the name configured in
+    <em>reader.mail_from_name:</em>
+    currently
+    <strong><%= "'#{Radiant::Config['reader.mail_from_name']}'." %></strong>
+  </li>
+  <li>
+    <code>&lt;r:sender:email /&gt;</code>
+    is the address configured in
+    <em>reader.mail_from_address:</em>
+    currently
+    <strong></strong>
+    <%= "'#{Radiant::Config['reader.mail_from_address']}'." %>
+  </li>
+  <li><code>&lt;r:recipient:name /&gt;</code></li>
+  <li><code>&lt;r:recipient:email /&gt;</code></li>
+  <li>
+    <code>&lt;r:recipient:password /&gt;</code>
+    only works in welcome messages: after first login we forget the unencrypted password
+  </li>
+  <li>
+    <code>&lt;r:recipient:url /&gt;</code>
+    is the address of the page about this person
+  </li>
+  <li>
+    <code>&lt;r:recipient:edit_url /&gt;</code>
+    is the address of the preferences form
+  </li>
+  <li>
+    <code>&lt;r:recipient:activation_url /&gt;</code>
+    is the address that will activate a newly-created account
+  </li>
+  <% if Radiant.config['reader.show_descriptions?'] %>
+    <li><code>&lt;r:recipient:description /&gt;</code></li>
+  <% end %>
+</ul>

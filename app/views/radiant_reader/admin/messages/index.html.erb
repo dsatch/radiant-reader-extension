@@ -1,0 +1,83 @@
+<% include_stylesheet('admin/reader') %>
+<%= render_region :top %>
+
+<div class="outset" id="messages_table">
+  <table border="0" cellpadding="0" cellspacing="0" class="index" id="messages">
+    <thead>
+      <tr>
+        <% render_region :thead do |thead| %>
+          <% thead.subject_header do %>
+            <th class="message"><%= t('reader_extension.subject') %></th>
+          <% end %>
+          <% thead.function_header do %>
+            <th class="message_function"><%= t('reader_extension.function') %></th>
+          <% end %>
+          <% thead.groups_header do %>
+            <th class="message_groups"><%= t('reader_extension.groups') %></th>
+          <% end %>
+          <% thead.sent_header do %>
+            <th class="message_sent"><%= t('reader_extension.delivery_status') %></th>
+          <% end %>
+          <% thead.modify_header do %>
+            <th class="modify"><%= t('modify') %></th>
+          <% end %>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @messages.each do |message| %>
+        <tr>
+          <% render_region :tbody, locals: { message: message } do |tbody| %>
+            <% tbody.subject_cell do %>
+              <td class="name"><%= link_to message.subject, admin_message_url(message), class: message.has_function? ? "functional" : "normal" %></td>
+            <% end %>
+            <% tbody.function_cell do %>
+              <td class="message_function">
+                <% if message.administrative? %>
+                  <%= t("message_functions.#{message.function}") %>
+                <% end %>
+              </td>
+            <% end %>
+            <% tbody.groups_cell do %>
+              <td class="message_groups">
+                <% if message.groups.any? %>
+                  <%= message.groups.map(&:name).to_sentence %>
+                <% end %>
+              </td>
+            <% end %>
+            <% tbody.sent_cell do %>
+              <td class="message_sent">
+                <p>
+                  <% if message.sent_at %>
+                    <%= t('reader_extension.last_sent') %>
+                    <%= l(message.sent_at, format: :short) %>
+                  <% else %>
+                    <%= t('reader_extension.never_sent') %>
+                  <% end %>
+                </p>
+              </td>
+            <% end %>
+            <% tbody.modify_cell do %>
+              <td class="actions">
+                <%= link_to(image('delta') + ' ' + t('edit'), edit_admin_message_url(message), class: "action") %>
+                <%= link_to(image('minus') + ' ' + t('remove'), admin_message_url(message), class: "action",
+                            data: { turbo_method: :delete, turbo_confirm: t('reader_extension.really_delete_message', title: message.subject) }) %>
+              </td>
+            <% end %>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% render_region :bottom do |bottom| %>
+    <% bottom.buttons do %>
+      <div id="actions">
+        <%= pagination_for @messages %>
+        <ul>
+          <li><%= link_to image('plus') + " " + t("reader_extension.new_message"), new_admin_message_url %></li>
+        </ul>
+      </div>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,14 @@
+<% groupee ||= @page %>
+<div class="popup" id="groups_popup" style="display: none" data-popup-target="dialog">
+  <div class="popup_title"><%= t('reader_extension.access_control') %></div>
+  <p><%= t('reader_extension.page_access_explanation') %></p>
+  <div class="group_selection">
+    <%= render partial: 'radiant_reader/admin/groups/chooser', object: groupee %>
+    <div class="buttons">
+      <%= button_tag t('reader_extension.set_access'), type: 'button', class: 'button', id: 'update_groups_button', data: { action: "popup#close" } %>
+      <%= t('or') %>
+      <%= link_to t('cancel'), '#', class: "cancel", data: { action: "popup#close" } %>
+    </div>
+  </div>
+  <%= render partial: 'radiant_reader/admin/groups/access_script' %>
+</div>

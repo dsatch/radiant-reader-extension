@@ -1,0 +1,27 @@
+<%# Who can see a message (or, later, a page): its groups, ticked in a
+    popup opened with Radiant's own popup controller. The ticks are part of
+    the form and save with it, where a Prototype script copied them into a
+    hidden list (Dean, 19 Dec 2026). The empty value clears the groups when
+    none is ticked. %>
+<% include_stylesheet 'admin/reader_group' %>
+<% group ||= @group %>
+<% groupee ||= @page %>
+<% if group && groupee.new_record? %>
+  <% groupee.groups = [group] %>
+<% end %>
+
+<% groups = RadiantReader::Group.all %>
+<% if groups.any? %>
+  <div data-controller="popup">
+    <p class="access">
+      <label><%= t('reader_extension.access') %></label>
+      <% if groupee.reader_visible? %>
+        <%= link_to t('reader_extension.access_open'), '#groups_popup', class: 'popup unrestricted', id: 'group_status_flag', data: { action: "popup#open" } %>
+      <% else %>
+        <%= link_to t('reader_extension.access_restricted'), '#groups_popup', class: 'popup restricted', id: 'group_status_flag', data: { action: "popup#open" } %>
+      <% end %>
+    </p>
+    <%= hidden_field_tag "#{groupee.model_name.element}[group_ids][]", "", id: nil %>
+    <%= render partial: 'radiant_reader/admin/groups/popup', locals: { groupee: groupee } %>
+  </div>
+<% end %>

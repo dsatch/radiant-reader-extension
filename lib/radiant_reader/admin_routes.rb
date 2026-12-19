@@ -11,9 +11,11 @@ module RadiantReader
       end
 
       map.scope "admin/readers", module: "radiant_reader/admin", as: "admin" do
+        # Sending is a form only (Dean, 19 Dec 2026): it answered any request,
+        # so a link elsewhere could send a message.
         map.resources :messages do
-          map.match :preview, on: :member, via: :all
-          map.match :deliver, on: :member, via: :all
+          map.get :preview, on: :member
+          map.post :deliver, on: :member
         end
         map.resources :groups do
           map.match :reorder, on: :member, via: :all

@@ -68,11 +68,16 @@ module RadiantReader
                    admin/groups/edit.html.haml admin/groups/index.html.haml admin/groups/new.html.haml
                    admin/groups/reorder.html.haml admin/groups/show.html.haml
                    admin/memberships/_reader.html.haml admin/memberships/_role.html.haml
-                   admin/memberships/_role_form.html.haml admin/permissions/_page.html.haml].freeze
+                   admin/memberships/_role_form.html.haml admin/permissions/_page.html.haml
+                   admin/messages/_form.html.haml admin/messages/_help.html.haml
+                   admin/messages/_message_group_node.html.haml admin/messages/edit.html.haml
+                   admin/messages/index.html.haml admin/messages/new.html.haml admin/messages/show.html.haml
+                   admin/group_invitations/new.html.haml admin/group_invitations/preview.html.haml].freeze
 
     # The admin controllers, whose pages are compared too.
     def self.admin_controllers = [RadiantReader::Admin::ReadersController, RadiantReader::Admin::GroupsController,
-                                  RadiantReader::Admin::MembershipsController, RadiantReader::Admin::PermissionsController]
+                                  RadiantReader::Admin::MembershipsController, RadiantReader::Admin::PermissionsController,
+                                  RadiantReader::Admin::MessagesController, RadiantReader::Admin::GroupInvitationsController]
 
     # The password fields shown and hidden by Radiant's Stimulus controller
     # rather than Prototype, as Radiant's own user form is now.
@@ -239,6 +244,53 @@ module RadiantReader
            "= button_to page.title, toggle_admin_permissions_url, :params => {:group_id => group.id, :page_id => page.id}, :class => cssclass, :id => \"toggle_page_\#{page.id}\""]
         ],
         "admin/readers/_password_fields.html.haml" => [[/\A.*\z/m, STIMULUS_PASSWORD_FIELDS]],
+        # Messages (the help partial is kept, though the old pages never
+        # showed it: their regions had no edit_footer): Rails 8's form_for; Turbo's delete; the groups popup is
+        # part of the form (the new partial, so not compared), and sending
+        # is a POST (Dean, 19 Dec 2026); the mail gem's headers where TMail's
+        # were; no newsletter option, which the membership manager adds; the
+        # sent times' colon.
+        "admin/messages/index.html.haml" => [
+          [":method => :delete, :class => \"action\", :confirm => t('reader_extension.really_delete_message', :title => message.subject)",
+           ":class => \"action\", :data => {:turbo_method => :delete, :turbo_confirm => t('reader_extension.really_delete_message', :title => message.subject)}"]
+        ],
+        "admin/messages/new.html.haml" => [
+          ["= form_for :message, @message, :url", "= form_for @message, :as => :message, :url"],
+          [/  - main\.edit_popups do\n.*\n/, "  - main.edit_popups do\n    - nil\n"]
+        ],
+        "admin/messages/edit.html.haml" => [
+          ["= form_for :message, @message, :url", "= form_for @message, :as => :message, :url"],
+          [/  - main\.edit_popups do\n.*\n/, "  - main.edit_popups do\n    - nil\n"]
+        ],
+        "admin/messages/_form.html.haml" => [
+          ["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"],
+          ['"admin/groups/edit_access"', '"radiant_reader/admin/groups/edit_access"']
+        ],
+        "admin/messages/show.html.haml" => [
+          ["- content_for 'page_css' do\n  - groups = Group.find(", "- content_for :page_css do\n  - groups = RadiantReader::Group.find("],
+          ["Reader.in_groups(groups)\n  = css_for_readers_groups readers",
+           "RadiantReader::Reader.in_any_group(groups)\n  %style{:type => \"text/css\"}= css_for_readers_groups readers"],
+          ["= form_for :message, @message, :url => deliver_admin_message_path(@message), :html",
+           "= form_for @message, :as => :message, :url => deliver_admin_message_path(@message), :method => :post, :html"],
+          ["- @message.preview.each_header do |name, value|",
+           "- @message.preview.header.fields.map { |field| [field.name.downcase, field.value] }.each do |name, value|"],
+          # Escaped, as ERB does: Haml 3 didn't, so the sender's <address>
+          # was read as a tag and never showed.
+          ["                  = value\n", "                  = h(value)\n"],
+          [/            %p\n              = radio_button_tag 'delivery', 'newsletter_and_selected_groups'.*?\n\n/m, ""],
+          ['strftime("%d %b %Y at %H:%M\\"%S")', 'strftime("%d %b %Y at %H:%M:%S")'],
+          ["map{|id| Group.find(id)}", "map{|id| RadiantReader::Group.find(id)}"]
+        ],
+        # Invitations: Rails 8's form tag; each column its own field.
+        "admin/group_invitations/new.html.haml" => [
+          ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'preview_form', :method => 'post'} do",
+           "= form_tag admin_group_group_invitations_url(@group), :id => 'preview_form', :method => 'post' do"]
+        ],
+        "admin/group_invitations/preview.html.haml" => [
+          ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'confirmation_form', :method => 'post'} do",
+           "= form_tag admin_group_group_invitations_url(@group), :id => 'confirmation_form', :method => 'post' do"],
+          ['"reader_#{i}[post_organisation]", reader.phone', '"reader_#{i}[post_organisation]", reader.post_organisation']
+        ],
         "admin/readers/index.html.haml" => [
           [":method => :delete, :class => 'action', :confirm => t('reader_extension.really_delete_reader', :name => reader.preferred_name)",
            ":class => 'action', :data => {:turbo_method => :delete, " \

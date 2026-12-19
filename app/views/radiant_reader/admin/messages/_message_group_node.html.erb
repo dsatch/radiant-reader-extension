@@ -1,0 +1,12 @@
+<li id="group_<%= group.id %>" style="padding-left: <%= level * 15 %>px">
+  <span class="checkbox"></span>
+  <%= check_box_tag "group_ids[]", group.id, false, id: "group_#{group.id}" %>
+  <label class="checkbox" for="group_<%= group.id %>"><%= group.name %></label>
+  <% if children.any? %>
+    <ul>
+      <% children.each do |child, grandchildren| %>
+        <%= render_message_group_node child, level: level + 1, children: grandchildren %>
+      <% end %>
+    </ul>
+  <% end %>
+</li>

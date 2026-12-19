@@ -1,0 +1,43 @@
+<% include_stylesheet('admin/reader_group') %>
+
+<h1>
+  <%= t('reader_extension.invite_into_group', name: @group.name) %>
+</h1>
+
+<% if message = @group.messages.for_function('group_invitation').first %>
+  <%= form_tag admin_group_group_invitations_url(@group), id: 'preview_form', method: 'post' do %>
+    <div class="form-area">
+      <% if @csv_error %>
+        <%# A list that can't be read is shown again with the reason
+            (Dean, 19 Dec 2026); the old page crashed. %>
+        <p class="error"><%= t('reader_extension.invitation_list_unreadable', reason: @csv_error) %></p>
+      <% end %>
+      <p>
+        <label for="readerlist">
+          List of people
+          <span class="formnote">
+            <% if Radiant::Config['reader.show_honorifics?'] %>
+              title or rank,
+            <% end %>
+            forename, surname, email, [phone], [organisation]
+          </span>
+        </label>
+        <%= text_area_tag "readerlist", params[:readerlist], class: "textarea", style: "width: 100%; height: 240px;" %>
+      </p>
+      <p class="buttons">
+        <%= submit_tag 'preview import', class: 'button' %>
+        or
+        <%= link_to "Cancel", admin_group_url(@group) %>
+      </p>
+    </div>
+  <% end %>
+
+  <p>
+    <%= t('reader_extension.invitation_instructions') %>
+  </p>
+<% else %>
+  <p>
+    <%= t('reader_extension.no_invitation_message') %>
+    <%= link_to image('plus') + ' ' + t("reader_extension.create_invitation_message"), new_admin_group_message_url(@group, function: 'group_invitation'), class: "action" %>
+  </p>
+<% end %>

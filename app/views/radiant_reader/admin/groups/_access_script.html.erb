@@ -1,0 +1,9 @@
+<%# Shows Open or Restricted as the ticks change, as the old script did. %>
+<script>
+  document.getElementById("groups_popup").addEventListener("change", () => {
+    const flag = document.getElementById("group_status_flag")
+    const restricted = document.querySelectorAll("#groups_popup input[type=checkbox]:checked").length > 0
+    flag.textContent = restricted ? <%= raw t('reader_extension.access_restricted').to_json %> : <%= raw t('reader_extension.access_open').to_json %>
+    flag.className = "popup " + (restricted ? "restricted" : "unrestricted")
+  })
+</script>

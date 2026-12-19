@@ -1,0 +1,5 @@
+<%# The email's body as a reader would get it, shown in the frame on the
+    message's page. The old template was empty, so the frame was blank
+    (Dean, 19 Dec 2026). The body is the admin's own message, rendered by
+    Radiant as a page. %>
+<%= raw @email.body.decoded %>

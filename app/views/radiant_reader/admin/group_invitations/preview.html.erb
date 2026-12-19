@@ -1,0 +1,51 @@
+<% include_stylesheet('admin/reader_group') %>
+<% fields = (Radiant::Config['reader.show_honorifics?'] ? %i[honorific] : []) + %i[forename surname email phone post_organisation] %>
+
+<h1>
+  <%= t('reader_extension.check_invitation_list', name: @group.name) %>
+</h1>
+
+<%= form_tag admin_group_group_invitations_url(@group), id: 'confirmation_form', method: 'post' do %>
+  <p>
+    <%= t('reader_extension.invitation_preview_instructions') %>
+  </p>
+
+  <table id="import">
+    <thead>
+      <tr>
+        <th></th>
+        <% fields.each do |field| %>
+          <th><%= t("activerecord.attributes.radiant_reader/reader.#{field}") %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @readers.each_with_index do |reader, i| %>
+        <%# Each column shows its own field: the organisation column showed an
+            existing reader's phone (Dean, 19 Dec 2026). %>
+        <tr class="<%= reader.new_record? ? 'import' : 'invite' %>">
+          <td>
+            <% if reader.new_record? %>
+              <%= check_box_tag "import_reader[]", i, reader.valid? %>
+            <% else %>
+              <%= check_box_tag "invite_reader[]", reader.id, { checked: true } %>
+            <% end %>
+          </td>
+          <% fields.each do |field| %>
+            <td>
+              <%= text_field_tag "reader_#{i}[#{field}]", reader.public_send(field),
+                                 class: "preview#{' with_error' if reader.errors[field].first}", title: reader.errors[field].first,
+                                 disabled: !reader.new_record? %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <p class="buttons">
+    <%= submit_tag 'Invite these people into the group', name: 'confirm', class: 'button' %>
+    or
+    <%= link_to 'start again', new_admin_group_group_invitation_url(@group) %>
+  </p>
+<% end %>

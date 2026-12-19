@@ -1,0 +1,24 @@
+<% include_stylesheet('admin/reader') %>
+
+<%= render_region :top %>
+<% render_region :main do |main| %>
+  <% main.edit_header do %>
+    <h1>
+      <%= t('reader_extension.edit_message') %>
+    </h1>
+  <% end %>
+
+  <% main.edit_form do %>
+    <%= form_for @message, as: :message, url: admin_message_path(@message), html: { id: 'message_form', method: 'put' } do |f| %>
+      <%= render partial: 'form', object: f %>
+    <% end %>
+  <% end %>
+
+  <%# The groups popup is part of the form now (see groups/_edit_access). %>
+  <% main.edit_popups do %>
+  <% end %>
+
+  <% main.edit_footer do %>
+    <%= render partial: 'help' %>
+  <% end %>
+<% end %>

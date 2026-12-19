@@ -7,7 +7,7 @@ GIT
 
 GIT
   remote: https://github.com/dsatch/radiant.git
-  revision: fa469a2f40349b6dfdeaf4bac666bb214e7eb24d
+  revision: b685c35118752a567c848264d239e037ffc4eb4e
   branch: integration
   specs:
     radiant (1.1.4)

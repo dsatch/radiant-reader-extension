@@ -1,0 +1,12 @@
+<% chooser ||= @page %>
+<% locals ||= {} %>
+<% if chooser %>
+  <% disabled ||= false %>
+  <ul>
+    <% RadiantReader::Group.arrange.each do |group, children| %>
+      <% @current_node = group %>
+      <% locals.reverse_merge!(level: 0, simple: false).merge!(group: group, disabled: disabled, chooser: chooser) %>
+      <%= render partial: 'radiant_reader/admin/groups/group_node_for_popup_chooser', locals: locals %>
+    <% end %>
+  </ul>
+<% end %>

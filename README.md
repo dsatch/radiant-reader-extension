@@ -195,13 +195,22 @@ Photos are stored with Active Storage, which Radiant loads from the `active-stor
 
 Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 
-The readers admin pages, group permissions on pages and the groups admin pages are done.
+The readers admin pages, group permissions on pages, the groups admin pages, the messages admin pages and group invitations are done.
 
 The groups admin pages (the tree, new, edit, a group's page with its membership and page ticks, and putting subgroups in order) are as before, with three changes Dean decided (19 Dec 2026):
 
 - Every one needs an admin. Before, the ticks, a member's role and reordering needed only a Radiant sign-in, since Radiant 1 left open any action a controller didn't list.
 - The ticks send a form, checked with Radiant's token, rather than a link that changed data. With Turbo they redraw in place, as the Prototype script did; without it the group's page reloads. A member's role is edited in place in a Turbo frame.
 - The remove page, which had no route and used a partial that didn't exist, isn't ported. The Remove link asks, then deletes, as before.
+
+The messages admin pages (the list, new, edit, delete, and a message's page, where it's previewed and sent to everyone, those not yet sent it, inactive readers or chosen groups) and group invitations (paste a list of people, check it, then readers already here join the group and get its welcome, and new ones are made and get its invitation) are as before, with these changes Dean decided (19 Dec 2026):
+
+- Sending a message is a form, checked with Radiant's token. Before, any request to its address sent it, so a link elsewhere could make an admin's browser email every reader.
+- The preview's frame shows the email as a reader would get it. The old frame's template was empty, so it was always blank. Sent times read 12:05:30, not 12:05"30.
+- A message's groups are still ticked in the Open/Restricted popup, now opened with Radiant's own popup controller. The ticks are part of the form and save with it, where a Prototype script copied them into a hidden list.
+- Invitations need an admin, as every reader admin page does. Their notice gives the counts once ("1 existing and 2 new readers invited"), where it repeated itself for each new reader. A new reader that can't be saved, such as one whose email is already taken, is skipped and named in a second notice, where the page crashed after the rows before it had been saved and emailed. A list that can't be read, such as one with a stray quote mark, is shown again with the reason. The check page shows an existing reader's organisation in its own column, not their phone. New readers take only the check page's fields.
+
+Two old quirks are kept: the mail-merge help on the message form is ported but, as before, isn't shown, because the message regions have no place for it; and a group's welcome goes only to readers who have activated their accounts. The sender's address in the preview's headers now shows, as ERB escapes it: Haml 3 didn't, so the browser read `<office@example.nz>` as a tag. NZFFA's "selected groups who are subscribed to newsletter" option, with group 211 in the code, isn't here: another extension adds delivery options with `RadiantReader::Admin::MessagesController.add_delivery_option`, as the membership manager will with its newsletter group setting.
 
 Subgroups are dragged into order with the browser's own drag and drop rather than script.aculo.us. The old page's script that made the pages and people boxes the same height isn't kept. The reader's admin pages refuse a form sent without Radiant's token before anything else runs, since Radiant's own check comes after its sign-in check and lets such a request through. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 

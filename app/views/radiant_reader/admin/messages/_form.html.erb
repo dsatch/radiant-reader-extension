@@ -1,0 +1,58 @@
+<%= render_region :form_top %>
+
+<div class="form-area">
+  <% render_region :form do |formpart| %>
+    <% formpart.edit_subject do %>
+      <p class="title">
+        <%= form.label :subject %>
+        <%= form.text_field :subject, class: 'textbox', maxlength: 255 %>
+      </p>
+    <% end %>
+
+    <% formpart.edit_body do %>
+      <div class="body">
+        <p>
+          <span class="filter">
+            <%= form.label :filter_id %>
+            <%= form.select :filter_id, TextFilter.descendants.map { |tf| tf.filter_name }.sort, include_blank: true %>
+          </span>
+          <%= form.label :body %>
+          <%= form.text_area :body, class: 'textarea', style: 'width: 100%' %>
+        </p>
+      </div>
+    <% end %>
+
+    <div class="set" id="message_roles">
+      <% formpart.edit_function do %>
+        <% if admin? %>
+          <p>
+            <%= form.label :function_id %>
+            <%= form.select :function_id, RadiantReader::MessageFunction.find_all.map { |mf| [t("message_functions.#{mf.name}"), mf.name] }, include_blank: true %>
+          </p>
+        <% elsif @message.new_record? %>
+          <% if @message.function %>
+            <%= form.hidden_field :function_id %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% formpart.edit_groups do %>
+        <%= render partial: "radiant_reader/admin/groups/edit_access", locals: { groupee: @message, form: form } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% render_region :form_bottom do |form_bottom| %>
+  <% form_bottom.edit_timestamp do %>
+    <%= updated_stamp @message %>
+  <% end %>
+  <% form_bottom.edit_buttons do %>
+    <p class="buttons">
+      <%= save_model_button(@message) %>
+      <%= save_model_and_continue_editing_button(@message) %>
+      <%= t('or') %>
+      <%= link_to t("cancel"), @message.new_record? ? admin_messages_url : admin_message_url(@message) %>
+    </p>
+  <% end %>
+<% end %>
