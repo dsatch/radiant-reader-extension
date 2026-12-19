@@ -208,9 +208,8 @@ module RadiantReader
       error = assert_raises(Tags::TagError) { page.render }
       assert_match "only works in email", error.message, "the reader's site tags stay email-only"
 
-      page.parts.first.content = "<r:readers:each><r:reader:name /></r:readers:each>"
-      error = assert_raises(TagEnvironment::NotYetAvailable) { page.render }
-      assert_match "reader's pages", error.message
+      page.parts.first.content = %(<r:readers:each by="name"><r:reader:name />;</r:readers:each>)
+      assert_equal Reader.order(:name).map { "#{_1.name};" }.join, page.render, "reader lists work outside a request too"
     end
   end
 end

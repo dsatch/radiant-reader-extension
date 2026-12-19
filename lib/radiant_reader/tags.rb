@@ -6,9 +6,9 @@ module RadiantReader
   # attribute kept, so pages and email messages using them keep working.
   #
   # Each tag is a block taking Radius's tag binding, as before. define_on
-  # adds them to a Radius::Context; the engine will add them to Radiant's
-  # page context once #467 settles how. What the tags need from Rails
-  # comes from tag.globals.reader_env, which the engine sets. It answers:
+  # adds them to a Radius::Context; the engine adds them to Radiant's
+  # pages. What the tags need from Rails comes from tag.globals.reader_env,
+  # a TagEnvironment, which the engine sets. It answers:
   #
   # - current_reader: the reader signed in, or nil;
   # - find_reader(id), find_group(id:) and find_group(name:);

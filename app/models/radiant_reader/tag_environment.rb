@@ -2,18 +2,24 @@ module RadiantReader
   # What the reader's Radius tags (RadiantReader::Tags) need from Rails, for
   # one page being rendered. See Tags for the list.
   #
-  # The tags that work in email are answered here. Those that only work on
-  # site pages (reader lists and their pagination, the reader signed in)
-  # come with the reader's pages, and until then say so.
+  # On a site page, the page carries its request, and the request its
+  # controller: the reader signed in, the site's address for links and
+  # the page number come from them, as the old tags had them from the
+  # controller. An email has no request, so nobody is signed in and links
+  # take the host they're given.
   class TagEnvironment
-    class NotYetAvailable < Tags::TagError; end
-
     def initialize(page)
       @page = page
     end
 
-    # Nobody can sign in until the account pages are ported.
-    def current_reader = nil
+    def request = @page.respond_to?(:request) ? @page.request : nil
+    def controller = request&.controller_instance
+
+    # The reader signed in, as the reader's controllers find them (a
+    # protected method there, like the old one).
+    def current_reader
+      controller.respond_to?(:current_reader, true) ? controller.send(:current_reader) : nil
+    end
 
     def find_reader(id) = Reader.find_by(id:)
 
@@ -50,20 +56,45 @@ module RadiantReader
     def t(key, **values) = I18n.t(key, **values)
     def warn(message) = Rails.logger.warn(message)
 
-    # A reader route, by its old name, such as :reader_login_url.
+    # A reader route, by its old name, such as :reader_login_url. On a
+    # site page, a full address is on the site's host, as the request
+    # has it.
     def url(route, *args, **options)
       helpers = RadiantReader::Engine.routes.url_helpers
-      unless helpers.respond_to?(route)
-        raise NotYetAvailable, "#{route} isn't available yet: it comes with the reader's account pages"
-      end
+      raise Tags::TagError, "there's no reader route #{route}" unless helpers.respond_to?(route)
 
+      if request && route.to_s.end_with?("_url") && !options.key?(:host)
+        options = { host: request.host_with_port, protocol: request.protocol }.merge(options)
+      end
       helpers.public_send(route, *args, **options)
     end
 
-    %i[all_readers query_readers pagination_parameters paginate all rails_page?].each do |name|
-      define_method(name) do |*|
-        raise NotYetAvailable, "#{name} isn't available yet: it comes with the reader's pages"
-      end
+    # Readers: every reader, as the old Reader.scoped({}), then in a
+    # group, ordered (order is checked against the columns by the tags),
+    # limited and offset as asked.
+    def all_readers = Reader.all
+
+    def query_readers(readers, group:, order:, limit:, offset:)
+      readers = readers.in_any_group([group]) if group
+      readers = readers.reorder(Arel.sql(order))
+      readers = readers.limit(limit) if limit
+      readers = readers.offset(offset) if offset
+      readers
     end
+
+    # The page's paging, as Radiant's SiteController sets it (the page
+    # number and how many to a page), or the controller's, or page 1.
+    def pagination_parameters
+      params = @page.respond_to?(:pagination_parameters) ? @page.pagination_parameters : nil
+      params ||= controller.send(:pagination_parameters) if controller.respond_to?(:pagination_parameters, true)
+      params = (params || {}).to_h.symbolize_keys.slice(:page, :per_page)
+      { page: params[:page].presence || 1, per_page: params[:per_page].presence || Radiant::Config["pagination.per_page"] || 20 }
+    end
+
+    def paginate(readers, options) = readers.paginate(page: options[:page], per_page: options[:per_page].to_i)
+    def all(readers) = readers.to_a
+
+    # A page made from a Rails view, such as a reader's account pages.
+    def rails_page?(page) = defined?(::RailsPage) && page.is_a?(::RailsPage)
   end
 end
