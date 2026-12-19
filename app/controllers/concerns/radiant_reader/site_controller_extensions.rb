@@ -34,10 +34,13 @@ module RadiantReader
       )
     end
 
-    # The page's groups, its own and those above it, that the reader may
-    # see by the reader.directory_visibility setting (Dean, 19 Dec 2026).
+    # The groups the reader would need to join to see the page (those of
+    # each level, the page or a page above it, that doesn't let them in),
+    # that the reader may see by the reader.directory_visibility setting
+    # (Dean, 19 and 20 Dec 2026).
     def groups_with_access(page)
-      Group.visible_to(current_reader).where(id: page.group_chain.flatten)
+      missing = Permissions.page_missing_group_ids(page.group_chain, current_reader&.group_ids)
+      Group.visible_to(current_reader).where(id: missing)
     end
   end
 end

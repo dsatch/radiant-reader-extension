@@ -43,16 +43,32 @@ module RadiantReader
     # A restricted record isn't cached.
     def cache?(cacheable, record_group_ids) = cacheable && !restricted?(record_group_ids)
 
-    # Pages. One change (Dean, 16 Dec 2026): a page is protected by its own
-    # groups and those of every page above it, so a page below a
-    # members-only page is members-only too. A reader in any of those
-    # groups may see it. The old site went by the page's own groups alone,
-    # so pages below a restricted page were public unless they had groups
-    # of their own. chain: each page's own group ids, from the page up to
-    # the top: [own, parent's, grandparent's, ...].
+    # Pages. One change: a page is protected by its own groups and those
+    # of every page above it, so a page below a members-only page is
+    # members-only too (Dean, 16 Dec 2026). A reader must be in one of the
+    # groups at each level that has groups, so a Council page below a
+    # members-only page is for Council members who are members (Dean,
+    # 20 Dec 2026; at first any of the groups let a reader in). The old
+    # site went by the page's own groups alone, so pages below a
+    # restricted page were public unless they had groups of their own.
+    # chain: each page's own group ids, from the page up to the top:
+    # [own, parent's, grandparent's, ...].
 
-    def page_visible?(chain, reader_group_ids, admin: false) = visible?(page_group_ids(chain), reader_group_ids, admin:)
-    def page_listed?(chain, reader_group_ids) = listed?(page_group_ids(chain), reader_group_ids)
+    def page_visible?(chain, reader_group_ids, admin: false)
+      return true unless page_restricted?(chain)
+      return false if reader_group_ids.nil?
+      return true if admin
+
+      page_missing_group_ids(chain, reader_group_ids).empty?
+    end
+
+    def page_listed?(chain, reader_group_ids) = page_missing_group_ids(chain, reader_group_ids || []).empty?
+
+    # The groups of each level of the chain the reader isn't in any group
+    # of, each once: what the reader would need to join.
+    def page_missing_group_ids(chain, reader_group_ids)
+      chain.reject { |level| level.empty? || (reader_group_ids || []).intersect?(level) }.flatten.uniq
+    end
     def page_restricted?(chain) = restricted?(page_group_ids(chain))
     def page_reader_visible?(chain) = reader_visible?(page_group_ids(chain))
     def page_cache?(cacheable, chain) = cache?(cacheable, page_group_ids(chain))

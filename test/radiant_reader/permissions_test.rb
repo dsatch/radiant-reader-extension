@@ -253,7 +253,11 @@ class PermissionsTest < Minitest::Test
   end
 
   # Pages inherit (Dean, 16 Dec 2026): the page checks match the old
-  # checks run on each page's groups with its ancestors'.
+  # checks run on each page's groups with its ancestors', except that a
+  # reader must also be in a group at every level that has groups (Dean,
+  # 20 Dec 2026): each level's groups, the page's own or a page's above.
+  def passes_every_level?(chain, ids) = chain.reject(&:empty?).all? { |level| (ids || []).intersect?(level) }
+
   def test_pages_inherit_their_ancestors_groups
     o = results
     PAGES.each do |id, _, _|
@@ -261,11 +265,15 @@ class PermissionsTest < Minitest::Test
       c = chain(id)
       assert_equal old["groups"], P.page_group_ids(c), "page #{id}"
       READERS.each_with_index do |r, i|
-        assert_equal old["visible"][i], P.page_visible?(c, reader_ids(r), admin: r[3]), "page #{id}, reader #{i}"
-        assert_equal old["access"][i], P.page_access(c, reader_ids(r), activated: r[2], admin: r[3]).to_s, "page #{id}, reader #{i}"
+        ids = reader_ids(r)
+        every = r[3] || passes_every_level?(c, ids)
+        assert_equal old["visible"][i] && every, P.page_visible?(c, ids, admin: r[3]), "page #{id}, reader #{i}"
+        access = old["access"][i] == "ok" && !every ? "access_denied" : old["access"][i]
+        assert_equal access, P.page_access(c, ids, activated: r[2], admin: r[3]).to_s, "page #{id}, reader #{i}"
         sql, *binds = Array(old["listed"][i])
         rows = old["groups"].empty? ? [nil] : old["groups"]
-        assert_equal rows.any? { |g| g.nil? || (sql.include?("IN(") && binds.include?(g)) }, P.page_listed?(c, reader_ids(r)), "page #{id}, reader #{i}"
+        listed = rows.any? { |g| g.nil? || (sql.include?("IN(") && binds.include?(g)) } && passes_every_level?(c, ids)
+        assert_equal listed, P.page_listed?(c, ids), "page #{id}, reader #{i}"
       end
       assert_equal old["restricted"], P.page_restricted?(c)
       assert_equal old["reader_visible"], P.page_reader_visible?(c)
@@ -277,9 +285,16 @@ class PermissionsTest < Minitest::Test
     assert_equal :access_denied, P.page_access(chain(5), [14], activated: true)
     assert_equal :ok, P.page_access(chain(5), [12], activated: true)
     assert_equal :ok, P.page_access(chain(5), [], activated: true, admin: true)
-    # Page 8 has its own group 11 and inherits 11 and 10: members of either.
-    assert_equal :ok, P.page_access(chain(8), [10], activated: true)
-    assert_equal :ok, P.page_access(chain(8), [11], activated: true)
+    # Page 3 has its own group 11 below page 2's group 10, like a Council
+    # page below a members-only page: only readers in both may see it.
+    assert_equal :access_denied, P.page_access(chain(3), [10], activated: true)
+    assert_equal :access_denied, P.page_access(chain(3), [11], activated: true)
+    assert_equal :ok, P.page_access(chain(3), [10, 11], activated: true)
+    assert_equal [11], P.page_missing_group_ids(chain(3), [10])
+    assert_equal [11, 10], P.page_missing_group_ids(chain(3), [])
+    # Page 8, below page 3, has 11 too: no group of its own to add.
+    assert_equal :access_denied, P.page_access(chain(8), [11], activated: true)
+    assert_equal :ok, P.page_access(chain(8), [10, 11], activated: true)
     # A top-level page with no groups stays public.
     assert_equal :ok, P.page_access(chain(1), nil)
   end

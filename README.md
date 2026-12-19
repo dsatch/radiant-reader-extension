@@ -80,7 +80,7 @@ The tests run the old model with ActiveRecord stubbed, against a copy of ancestr
 
 One change, decided by Dean Satchell on 16 December 2026:
 
-- **Pages inherit their ancestors' groups.** A page below a members-only page is members-only too. A reader in any of the page's own groups, or any group of a page above it, may see it, and admins see everything. The old site went by a page's own groups alone, so a page below a restricted page was public unless it had groups of its own, though the admin permissions screen showed it as inherited. The tests check the page rules against the old checks run on each page's inherited groups.
+- **Pages inherit their ancestors' groups.** A page below a members-only page is members-only too. A reader must be in one of the groups at each level that has groups, the page's own and each page's above it, so a Council page below a members-only page is for Council members who are also members; admins see everything. The page a refused reader sees names the groups they'd need to join. The old site went by a page's own groups alone, so a page below a restricted page was public unless it had groups of its own, though the admin permissions screen showed it as inherited. The tests check the page rules against the old checks run on each page's inherited groups, with each level also required.
 
 Kept as it was:
 

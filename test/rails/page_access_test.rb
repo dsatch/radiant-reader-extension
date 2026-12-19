@@ -96,6 +96,20 @@ module RadiantReader
       assert_select ".groups_with_access li", text: /Council/
     end
 
+    test "below a members-only page, a Council page needs both (Dean, 20 Dec 2026)" do
+      Radiant::Config["reader.directory_visibility"] = "public"
+      minutes = page("Minutes", "minutes", "Minutes body.", parent: @parent)
+      minutes.groups << @council
+      sign_in
+      get "/parent/minutes/"
+      assert_select "p.exception", I18n.t("reader_extension.page_permission_denied")
+      assert_equal ["Council"], css_select(".groups_with_access li").map { _1.text.strip }
+      @council.admit(@ann)
+      get "/parent/minutes/"
+      assert_response :success
+      assert_equal "Minutes body.", response.body
+    end
+
     test "another extension can add to the denied page" do
       Radiant::Config["reader.directory_visibility"] = "private"
       Radiant::AdminUI.instance.account.not_allowed.access << "radiant_reader/shared/way_in_test"
