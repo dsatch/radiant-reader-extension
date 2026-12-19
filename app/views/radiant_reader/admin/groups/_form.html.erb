@@ -1,0 +1,40 @@
+<%= form_for [:admin, @group] do |f| %>
+  <div class="form-area">
+    <%= render_region :form_top %>
+
+    <% render_region :form do |form| %>
+      <% form.edit_group do %>
+        <div id="group">
+          <p class="title">
+            <%= f.label :name %>
+            <%= f.text_field :name, maxlength: 100, class: "textbox" %>
+          </p>
+          <p class="parent">
+            <%= f.label :parent_id %>
+            <%= f.select :parent_id, parent_group_options_for_select(@group) %>
+          </p>
+          <p class="description">
+            <%= f.label :description %>
+            <%= f.text_area :description %>
+          </p>
+          <p class="homepage">
+            <%= f.label :homepage_id %>
+            <%= choose_page 'group', 'homepage_id', { selected: @group.homepage_id } %>
+          </p>
+        </div>
+      <% end %>
+
+      <% form.edit_timestamp do %>
+        <%= updated_stamp @group %>
+      <% end %>
+      <% form.edit_buttons do %>
+        <p class="buttons">
+          <%= save_model_button @group %>
+          <%= save_model_and_continue_editing_button @group %>
+          or
+          <%= link_to t("cancel"), admin_groups_url %>
+        </p>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

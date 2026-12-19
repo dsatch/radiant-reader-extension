@@ -63,10 +63,16 @@ module RadiantReader
                    shared/_standard_reader_parts.html.haml shared/not_allowed.html.haml
                    admin/readers/_form.html.haml admin/readers/_password_fields.html.haml
                    admin/readers/_reader_group_node.html.haml admin/readers/_reader_groups.html.haml
-                   admin/readers/edit.html.haml admin/readers/index.html.haml admin/readers/new.html.haml].freeze
+                   admin/readers/edit.html.haml admin/readers/index.html.haml admin/readers/new.html.haml
+                   admin/groups/_form.html.haml admin/groups/_group_node.html.haml admin/groups/_list_head.html.haml
+                   admin/groups/edit.html.haml admin/groups/index.html.haml admin/groups/new.html.haml
+                   admin/groups/reorder.html.haml admin/groups/show.html.haml
+                   admin/memberships/_reader.html.haml admin/memberships/_role.html.haml
+                   admin/memberships/_role_form.html.haml admin/permissions/_page.html.haml].freeze
 
     # The admin controllers, whose pages are compared too.
-    def self.admin_controllers = [RadiantReader::Admin::ReadersController]
+    def self.admin_controllers = [RadiantReader::Admin::ReadersController, RadiantReader::Admin::GroupsController,
+                                  RadiantReader::Admin::MembershipsController, RadiantReader::Admin::PermissionsController]
 
     # The password fields shown and hidden by Radiant's Stimulus controller
     # rather than Prototype, as Radiant's own user form is now.
@@ -167,6 +173,10 @@ module RadiantReader
                        .gsub(/(?<![:\w])Group\.arrange/, "RadiantReader::Group.arrange")
                        .gsub("t('activerecord.attributes.reader.", "t('activerecord.attributes.radiant_reader/reader.")
                        .gsub("admin_pages_url", "main_app.admin_pages_url")
+                       .gsub(%r{'admin/(groups|memberships|permissions)/}, "'radiant_reader/admin/\\1/")
+                       .gsub(/^ *- include_javascript.*\n/, "").gsub(/^- @javascripts << .*\n/, "")
+                       .gsub("Message.functional", "RadiantReader::Message.functional")
+                       .gsub("- Reader.all.each", "- RadiantReader::Reader.all.each")
                        .sub(/^- content_for :person do\n  - if @reader && !@reader.new_record\?\n    = standard_gravatar_for\(@reader\)/,
                             "- content_for :person do\n  - if @reader && !@reader.new_record?\n    #{PHOTO}")
                        .sub("t('reader_extension.navigation.welcome_please_log_in'",
@@ -204,6 +214,30 @@ module RadiantReader
           ["= render :partial => 'avatar' unless @reader.new_record?",
            "= render :partial => 'photo', :locals => {:f => f} unless @reader.new_record?"]
         ],
+        # The groups admin: Turbo's delete; the ticks send a form, and roles
+        # are edited in a Turbo frame (Dean, 19 Dec 2026); no reorder.png,
+        # which neither Radiant had; the browser's drag and drop and no
+        # Prototype script to even up the boxes.
+        "admin/groups/_group_node.html.haml" => [
+          [":method => 'delete', :confirm => t(\"reader_extension.really_delete_group\", :name => group.name), :class => 'action'",
+           ":class => 'action', :data => {:turbo_method => :delete, :turbo_confirm => t(\"reader_extension.really_delete_group\", :name => group.name)}"],
+          ["link_to image('reorder') + \" Reorder\"", "link_to \"Reorder\""]
+        ],
+        "admin/groups/show.html.haml" => [[/  - footer\.javascript do\n.*\z/m, "  - footer.javascript do\n    - nil\n"]],
+        "admin/groups/reorder.html.haml" => [
+          ["%li.group{:id => \"item_\#{child.id}\"}", "%li.group{:id => \"item_\#{child.id}\", :draggable => \"true\"}"],
+          [/%script\n.*\n/, "= render :partial => 'radiant_reader/admin/groups/reorder_script'\n"]
+        ],
+        "admin/memberships/_reader.html.haml" => [
+          ["= link_to reader.preferred_name, toggle_admin_membership_url(:group_id => group.id, :reader_id => reader.id),  {:class => cssclass, :id => \"toggle_reader_\#{reader.id}\"}",
+           "= button_to reader.preferred_name, toggle_admin_memberships_url, :params => {:group_id => group.id, :reader_id => reader.id}, :class => cssclass, :id => \"toggle_reader_\#{reader.id}\""]
+        ],
+        "admin/memberships/_role.html.haml" => [[/^= link_to (.*)$/, ->(m) { "= turbo_frame_tag \"role_\#{membership.id}\" do\n  = link_to #{m[1]}" }]],
+        "admin/memberships/_role_form.html.haml" => [[/\A(.*)\z/m, ->(m) { "= turbo_frame_tag \"role_\#{@membership.id}\" do\n" + m[1].gsub(/^(?=.)/, "  ") }]],
+        "admin/permissions/_page.html.haml" => [
+          ["= link_to page.title, toggle_admin_permission_url(:group_id => group.id, :page_id => page.id),  {:class => cssclass, :id => \"toggle_page_\#{page.id}\"}",
+           "= button_to page.title, toggle_admin_permissions_url, :params => {:group_id => group.id, :page_id => page.id}, :class => cssclass, :id => \"toggle_page_\#{page.id}\""]
+        ],
         "admin/readers/_password_fields.html.haml" => [[/\A.*\z/m, STIMULUS_PASSWORD_FIELDS]],
         "admin/readers/index.html.haml" => [
           [":method => :delete, :class => 'action', :confirm => t('reader_extension.really_delete_reader', :name => reader.preferred_name)",
@@ -216,7 +250,10 @@ module RadiantReader
       }
       Array(changes[view]).reduce(source) do |text, change|
         from, to = change
-        changed = change.is_a?(Proc) ? change.(text) : text.sub(from) { to }
+        changed = if change.is_a?(Proc) then change.(text)
+                  elsif to.is_a?(Proc) then text.sub(from) { to.(Regexp.last_match) }
+                  else text.sub(from) { to }
+                  end
         raise "#{view}: #{from.inspect} not found" if changed == text
 
         changed

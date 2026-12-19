@@ -1,0 +1,20 @@
+<%# Keeps sort_order up to date as groups are dragged, with the browser's own drag and drop, as the old page did with script.aculo.us. %>
+<%= javascript_tag do %>
+  (function () {
+    var list = document.getElementById("children"), dragged = null;
+    function save() {
+      document.getElementById("sort_order").value =
+        Array.prototype.map.call(list.querySelectorAll("li.group"), function (li) { return li.id.replace("item_", ""); }).join(",");
+    }
+    list.addEventListener("dragstart", function (e) { dragged = e.target.closest("li.group"); e.dataTransfer.effectAllowed = "move"; });
+    list.addEventListener("dragover", function (e) {
+      var over = e.target.closest("li.group");
+      if (!dragged || !over || over === dragged) return;
+      e.preventDefault();
+      var after = e.clientY > over.getBoundingClientRect().top + over.offsetHeight / 2;
+      list.insertBefore(dragged, after ? over.nextSibling : over);
+    });
+    list.addEventListener("drop", function (e) { e.preventDefault(); });
+    list.addEventListener("dragend", function () { dragged = null; save(); });
+  })();
+<% end %>

@@ -195,7 +195,15 @@ Photos are stored with Active Storage, which Radiant loads from the `active-stor
 
 Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 
-The readers admin pages and group permissions on pages are done; the groups admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
+The readers admin pages, group permissions on pages and the groups admin pages are done.
+
+The groups admin pages (the tree, new, edit, a group's page with its membership and page ticks, and putting subgroups in order) are as before, with three changes Dean decided (19 Dec 2026):
+
+- Every one needs an admin. Before, the ticks, a member's role and reordering needed only a Radiant sign-in, since Radiant 1 left open any action a controller didn't list.
+- The ticks send a form, checked with Radiant's token, rather than a link that changed data. With Turbo they redraw in place, as the Prototype script did; without it the group's page reloads. A member's role is edited in place in a Turbo frame.
+- The remove page, which had no route and used a partial that didn't exist, isn't ported. The Remove link asks, then deletes, as before.
+
+Subgroups are dragged into order with the browser's own drag and drop rather than script.aculo.us. The old page's script that made the pages and people boxes the same height isn't kept. The reader's admin pages refuse a form sent without Radiant's token before anything else runs, since Radiant's own check comes after its sign-in check and lets such a request through. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
 

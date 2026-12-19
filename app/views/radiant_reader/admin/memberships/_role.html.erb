@@ -1,0 +1,5 @@
+<% membership = local_assigns[:membership] || @membership %>
+<% group = local_assigns[:group] || @group %>
+<%= turbo_frame_tag "role_#{membership.id}" do %>
+  <%= link_to membership.role || t('reader_extension.member'), edit_admin_membership_url(membership, group_id: group.id), class: 'inplace' %>
+<% end %>

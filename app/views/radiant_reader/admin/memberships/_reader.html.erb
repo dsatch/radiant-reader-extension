@@ -1,0 +1,11 @@
+<% reader = local_assigns[:reader] || @reader %>
+<% group = local_assigns[:group] || @group %>
+<% membership = reader.membership_of(group) %>
+<% cssclass = membership ? "fake_checkbox checked" : "fake_checkbox unchecked" %>
+
+<%= button_to reader.preferred_name, toggle_admin_memberships_url, params: { group_id: group.id, reader_id: reader.id }, class: cssclass, id: "toggle_reader_#{reader.id}" %>
+<% if membership %>
+  <span class="role">
+    <%= render partial: 'radiant_reader/admin/memberships/role', locals: { membership: membership, group: group } %>
+  </span>
+<% end %>

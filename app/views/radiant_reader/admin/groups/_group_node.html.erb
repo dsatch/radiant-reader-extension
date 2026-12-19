@@ -1,0 +1,49 @@
+<tr class="level_<%= level %>">
+  <% render_region :tbody, locals: { group: group, level: level } do |tbody| %>
+    <% tbody.name_cell do %>
+      <td class="name" style="padding-left: <%= 9 + (24 * level) %>px;">
+        <%= link_to group.name, admin_group_url(group) %>
+        <br>
+        <span class="notes">
+          <%= group.description %>
+        </span>
+      </td>
+    <% end %>
+    <% tbody.home_cell do %>
+      <td class="home">
+        <% if group.homepage %>
+          <%= link_to group.homepage.title, edit_admin_page_url(group.homepage) %>
+        <% else %>
+          <%= t('reader_extension.none') %>
+        <% end %>
+      </td>
+    <% end %>
+    <% tbody.members_cell do %>
+      <td class="members">
+        <%= group.readers.count %>
+      </td>
+    <% end %>
+    <% tbody.pages_cell do %>
+      <td class="pages">
+        <%= group.pages.count %>
+      </td>
+    <% end %>
+    <% tbody.modify_cell do %>
+      <td class="actions">
+        <%= link_to_unless_current image('plus') + ' ' + t('reader_extension.add_subgroup'), new_admin_group_url(parent_id: group.id), class: 'action' %>
+        <%= link_to_unless_current image('delta') + ' ' + t('edit'), edit_admin_group_url(group), class: 'action' %>
+        <%= link_to_unless_current image('minus') + ' ' + t('remove'), admin_group_url(group), class: 'action',
+                                   data: { turbo_method: :delete, turbo_confirm: t("reader_extension.really_delete_group", name: group.name) } %>
+        <%# The old link had a reorder.png that neither Radiant had. %>
+        <% if children.any? %>
+          <%= link_to "Reorder", reorder_admin_group_url(group), class: 'action' %>
+        <% end %>
+      </td>
+    <% end %>
+  <% end %>
+</tr>
+<% if children.any? %>
+  <% children.sort_by { |child, grandchildren| child.position.to_i }.each do |child, grandchildren| %>
+    <%= render_admin_group_node child, level: level + 1, simple: simple, children: grandchildren %>
+  <% end %>
+<% end %>

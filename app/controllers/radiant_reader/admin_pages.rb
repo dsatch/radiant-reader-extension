@@ -9,6 +9,11 @@ module RadiantReader
     included do
       include Rails.application.routes.url_helpers
       helper RadiantReader::ReaderHelper, RadiantReader::AdminHelper
+      # A form sent without Radiant's token is refused before anything else.
+      # Radiant's own check comes after its sign-in check and only empties
+      # the session, so a signed-in admin's request without the token would
+      # still go through.
+      protect_from_forgery with: :exception, prepend: true
       require_role :admin, denied_url: { controller: "/admin/pages", action: "index" },
                            denied_message: "You must be an administrator to add or modify readers"
     end

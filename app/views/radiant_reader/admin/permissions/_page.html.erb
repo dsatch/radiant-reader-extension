@@ -1,0 +1,22 @@
+<% page = local_assigns[:page] || @page %>
+<% group = local_assigns[:group] || @group %>
+
+<% if page.has_inherited_group?(group) %>
+  <span class="fake_checkbox inherited">
+    <%= page.title %>
+  </span>
+<% else %>
+  <% cssclass = "fake_checkbox" %>
+  <% cssclass += ' checked' if page.has_group?(group) %>
+  <%= button_to page.title, toggle_admin_permissions_url, params: { group_id: group.id, page_id: page.id }, class: cssclass, id: "toggle_page_#{page.id}" %>
+<% end %>
+
+<% if page.children.any? %>
+  <ul>
+    <% page.children.each do |child| %>
+      <li id="page_holder_<%= child.id %>">
+        <%= render partial: 'radiant_reader/admin/permissions/page', object: child, locals: { group: group } %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

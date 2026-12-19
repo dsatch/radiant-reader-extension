@@ -7,6 +7,37 @@ module RadiantReader
       render_node("radiant_reader/admin/readers/reader_group_node", group, locals)
     end
 
+    # The group form's menus, from the old ReaderHelper: a group's possible
+    # parents (any group but itself, indented by depth), and pages for its
+    # home page (every page but those whose title starts with _, and those
+    # below them).
+    def parent_group_options_for_select(group = nil)
+      options_from_tree(Group.arrange, except: group).unshift([t("reader_extension.none_option"), nil])
+    end
+
+    def options_from_tree(tree, options = {})
+      depth = options[:depth] || 0
+      tree.each_pair.with_object([]) do |(group, children), list|
+        next if group == options[:except]
+
+        list << [(". " * depth) + group.name, group.id]
+        list.concat options_from_tree(children, depth: depth + 1, except: options[:except]) if children.any?
+      end
+    end
+
+    def choose_page(object, field, select_options = {})
+      root = ::Page.respond_to?(:homepage) ? ::Page.homepage : ::Page.find_by(parent_id: nil)
+      options = page_option_branch(root)
+      options.unshift [t("reader_extension.none_option"), nil]
+      select object, field, options, select_options
+    end
+
+    def page_option_branch(page, depth = 0)
+      return [] if page.title.first == "_"
+
+      [["#{'. ' * depth}#{h(page.title)}", page.id]] + page.children.flat_map { page_option_branch(_1, depth + 1) }
+    end
+
     def render_admin_group_node(group, locals = {})
       render_node("radiant_reader/admin/groups/group_node", group, locals)
     end

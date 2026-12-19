@@ -1,0 +1,28 @@
+<% include_stylesheet('admin/reader_group') %>
+
+<%= render_region :top %>
+
+<div class="outset" id="groups_table">
+  <table border="0" cellpadding="0" cellspacing="0" class="index" id="groups">
+    <thead>
+      <%= render partial: 'list_head' %>
+    </thead>
+    <tbody>
+      <% RadiantReader::Group.arrange.each do |group, children| %>
+        <%= render_admin_group_node(group, simple: true, children: children) %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% render_region :bottom do |bottom| %>
+  <% bottom.buttons do %>
+    <div id="actions">
+      <ul>
+        <li>
+          <%= link_to image('plus') + " " + t("reader_extension.new_group"), new_admin_group_url %>
+        </li>
+      </ul>
+    </div>
+  <% end %>
+<% end %>

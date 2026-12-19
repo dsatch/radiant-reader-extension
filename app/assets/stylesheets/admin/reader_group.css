@@ -1,0 +1,96 @@
+/* The groups admin pages, from the old reader_group.sass (Compass's
+   border-radius mixins written out). The old tick for a page's inherited
+   group, chk_auto.png, was in neither Radiant; the ticked image stands in,
+   in the old paler colour. The ticks are buttons now, so they look like
+   the old links. */
+
+#content form p.access a { text-decoration: none; }
+#content form p.access a.restricted { color: #a14242; font-weight: bold; }
+#content form p.access a.unrestricted { color: #8de489; }
+#content form p.access a:hover { color: white; }
+
+#groups_popup { width: 300px; }
+#groups_popup ul { padding-left: 0; }
+#groups_popup ul ul { padding-left: 20px; }
+#groups_popup label { display: inline; }
+
+#content table#groups td.name { width: 35%; }
+#content table#groups td.name span.notes { font-size: 80%; color: #929488; font-weight: lighter; line-height: 1.2; margin-top: 0.25em; }
+#content table#groups tr.level_0 td.name a { font-size: 120%; }
+#content table#groups tr.level_1 td.name a { font-size: 100%; }
+#content table#groups tr.level_2 td.name a { font-size: 85%; }
+#content table#import th { text-align: left; }
+#content table#import td { padding: 2px; }
+
+#content form#confirmation_form table { width: 90%; }
+#content form#confirmation_form input.preview { border: 1px solid #929488; font-family: 'Lucida Grande'; font-size: 16px; padding: 3px; width: 95%; }
+#content form#confirmation_form input.with_error { border: 1px solid #c00; color: #c00; }
+#content form#confirmation_form tr.invite td input { background-color: #e2e1dc; }
+#content form#confirmation_form p.buttons { margin-top: 10px; }
+#content .form-area label.disabled { color: #929488; }
+#content .form-area span.formnote { font-size: 80%; color: #929488; }
+
+/* The old page's script also made the pages and people boxes the same
+   height; that isn't kept. */
+#content #group_messages { float: left; width: 98%; }
+#content #group_messages ul { list-style: square; font-size: 85%; padding-left: 14px; }
+#content #group_pages { width: 58%; float: left; }
+#content #group_people { width: 35%; float: right; }
+#content div.stretcher { clear: left; }
+#content table#group_pages td.page a { color: black; text-decoration: none; }
+#content table#group_pages td.page a:hover { color: blue; text-decoration: underline; }
+#content blockquote.messagepreview { border: 3px solid #999; background-color: #eee; margin: 0; padding: 20px; font-family: courier, monospace; font-size: 13px; line-height: 16px; }
+#content .form-area p.description, #content .form-area p.invitation { margin-top: 10px; }
+#content #footnotes { clear: both; margin-top: 50px; }
+
+#group_pages ul { padding-left: 20px; }
+#group_pages ul li { clear: left; font-size: 16px; list-style: none; line-height: 24px; margin-top: 2px; font-family: 'Lucida Grande'; }
+
+#group_people ul { padding-left: 0; }
+#group_people ul li { clear: left; font-size: 16px; line-height: 1.6; list-style: none; margin-top: 2px; font-family: 'Lucida Grande'; }
+#group_people ul li .role { display: block; float: left; font-weight: normal; margin-left: 0.5em; }
+#group_people ul li .role a { color: #999; text-decoration: none; background-repeat: no-repeat; background-position: 0 3px; font-size: 60%; vertical-align: text-bottom; }
+#group_people ul li .role form { font-size: 60%; }
+#group_people ul li .role form input.minibox { width: 60px; color: #666; }
+#group_people ul li .role form input, #group_people ul li .role form label { float: left; vertical-align: text-bottom; }
+
+form.button_to { display: inline; margin: 0; }
+button.fake_checkbox { border: 0; background-color: transparent; font: inherit; text-align: left; }
+.fake_checkbox { display: block; float: left; padding-left: 20px; cursor: pointer; background-repeat: no-repeat; background-position: 0 3px; text-decoration: none; color: #ccc; font-weight: normal; background-image: url(chk_off.png); }
+.fake_checkbox input { position: absolute; left: -9999px; }
+.fake_checkbox.checked { color: #5da454; background-image: url(chk_on.png); }
+.fake_checkbox.inherited { color: #bfe4b9; background-image: url(chk_on.png); cursor: default; }
+form[aria-busy="true"] .fake_checkbox { color: #8c8d8e; background-image: url(spinner.gif); }
+
+span.group_actions img { opacity: 0.5; }
+span.group_actions a img { opacity: 1; }
+
+.box h3 { float: left; border: 0; }
+.box p, .box ul { clear: both; }
+.box .actions { float: right; margin-top: 10px; }
+.box a.action, .box span.action.disabled { padding: 3px 4px; margin: 0 25px 0 1px; }
+.box a.action { color: black; text-decoration: none; }
+.box a.action:hover { background: #eee; border: 1px solid #a5c9df; margin: 0 24px 0 0; border-radius: 5px; }
+.box a.action.selected { background: #c5e0f5; border: 1px solid #a5c9df; margin: 0 24px 0 0; border-radius: 5px 5px 0 0; }
+.box span.action.disabled { color: #ccc; }
+.box span.sent { color: #ccc; }
+
+/* show and send page */
+div#preview { float: left; width: 65%; box-shadow: 0 0 5px #ccc; background-color: white; }
+div#preview .message_header { padding: 10px; overflow: hidden; background-color: #eee; color: #333; font-size: 80%; line-height: 1.5; }
+div#preview .message_header ul { margin: 0; padding: 6px 14px; list-style-type: none; }
+div#preview .message_header ul li.subject { font-size: 1.6em; margin-top: 6px; }
+div#preview .message_header ul li.mime-version, div#preview .message_header ul li.content-type { display: none; }
+div#preview .message_body iframe.message_body { width: 99%; height: 520px; margin: 0; border: 0; overflow: auto; }
+div#preview div.preview_controls { height: 24px; }
+div#preview div.preview_controls p { margin: 2px 14px; text-align: right; }
+div#preview div.preview_controls a { text-decoration: none; color: #c00; }
+div#deliver { position: relative; float: left; width: 27%; margin-left: 2%; }
+
+/* edit pages */
+ul.help { list-style: square; color: #666; font-size: 85%; }
+ul.help code { color: #c00; font-size: 115%; }
+#content form p textarea { width: 100%; height: 24em; }
+
+table#pages.index td.access { font-size: 80%; }
+table#pages.index td.access span.restricted { color: #c00; }

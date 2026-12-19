@@ -22,11 +22,13 @@ module RadiantReader
           map.resources :group_invitations
           map.resources :messages
         end
+        # The ticks on a group's page send a form (Dean, 19 Dec 2026): they
+        # were links that changed data.
         map.resources :memberships, only: %i[edit update] do
-          map.match :toggle, on: :member, via: :all
+          map.post :toggle, on: :collection
         end
         map.resources :permissions, only: [] do
-          map.match :toggle, on: :member, via: :all
+          map.post :toggle, on: :collection
         end
       end
     end
