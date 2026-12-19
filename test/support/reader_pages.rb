@@ -60,7 +60,51 @@ module RadiantReader
                    memberships/_membership.html.haml messages/preview.html.haml messages/show.html.haml
                    dashboard/_description.html.haml dashboard/_directory.html.haml dashboard/_groups.html.haml
                    dashboard/_messages.html.haml dashboard/_profile.html.haml dashboard/_welcome.html.haml
-                   shared/_standard_reader_parts.html.haml shared/not_allowed.html.haml].freeze
+                   shared/_standard_reader_parts.html.haml shared/not_allowed.html.haml
+                   admin/readers/_form.html.haml admin/readers/_password_fields.html.haml
+                   admin/readers/_reader_group_node.html.haml admin/readers/_reader_groups.html.haml
+                   admin/readers/edit.html.haml admin/readers/index.html.haml admin/readers/new.html.haml].freeze
+
+    # The admin controllers, whose pages are compared too.
+    def self.admin_controllers = [RadiantReader::Admin::ReadersController]
+
+    # The password fields shown and hidden by Radiant's Stimulus controller
+    # rather than Prototype, as Radiant's own user form is now.
+    STIMULUS_PASSWORD_FIELDS = <<~'HAML'
+      %div{"data-controller" => "password-toggle"}
+        %p#display_password{"data-password-toggle-target" => "display", :style=> (@reader.new_record? or !@reader.valid?) ? "display: none" : nil}
+          %label= t('reader_extension.password')
+          %span.value
+            &bull;&bull;&bull;&bull;&bull;
+            %a.action{:href=>"#", "data-action" => "password-toggle#showChange"}= t('reader_extension.change')
+        .set#change_password{"data-password-toggle-target" => "change", :style=> (!@reader.new_record? && @reader.valid?) ? "display: none" : nil}
+          %p
+            = f.label :password, t('reader_extension.new_password')
+            = f.password_field "password", :class => "textbox big", :value => "", :size => 15, :maxlength => 40
+          %p
+            = f.label :password_confirmation, t('reader_extension.password_confirmation')
+            = f.password_field "password_confirmation", :class => "textbox big", :value => "", :size => 15, :maxlength => 40
+            - unless @reader.new_record?
+              %span
+                = t('reader_extension.or')
+                %a{:href=>"#", "data-action" => "password-toggle#showDisplay"}= t('reader_extension.cancel')
+    HAML
+
+    # The readers list's header row was in two thead elements, one inside
+    # the other; browsers show one, which is what the new view has.
+    DOUBLE_THEAD = lambda do |source|
+      lines = source.lines
+      start = lines.index("    %thead\n") or raise "no double thead"
+      raise "no double thead" unless lines[start + 1] == "      %thead\n"
+
+      lines.delete_at(start + 1)
+      i = start + 1
+      while i < lines.size && (lines[i].start_with?("       ") || lines[i].strip.empty?)
+        lines[i] = lines[i].sub(/^  /, "") unless lines[i].strip.empty?
+        i += 1
+      end
+      lines.join
+    end
 
     # The field the account form adds, as Dean decided (19 Dec 2026), in
     # the old form's Haml, so the copies are compared with it in.
@@ -120,6 +164,7 @@ module RadiantReader
                        .gsub(%r{(:partial => |partial: )'(shared|accounts|readers|groups|memberships|dashboard|reader_sessions)/},
                              "\\1'radiant_reader/\\2/")
                        .gsub("Group.subscribable", "RadiantReader::Group.subscribable")
+                       .gsub(/(?<![:\w])Group\.arrange/, "RadiantReader::Group.arrange")
                        .gsub("admin_pages_url", "main_app.admin_pages_url")
                        .sub(/^- content_for :person do\n  - if @reader && !@reader.new_record\?\n    = standard_gravatar_for\(@reader\)/,
                             "- content_for :person do\n  - if @reader && !@reader.new_record?\n    #{PHOTO}")
@@ -153,10 +198,25 @@ module RadiantReader
            "= reader.name"]
         ],
         "readers/_links.html.haml" => [[/  %li\n    = link_to t\("reader_extension.directory.vcard_link"\).*\n?/, ""]],
-        "groups/show.html.haml" => [[/    = t\('or'\)\n    = link_to t\("reader_extension.vcard_file"\).*\n    = t\('reader_extension.or_individual_card'\)\n/, ""]]
+        "groups/show.html.haml" => [[/    = t\('or'\)\n    = link_to t\("reader_extension.vcard_file"\).*\n    = t\('reader_extension.or_individual_card'\)\n/, ""]],
+        "admin/readers/_form.html.haml" => [
+          ["= render :partial => 'avatar' unless @reader.new_record?",
+           "= render :partial => 'photo', :locals => {:f => f} unless @reader.new_record?"],
+          ["t('activerecord.attributes.reader.postal_address')", "t('activerecord.attributes.radiant_reader/reader.postal_address')"]
+        ],
+        "admin/readers/_password_fields.html.haml" => [[/\A.*\z/m, STIMULUS_PASSWORD_FIELDS]],
+        "admin/readers/index.html.haml" => [
+          [":method => :delete, :class => 'action', :confirm => t('reader_extension.really_delete_reader', :name => reader.preferred_name)",
+           ":class => 'action', :data => {:turbo_method => :delete, " \
+           ":turbo_confirm => t('reader_extension.really_delete_reader', :name => reader.preferred_name)}"],
+          ["- content_for 'page_css' do\n  = css_for_readers_groups @readers",
+           "- content_for :page_css do\n  %style{:type => \"text/css\"}= css_for_readers_groups @readers"],
+          DOUBLE_THEAD
+        ]
       }
-      Array(changes[view]).reduce(source) do |text, (from, to)|
-        changed = text.sub(from, to)
+      Array(changes[view]).reduce(source) do |text, change|
+        from, to = change
+        changed = change.is_a?(Proc) ? change.(text) : text.sub(from) { to }
         raise "#{view}: #{from.inspect} not found" if changed == text
 
         changed
@@ -164,16 +224,18 @@ module RadiantReader
     end
 
     def with_old_views
-      saved = RadiantReader::ApplicationController._view_paths
+      controllers = [RadiantReader::ApplicationController, *ReaderPages.admin_controllers]
+      saved = controllers.to_h { [_1, _1._view_paths] }
       Haml::RailsTemplate.set_options(escape_html: false)
-      RadiantReader::ApplicationController.prepend_view_path(ReaderPages.old_views)
+      controllers.each { _1.prepend_view_path(ReaderPages.old_views) }
       yield
     ensure
-      RadiantReader::ApplicationController._view_paths = saved
+      saved&.each { |controller, paths| controller._view_paths = paths }
     end
 
     # The page as nested tags, attributes sorted, whitespace collapsed,
-    # empty class attributes and form tokens left out. Without_messages
+    # empty class and style attributes and form tokens left out (Haml 6
+    # gives an empty style where Haml 3 left it out). Without_messages
     # leaves out the sign-in messages the old page never showed.
     def canonical(html, without_messages: false)
       walk = lambda do |node|
@@ -182,7 +244,7 @@ module RadiantReader
         when Nokogiri::XML::Text then node.text.squish.presence
         when Nokogiri::XML::Element
           attributes = node.attribute_nodes.map { [_1.name, _1.value] }
-                           .reject { |name, value| name == "class" && value.blank? }
+                           .reject { |name, value| %w[class style].include?(name) && value.blank? }
                            .map { |name, value| name == "value" && node["name"] == "authenticity_token" ? [name, "-"] : [name, value] }
                            .sort.map { " #{_1}=#{_2.inspect}" }.join
           "<#{node.name}#{attributes}>#{node.children.filter_map(&walk).join(' ')}</#{node.name}>"
@@ -197,8 +259,9 @@ module RadiantReader
       walk.(fragment)
     end
 
-    # The two pages, the same; if not, the first place they differ.
-    def assert_same_page(old, new)
+    # The two pages, the same; if not, the first place they differ. They
+    # come as both_ways gives them: the new views' page first.
+    def assert_same_page(new, old)
       return pass if old == new
 
       at = old.last.chars.zip(new.last.chars).index { _1 != _2 } || [old.last.size, new.last.size].min

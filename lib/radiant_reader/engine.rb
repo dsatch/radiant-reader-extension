@@ -33,10 +33,24 @@ module RadiantReader
     # - The reader's routes go ahead of Radiant's, since Radiant's last route
     #   serves every other address as a page. Radiant has no way yet for an
     #   extension to add routes, so the engine is mounted at the root from
-    #   here.
+    #   here. The admin pages' routes are drawn among Radiant's own, so
+    #   they use Radiant's admin layout and route helpers.
     # - Its pages render in Radiant layouts with the radiant_layouts gem.
+    nav "Readers" do |tab|
+      tab.add_item "Readers", "/admin/readers"
+      tab.add_item "Groups", "/admin/readers/groups"
+      tab.add_item "Messages", "/admin/readers/messages"
+      tab.add_item "Settings", "/admin/reader_settings"
+    end
+    nav "Settings" do |tab|
+      tab.add_item "Readers", "/admin/reader_settings"
+    end
+
     initializer "radiant_reader.routes" do |app|
-      app.routes.prepend { mount RadiantReader::Engine, at: "/" }
+      app.routes.prepend do
+        RadiantReader::AdminRoutes.draw(self)
+        mount RadiantReader::Engine, at: "/"
+      end
     end
 
     config.to_prepare do

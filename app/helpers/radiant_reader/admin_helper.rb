@@ -1,0 +1,98 @@
+module RadiantReader
+  # The old admin helpers (Admin::ReadersHelper, Admin::GroupsHelper,
+  # Admin::MessagesHelper and the admin parts of ReaderHelper), for the
+  # reader's admin pages.
+  module AdminHelper
+    def render_reader_group_node(group, locals = {})
+      render_node("radiant_reader/admin/readers/reader_group_node", group, locals)
+    end
+
+    def render_admin_group_node(group, locals = {})
+      render_node("radiant_reader/admin/groups/group_node", group, locals)
+    end
+
+    def render_message_group_node(group, locals = {})
+      render_node("radiant_reader/admin/messages/message_group_node", group, locals)
+    end
+
+    # Radiant's button names a new record after its class, which would be
+    # "Radiant Reader/Reader"; this names it as before ("Create reader").
+    def save_model_button(model, options = {})
+      if model.new_record?
+        name = model.model_name.element
+        options[:label] ||= t("buttons.create", name: t(name, default: name.humanize.titlecase),
+                                                default: "Create #{name.humanize.titlecase}")
+      end
+      super
+    end
+
+    def pretty_groups(groups)
+      groups.map { |group| group_tag(group) }.join("\n").html_safe
+    end
+
+    def pretty_group_links(groups)
+      groups.map { |group| link_to(group_tag(group), admin_group_path(group), class: "group_link") }.join("\n").html_safe
+    end
+
+    def group_tag(group)
+      content_tag(:span, group.name, class: "group_tag #{group.name.parameterize}")
+    end
+
+    # Each group's tag in a colour of its own, worked out from its id, and
+    # a lighter one on hover. The old code used the color gem's HSL; this
+    # gives the same colours (tested against color 1.8).
+    def css_for_readers_groups(readers)
+      groups = readers.map(&:groups).flatten.uniq.compact
+      groups.map do |group|
+        group_name = group.name.parameterize
+        hue = ((Math.sin(group.id * 431.26570001) + 1) / 2) * 20_000 % 360
+        ".group_tag.#{group_name} { background-color: #{hsl_html(hue, 50, 68)}; } \n" \
+          "a:hover .group_tag.#{group_name} { background-color: #{hsl_html(hue, 50, 85)}; }"
+      end.join("\n")
+    end
+
+    def scrub_html(text)
+      Sanitize.fragment(textilize(text))
+    end
+
+    def truncate_words(text = "", options = {})
+      return "" if text.blank?
+
+      options = { length: options } unless options.is_a? Hash
+      options.reverse_merge!(length: 30, omission: "&hellip;")
+      words = text.split
+      length = options[:length].to_i
+      options[:omission] = "" unless words.size > length
+      words[0..(length - 1)].join(" ") + options[:omission]
+    end
+
+    private
+
+    def render_node(partial, group, locals)
+      @current_node = group
+      locals.reverse_merge!(level: 0, simple: false).merge!(group: group)
+      render partial: partial, locals: locals
+    end
+
+    # An HSL colour (hue in degrees, saturation and lightness in percent)
+    # as #rrggbb.
+    def hsl_html(hue, saturation, lightness)
+      h = hue / 360.0
+      s = saturation / 100.0
+      l = lightness / 100.0
+      q = l < 0.5 ? l * (1 + s) : l + s - (l * s)
+      p = (2 * l) - q
+      rgb = [h + (1 / 3.0), h, h - (1 / 3.0)].map do |t|
+        t += 1 if t.negative?
+        t -= 1 if t > 1
+        v = if t < 1 / 6.0 then p + ((q - p) * 6 * t)
+            elsif t < 1 / 2.0 then q
+            elsif t < 2 / 3.0 then p + ((q - p) * ((2 / 3.0) - t) * 6)
+            else p
+            end
+        (v * 255).round
+      end
+      format("#%02x%02x%02x", *rgb)
+    end
+  end
+end

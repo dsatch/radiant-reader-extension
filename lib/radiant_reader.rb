@@ -26,5 +26,6 @@ if defined?(Rails::Engine)
   require "radiant_reader/generous"
   require "image_processing/vips"
   require "radiant_reader/regions"
+  require "radiant_reader/admin_routes"
   require "radiant_reader/engine"
 end

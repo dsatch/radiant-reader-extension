@@ -39,15 +39,101 @@ module RadiantReader
       end
     end
 
-    # Adds the account regions to Radiant's admin UI, once.
-    def self.install(admin = ::Radiant::AdminUI.instance)
-      unless admin.respond_to?(:account)
-        ::Radiant::AdminUI.class_eval do
-          attr_accessor :account
-          alias_method :accounts, :account
+    # The admin pages' regions, also from lib/reader_admin_ui.rb. The
+    # Gravatar on the reader form is the reader's photo now, with a box for
+    # admins to remove it (Dean, 19 Dec 2026); it isn't a region, as the
+    # Gravatar wasn't.
+    def self.reader
+      OpenStruct.new.tap do |reader|
+        reader.edit = Radiant::AdminUI::RegionSet.new do |edit|
+          edit.main.concat %w[edit_header edit_form]
+          edit.form.concat %w[edit_name edit_email edit_nickname edit_password edit_dob edit_address edit_phone
+                              edit_description edit_notes]
+          edit.form_additions.concat %w[reader_groups]
+          edit.form_bottom.concat %w[edit_timestamp edit_buttons]
+        end
+        reader.index = Radiant::AdminUI::RegionSet.new do |index|
+          index.thead.concat %w[title_header email_header groups_header description_header modify_header]
+          index.tbody.concat %w[title_cell email_cell groups_cell description_cell modify_cell]
+          index.bottom.concat %w[buttons]
+        end
+        reader.remove = reader.index
+        reader.new = reader.edit
+      end
+    end
+
+    def self.reader_configuration
+      OpenStruct.new.tap do |reader_configuration|
+        reader_configuration.show = Radiant::AdminUI::RegionSet.new do |show|
+          show.settings.concat %w[administration]
+          show.messages.concat %w[administration]
+        end
+        reader_configuration.edit = Radiant::AdminUI::RegionSet.new do |edit|
+          edit.main.concat %w[edit_header edit_form]
+          edit.form.concat %w[edit_registration edit_sender]
+          edit.form_bottom.concat %w[edit_buttons]
         end
       end
-      admin.account ||= account
+    end
+
+    def self.message
+      OpenStruct.new.tap do |message|
+        message.edit = Radiant::AdminUI::RegionSet.new do |edit|
+          edit.main.concat %w[edit_header edit_form edit_popups]
+          edit.form.concat %w[edit_subject edit_body edit_function edit_groups]
+          edit.form_bottom.concat %w[edit_timestamp edit_buttons]
+        end
+        message.index = Radiant::AdminUI::RegionSet.new do |index|
+          index.thead.concat %w[subject_header function_header groups_header sent_header modify_header]
+          index.tbody.concat %w[subject_cell function_cell groups_cell sent_cell modify_cell]
+          index.bottom.concat %w[buttons]
+        end
+        message.show = Radiant::AdminUI::RegionSet.new do |show|
+          show.header.concat %w[title]
+          show.preview.concat %w[headers body buttons]
+          show.delivery.concat %w[function options]
+          show.footer.concat %w[notes]
+        end
+        message.new = message.edit
+      end
+    end
+
+    def self.group
+      OpenStruct.new.tap do |group|
+        group.edit = Radiant::AdminUI::RegionSet.new do |edit|
+          edit.main.concat %w[edit_header edit_form]
+          edit.form.concat %w[edit_group edit_timestamp edit_buttons]
+        end
+        group.show = Radiant::AdminUI::RegionSet.new do |show|
+          show.header.concat %w[title]
+          show.main.concat %w[messages pages members]
+          show.footer.concat %w[notes javascript]
+        end
+        group.index = Radiant::AdminUI::RegionSet.new do |index|
+          index.thead.concat %w[name_header home_header members_header pages_header modify_header]
+          index.tbody.concat %w[name_cell home_cell members_cell pages_cell modify_cell]
+          index.bottom.concat %w[buttons]
+        end
+        group.remove = group.index
+        group.new = group.edit
+      end
+    end
+
+    SETS = { account: :accounts, reader: :readers, reader_configuration: :reader_configurations,
+             message: :messages, group: :groups }.freeze
+
+    # Adds the reader's regions to Radiant's admin UI, once. Region sets are
+    # found by controller name, so each has its plural too.
+    def self.install(admin = ::Radiant::AdminUI.instance)
+      SETS.each do |name, plural|
+        next if admin.respond_to?(name)
+
+        ::Radiant::AdminUI.class_eval do
+          attr_accessor name
+          alias_method plural, name
+        end
+      end
+      SETS.each_key { |name| admin.public_send(name) || admin.public_send(:"#{name}=", public_send(name)) }
     end
   end
 end

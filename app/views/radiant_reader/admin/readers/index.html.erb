@@ -1,0 +1,94 @@
+<% include_stylesheet('admin/reader') %>
+<% content_for :page_css do %>
+  <style type="text/css"><%= raw css_for_readers_groups(@readers) %></style>
+<% end %>
+<%= render_region :top %>
+
+<div class="outset" id="readers_table">
+  <div id="index_search_bar">
+    <%= form_tag admin_readers_path, method: "get" do %>
+      <%= label_tag(:q, "Search for:") %>
+      <%= text_field_tag(:q, params[:q]) %>
+      <%= submit_tag("Search") %>
+    <% end %>
+  </div>
+
+  <table border="0" cellpadding="0" cellspacing="0" class="index" id="readers">
+    <thead>
+      <tr>
+        <% render_region :thead do |thead| %>
+          <% thead.title_header do %>
+            <th class="reader"><%= t('reader_extension.name') %></th>
+          <% end %>
+          <% thead.email_header do %>
+            <th class="email"><%= t('reader_extension.email') %></th>
+          <% end %>
+          <% thead.groups_header do %>
+            <th class="reader_groups"><%= t('reader_extension.groups') %></th>
+          <% end %>
+          <% thead.description_header do %>
+            <% if Radiant.config['reader.show_descriptions?'] %>
+              <th class="reader_description"><%= t('reader_extension.self_description') %></th>
+            <% end %>
+          <% end %>
+          <% thead.modify_header do %>
+            <th class="modify"><%= t('modify') %></th>
+          <% end %>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @readers.each do |reader| %>
+        <tr class="<%= reader.disabled? ? 'disabled' : 'active' %>">
+          <% render_region :tbody, locals: { reader: reader } do |tbody| %>
+            <% tbody.title_cell do %>
+              <td class="<%= reader.activated? ? 'name activated' : 'name inactive' %>">
+                <%= link_to((reader.name || '(unnamed)'), edit_admin_reader_url(reader), class: (reader.trusted? ? '' : 'untrusted')) %>
+                <% unless reader.notes.blank? %>
+                  <p class="admin_notes">
+                    <strong>note:</strong>
+                    <%= reader.notes %>
+                  </p>
+                <% end %>
+              </td>
+            <% end %>
+            <% tbody.email_cell do %>
+              <td class="reader_groups"><%= mail_to reader.email %></td>
+            <% end %>
+            <% tbody.groups_cell do %>
+              <td class="reader_groups"><%= pretty_group_links(reader.groups) %></td>
+            <% end %>
+            <% tbody.description_cell do %>
+              <% if Radiant.config['reader.show_descriptions?'] %>
+                <td class="reader_description"><%= raw truncate_words(scrub_html(reader.description), 8) %></td>
+              <% end %>
+            <% end %>
+            <% tbody.modify_cell do %>
+              <td class="actions">
+                <% if admin? %>
+                  <% if reader.is_user? %>
+                    <span class="action disabled"><%= image('minus_disabled') + ' ' + t('remove') %></span>
+                  <% else %>
+                    <%= link_to(image('minus') + ' ' + t('remove'), admin_reader_url(reader), class: 'action',
+                                data: { turbo_method: :delete, turbo_confirm: t('reader_extension.really_delete_reader', name: reader.preferred_name) }) %>
+                  <% end %>
+                <% end %>
+              </td>
+            <% end %>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% render_region :bottom do |bottom| %>
+    <% bottom.buttons do %>
+      <div id="actions">
+        <%= pagination_for @readers %>
+        <ul>
+          <li><%= link_to image('plus') + " " + t("reader_extension.new_reader"), new_admin_reader_url %></li>
+        </ul>
+      </div>
+    <% end %>
+  <% end %>
+</div>

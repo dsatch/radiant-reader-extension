@@ -1,0 +1,8 @@
+<div id="groups">
+  <h2><%= t('reader_extension.groups') %></h2>
+  <ul>
+    <% RadiantReader::Group.arrange.each do |group, children| %>
+      <%= render_reader_group_node group, children: children %>
+    <% end %>
+  </ul>
+</div>

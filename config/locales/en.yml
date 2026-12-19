@@ -379,6 +379,7 @@ en:
     reader_logged_in_as: "You are logged in as %{name}."
     reader_required: "Sorry: this part of the site requires an account."
     reader_saved: "Reader saved"
+    remove_reader_photo: "Remove this photo"
     readers: 'People'
     readers_introduction_edit: 'You can update your listing by <a href="%{url}">editing your profile</a>.'
     readers_introduction_grouped: "This is a private directory: information is only shared among members of the same groups."

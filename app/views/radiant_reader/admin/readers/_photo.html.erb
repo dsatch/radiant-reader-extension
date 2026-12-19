@@ -1,0 +1,11 @@
+<%# The reader's photo, where the Gravatar was, with a box for admins to
+    remove it (Dean, 19 Dec 2026). Readers upload their own. %>
+<div id="avatar">
+  <%= reader_photo(@reader, size: 96, class: "avatar") %>
+  <% if @reader.photo? %>
+    <p class="caption">
+      <%= f.check_box :remove_photo %>
+      <%= f.label :remove_photo, t('reader_extension.remove_reader_photo'), class: 'checkbox' %>
+    </p>
+  <% end %>
+</div>
