@@ -1,14 +1,15 @@
 module RadiantReader
   # From the old lib/site_controller_extensions.rb: before Radiant shows a
   # page, a page for some groups asks a visitor to sign in, an inactive
-  # reader to activate, and turns away a reader in none of its groups.
-  # The errors become those pages in ControllerExtensions. Prepended to
+  # reader to activate, and turns away a reader in none of its groups,
+  # naming those the reader may see (Dean, 19 Dec 2026). The errors become those pages in ControllerExtensions. Prepended to
   # ::SiteController by the engine.
   module SiteControllerExtensions
     private
 
     def find_page(url)
       page = super
+      @denied_page = page
       case page && page.reader_access(current_reader)
       when :login_required then raise ReaderError::LoginRequired, t("reader_extension.page_not_public")
       when :activation_required then raise ReaderError::ActivationRequired, t("reader_extension.page_not_public")
@@ -28,8 +29,15 @@ module RadiantReader
       flash[:notice] = error.message
       render html: RadiantReader::ApplicationController.renderer.new(request.env).render(
         template: "radiant_reader/shared/not_allowed", layout: "radiant",
-        assigns: { message: @message, radiant_layout: Radiant::Config["reader.layout"] }
+        assigns: { message: @message, radiant_layout: Radiant::Config["reader.layout"],
+                   groups_with_access: groups_with_access(@denied_page) }
       )
+    end
+
+    # The page's groups, its own and those above it, that the reader may
+    # see by the reader.directory_visibility setting (Dean, 19 Dec 2026).
+    def groups_with_access(page)
+      Group.visible_to(current_reader).where(id: page.group_chain.flatten)
     end
   end
 end

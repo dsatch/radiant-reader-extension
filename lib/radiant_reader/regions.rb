@@ -35,6 +35,11 @@ module RadiantReader
           edit_profile.profile_form.concat %w[edit_honorific edit_name edit_photo edit_dob edit_phone edit_mobile edit_address
                                               edit_shareability buttons]
         end
+        # The access denied page: the groups that may see the page, which
+        # another extension can add to, such as with a way to subscribe.
+        account.not_allowed = Radiant::AdminUI::RegionSet.new do |not_allowed|
+          not_allowed.access.concat %w[radiant_reader/shared/groups_with_access]
+        end
         account.new = account.edit
       end
     end

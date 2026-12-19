@@ -1,0 +1,19 @@
+<%# The groups that may see the page, of those the reader may see by the reader.directory_visibility setting. Those readers can join themselves link to the account page's choice of groups. %>
+<% groups = @groups_with_access.to_a %>
+<% if groups.any? %>
+  <div class="groups_with_access">
+    <p>
+      <%= t('reader_extension.groups_with_access') %>
+    </p>
+    <ul>
+      <% groups.each do |group| %>
+        <li>
+          <%= group.name %>
+          <% if group.public? %>
+            (<%= link_to t('reader_extension.join_group'), reader_account_url %>)
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -9,6 +9,9 @@
   <p class="exception">
     <%= @message %>
   </p>
+  <%# The groups with access, and ways in, added by Dean's decision (19 Dec 2026): the region's partials. %>
+  <% @region_set = Radiant::AdminUI.instance.account.not_allowed %>
+  <%= render_region :access %>
   <p>
     <%= t('reader_extension.mistaken_access_error') %>
   </p>

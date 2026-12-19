@@ -344,6 +344,8 @@ nl:
     page_access_explanation: "To restrict access to one or more groups, select them from the list below."
     page_not_public: "The page you have requested is not public. Please log in. If your account has the necessary permission you will be taken straight there."
     page_permission_denied: "You don't have permission to see the page that you have requested."
+    groups_with_access: "Leden van deze groepen kunnen deze pagina zien:"
+    join_group: "lid worden"
     page_private: "Sorry: you don't have permission to view that page."
     password: "Password"
     password_confirmation: "Bevestig nieuw wachtwoord"

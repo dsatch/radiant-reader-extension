@@ -88,7 +88,7 @@ Kept as it was:
 
 The tests run the old modules with ActiveRecord stubbed.
 
-On the site (`RadiantReader::GroupedPage`, included in Radiant's `Page`, and `SiteControllerExtensions`, prepended to `SiteController`): before Radiant shows a page with groups, or below a page with groups, a visitor is sent to sign in, a reader who hasn't activated to activate, and a reader in none of the groups gets the access denied page in the reader's layout. Such pages aren't cached. A group's pages are `group.pages`, and a page's groups `page.groups`; `page.group_chain` gives each page's own groups up to the top.
+On the site (`RadiantReader::GroupedPage`, included in Radiant's `Page`, and `SiteControllerExtensions`, prepended to `SiteController`): before Radiant shows a page with groups, or below a page with groups, a visitor is sent to sign in, a reader who hasn't activated to activate, and a reader in none of the groups gets the access denied page in the reader's layout. Such pages aren't cached. The access denied page names the page's groups that the reader may see by the `reader.directory_visibility` setting, its own and those above it, with a link to join each public one (Dean, 19 Dec 2026). Its `account.not_allowed` region lets another extension add to it, such as a way to subscribe: `Radiant::AdminUI.instance.account.not_allowed.access << "my_partial"`, which can read `@groups_with_access`. A group's pages are `group.pages`, and a page's groups `page.groups`; `page.group_chain` gives each page's own groups up to the top.
 
 ### Messages (ported)
 

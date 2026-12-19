@@ -60,6 +60,59 @@ module RadiantReader
       assert_select "#section_navigation a[href=?]", "http://www.example.com/account", text: "Dashboard"
     end
 
+    # Dean's addition (19 Dec 2026): the groups with access, those the
+    # reader may see by the directory setting, public ones with a link to
+    # join, and a region for other extensions.
+
+    test "the denied page names the groups with access the reader may see" do
+      Radiant::Config["reader.directory_visibility"] = "private"
+      @branch = Group.create!(name: "Waikato", public: true)
+      @news.groups << @branch
+      sign_in
+      get "/news/"
+      assert_select ".groups_with_access li", 2
+      assert_select ".groups_with_access li", /Council/
+      assert_select ".groups_with_access li", /Waikato/ do
+        assert_select "a[href=?]", "http://www.example.com/account/preferences", text: "join"
+      end
+      assert_select ".groups_with_access li", text: /Council/ do
+        assert_select "a", 0, "a private group has no join link"
+      end
+    end
+
+    test "with groups shown only to their members, it names none" do
+      Radiant::Config["reader.directory_visibility"] = "grouped"
+      sign_in
+      get "/news/"
+      assert_select ".groups_with_access", 0
+      assert_select "p.exception", I18n.t("reader_extension.page_permission_denied")
+    end
+
+    test "a page's inherited groups are named too" do
+      Radiant::Config["reader.directory_visibility"] = "public"
+      page("Secret", "secret", "Secret body.", parent: @news)
+      sign_in
+      get "/news/secret/"
+      assert_select ".groups_with_access li", text: /Council/
+    end
+
+    test "another extension can add to the denied page" do
+      Radiant::Config["reader.directory_visibility"] = "private"
+      Radiant::AdminUI.instance.account.not_allowed.access << "radiant_reader/shared/way_in_test"
+      dir = Dir.mktmpdir
+      FileUtils.mkdir_p("#{dir}/radiant_reader/shared")
+      File.write("#{dir}/radiant_reader/shared/_way_in_test.html.erb",
+                 %(<p class="way_in"><%= @groups_with_access.map(&:name).join(",") %></p>))
+      RadiantReader::ApplicationController.prepend_view_path(dir)
+      sign_in
+      get "/news/"
+      assert_select "p.way_in", "Council"
+    ensure
+      Radiant::AdminUI.instance.account.not_allowed.access.delete("radiant_reader/shared/way_in_test")
+      RadiantReader::ApplicationController.view_paths = RadiantReader::ApplicationController.view_paths.to_a.reject { _1.to_s == dir }
+      FileUtils.remove_entry(dir) if dir
+    end
+
     # page_spec.rb
 
     test "a page with groups is visible to its members only, one without to everyone" do
