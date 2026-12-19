@@ -24,7 +24,9 @@ module RadiantReader
     # - Group, Permission and Reader link to ::User, ::Page and Radiant's
     #   UserActionStamps and Radiant::Config.
     # - Pages have groups (RadiantReader::GroupedPage), and ::SiteController
-    #   checks them before showing a page (SiteControllerExtensions).
+    #   checks them before showing a page (SiteControllerExtensions). The
+    #   page form and page tree show them (Regions.add_to_pages), and the
+    #   layouts gem's RailsPage is never cached (GroupedRailsPage).
     # - The reader's Radius tags are added to ::Page, as Radiant's extension
     #   docs describe. MessagePage is a ::Page, rendered with ::Layout.
     #   Outside email, its r:site calls Radiant's own (TagEnvironment#radiant_tag).
@@ -62,6 +64,7 @@ module RadiantReader
       end
       RadiantReader::Tags.define_on_page(::Page) { |page| RadiantReader::TagEnvironment.new(page) }
       ::Page.include(RadiantReader::GroupedPage) unless ::Page < RadiantReader::GroupedPage
+      ::RailsPage.prepend(RadiantReader::GroupedRailsPage) if defined?(::RailsPage) && !(::RailsPage < RadiantReader::GroupedRailsPage)
       unless ::SiteController < RadiantReader::SiteControllerExtensions
         ::SiteController.prepend(RadiantReader::SiteControllerExtensions)
       end

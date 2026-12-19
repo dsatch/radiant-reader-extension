@@ -73,13 +73,14 @@ module RadiantReader
                    admin/messages/_message_group_node.html.haml admin/messages/edit.html.haml
                    admin/messages/index.html.haml admin/messages/new.html.haml admin/messages/show.html.haml
                    admin/group_invitations/new.html.haml admin/group_invitations/preview.html.haml
-                   admin/reader_configuration/edit.html.haml admin/reader_configuration/show.html.haml].freeze
+                   admin/reader_configuration/edit.html.haml admin/reader_configuration/show.html.haml
+                   admin/pages/_groups_column.html.haml admin/pages/_groups_column_header.html.haml].freeze
 
     # The admin controllers, whose pages are compared too.
     def self.admin_controllers = [RadiantReader::Admin::ReadersController, RadiantReader::Admin::GroupsController,
                                   RadiantReader::Admin::MembershipsController, RadiantReader::Admin::PermissionsController,
                                   RadiantReader::Admin::MessagesController, RadiantReader::Admin::GroupInvitationsController,
-                                  RadiantReader::Admin::ReaderConfigurationController]
+                                  RadiantReader::Admin::ReaderConfigurationController, ::Admin::PagesController]
 
     # The password fields shown and hidden by Radiant's Stimulus controller
     # rather than Prototype, as Radiant's own user form is now.

@@ -124,6 +124,22 @@ module RadiantReader
       end
     end
 
+    # The reader's additions to Radiant's page screens, as before: the
+    # page form's Access link and its groups popup (one partial now, part
+    # of the form), and the page tree's Access column.
+    PAGE_ADDITIONS = [
+      [:edit, :layout, "radiant_reader/admin/groups/edit_access", {}],
+      [:index, :sitemap_head, "radiant_reader/admin/pages/groups_column_header", { before: "actions_column_header" }],
+      [:index, :node, "radiant_reader/admin/pages/groups_column", { before: "actions_column" }]
+    ].freeze
+
+    def self.add_to_pages(admin = ::Radiant::AdminUI.instance)
+      PAGE_ADDITIONS.each do |set, region, partial, options|
+        regions = admin.page.public_send(set)
+        regions.add(region, partial, options) unless regions[region].include?(partial)
+      end
+    end
+
     SETS = { account: :accounts, reader: :readers, reader_configuration: :reader_configurations,
              message: :messages, group: :groups }.freeze
 
@@ -139,6 +155,7 @@ module RadiantReader
         end
       end
       SETS.each_key { |name| admin.public_send(name) || admin.public_send(:"#{name}=", public_send(name)) }
+      add_to_pages(admin)
     end
   end
 end

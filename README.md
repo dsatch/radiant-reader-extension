@@ -195,7 +195,7 @@ Photos are stored with Active Storage, which Radiant loads from the `active-stor
 
 Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 
-The readers admin pages, group permissions on pages, the groups admin pages, the messages admin pages, group invitations and the settings page are done.
+The readers admin pages, group permissions on pages, the groups admin pages, the messages admin pages, group invitations, the settings page and the page screens' groups are done.
 
 The groups admin pages (the tree, new, edit, a group's page with its membership and page ticks, and putting subgroups in order) are as before, with three changes Dean decided (19 Dec 2026):
 
@@ -213,6 +213,8 @@ The messages admin pages (the list, new, edit, delete, and a message's page, whe
 Two old quirks are kept: the mail-merge help on the message form is ported but, as before, isn't shown, because the message regions have no place for it; and a group's welcome goes only to readers who have activated their accounts. The sender's address in the preview's headers now shows, as ERB escapes it: Haml 3 didn't, so the browser read `<office@example.nz>` as a tag. NZFFA's "selected groups who are subscribed to newsletter" option, with group 211 in the code, isn't here: another extension adds delivery options with `RadiantReader::Admin::MessagesController.add_delivery_option`, as the membership manager will with its newsletter group setting.
 
 The settings page (Settings > Readers) shows and edits the reader's settings and lists the messages sent for each purpose, as before, for admins only. The settings are defined as before, with the same defaults, such as `reader.directory_visibility` = private. Radiant 1 stored each default whenever the site started; Radiant 8 doesn't, so, as Dean decided (19 Dec 2026), a migration stores each default a site doesn't have yet, leaving any it has alone, even a blank one. Run `rails db:migrate` after installing. Radiant 8 doesn't yet refuse a value its definition doesn't allow, such as a directory visibility outside the menu's choices: its setting validation was a method Rails 2 ran by itself and later versions don't.
+
+Radiant's page screens show a page's groups as before: the page tree has an Access column (Open, or Restricted with the groups named when you point at it), and the page form has an Access link that opens the groups popup, the same one messages use, whose ticks save with the page. A page rendered from a Rails view (the layouts gem's `RailsPage`) is never cached, as before.
 
 Subgroups are dragged into order with the browser's own drag and drop rather than script.aculo.us. The old page's script that made the pages and people boxes the same height isn't kept. The reader's admin pages refuse a form sent without Radiant's token before anything else runs, since Radiant's own check comes after its sign-in check and lets such a request through. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
