@@ -3,9 +3,8 @@ module RadiantReader
   # checks, tree, menus) are in RadiantReader::Groups; this class finds and
   # saves. The tree is the old ancestry column, kept without the ancestry
   # gem.
-  #
-  # Not here yet: pages and page_permissions, with group permissions on
-  # pages.
+  # Its pages and page_permissions come from GroupedPage, through
+  # define_retrieval_methods.
   class Group < ActiveRecord::Base
     # Radiant's models, which the reader links to.
     belongs_to :created_by, class_name: "::User", optional: true

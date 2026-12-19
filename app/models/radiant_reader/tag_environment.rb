@@ -3,9 +3,8 @@ module RadiantReader
   # one page being rendered. See Tags for the list.
   #
   # The tags that work in email are answered here. Those that only work on
-  # site pages (reader lists and their pagination, a page's groups, the
-  # reader signed in) come with the reader's pages and group permissions on
-  # pages, and until then say so.
+  # site pages (reader lists and their pagination, the reader signed in)
+  # come with the reader's pages, and until then say so.
   class TagEnvironment
     class NotYetAvailable < Tags::TagError; end
 
@@ -20,6 +19,13 @@ module RadiantReader
 
     def find_group(id: nil, name: nil)
       id ? Group.find_by(id:) : Group.find_by(name:)
+    end
+
+    # The page's groups, then each parent page's (GroupedPage).
+    def page_group_chain(page)
+      chain = page.group_chain
+      groups = Group.where(id: chain.flatten).index_by(&:id)
+      chain.map { |ids| groups.values_at(*ids).compact }
     end
 
     def reader_columns = Reader.column_names
@@ -54,7 +60,7 @@ module RadiantReader
       helpers.public_send(route, *args, **options)
     end
 
-    %i[all_readers query_readers pagination_parameters paginate all page_group_chain rails_page?].each do |name|
+    %i[all_readers query_readers pagination_parameters paginate all rails_page?].each do |name|
       define_method(name) do |*|
         raise NotYetAvailable, "#{name} isn't available yet: it comes with the reader's pages"
       end

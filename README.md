@@ -88,6 +88,8 @@ Kept as it was:
 
 The tests run the old modules with ActiveRecord stubbed.
 
+On the site (`RadiantReader::GroupedPage`, included in Radiant's `Page`, and `SiteControllerExtensions`, prepended to `SiteController`): before Radiant shows a page with groups, or below a page with groups, a visitor is sent to sign in, a reader who hasn't activated to activate, and a reader in none of the groups gets the access denied page in the reader's layout. Such pages aren't cached. A group's pages are `group.pages`, and a page's groups `page.groups`; `page.group_chain` gives each page's own groups up to the top.
+
 ### Messages (ported)
 
 `RadiantReader::Messages` holds the rules from the old `Message`, `MessageFunction` and `MessageReader` models, the notifier and the admin message page's send action. Messages and deliveries are passed in as anything with the old columns.
@@ -193,7 +195,7 @@ Photos are stored with Active Storage, which Radiant loads from the `active-stor
 
 Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 
-The admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
+The readers admin pages and group permissions on pages are done; the groups admin pages come next. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.
 
