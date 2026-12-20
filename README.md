@@ -216,6 +216,8 @@ The settings page (Settings > Readers) shows and edits the reader's settings and
 
 Radiant's page screens show a page's groups as before: the page tree has an Access column (Open, or Restricted with the groups named when you point at it), and the page form has an Access link that opens the groups popup, the same one messages use, whose ticks save with the page. A page rendered from a Rails view (the layouts gem's `RailsPage`) is never cached, as before.
 
+- **A page restricted by the pages above it shows as Restricted** in the page tree and on the page form, which stays Restricted with no groups ticked; pointing at it names the groups from the pages above, a reader needing one group from each restricted level (Dean, 21 Dec 2026). The old screens went by a page's own groups, so such a page showed as Open, though the site restricts it.
+
 Subgroups are dragged into order with the browser's own drag and drop rather than script.aculo.us. The old page's script that made the pages and people boxes the same height isn't kept. The reader's admin pages refuse a form sent without Radiant's token before anything else runs, since Radiant's own check comes after its sign-in check and lets such a request through. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
 Run the tests with `bundle install` and `bundle exec rake`.

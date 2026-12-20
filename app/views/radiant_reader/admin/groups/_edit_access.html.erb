@@ -15,10 +15,14 @@
   <div data-controller="popup">
     <p class="access">
       <label><%= t('reader_extension.access') %></label>
-      <% if groupee.reader_visible? %>
+      <%# A page below a restricted page stays restricted with no ticks
+          (Dean, 21 Dec 2026), and says why on hover. %>
+      <% from_above = groupee.respond_to?(:restrictions_from_above) && !groupee.new_record? && groupee.restrictions_from_above.any? %>
+      <% above = { inherited: from_above, title: (groupee.access_title if from_above) }.compact_blank %>
+      <% if groupee.reader_visible? && !from_above %>
         <%= link_to t('reader_extension.access_open'), '#groups_popup', class: 'popup unrestricted', id: 'group_status_flag', data: { action: "popup#open" } %>
       <% else %>
-        <%= link_to t('reader_extension.access_restricted'), '#groups_popup', class: 'popup restricted', id: 'group_status_flag', data: { action: "popup#open" } %>
+        <%= link_to t('reader_extension.access_restricted'), '#groups_popup', class: 'popup restricted', id: 'group_status_flag', title: above[:title], data: { action: "popup#open", inherited: above[:inherited] } %>
       <% end %>
     </p>
     <%= hidden_field_tag "#{groupee.model_name.element}[group_ids][]", "", id: nil %>

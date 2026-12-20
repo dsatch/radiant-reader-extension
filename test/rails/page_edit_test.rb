@@ -40,6 +40,29 @@ module RadiantReader
                     text: "Restricted"
     end
 
+    test "a page restricted by the pages above it shows as restricted, saying why (Dean, 21 Dec 2026)" do
+      published = Status[:published].id
+      agenda = Page.create!(title: "Agenda", slug: "agenda", breadcrumb: "Agenda", status_id: published, parent: @minutes)
+      board = Page.create!(title: "Board", slug: "board", breadcrumb: "Board", status_id: published, parent: agenda)
+      board.groups << Group.create!(name: "Board")
+      notes = Page.create!(title: "Notes", slug: "notes", breadcrumb: "Notes", status_id: published, parent: board)
+      admin_sign_in
+      cookies[:expanded_rows] = [@home, @minutes, agenda, board].map(&:id).join(",")
+      get "/admin/pages"
+      assert_select "tr#page_#{agenda.id} td.access span.access.draft_status.inherited[title=?]",
+                    "only visible to readers in Tree Growers or Council, from the pages above", text: "Restricted"
+      assert_select "tr#page_#{board.id} td.access span.access.draft_status:not(.inherited)[title=?]",
+                    "only visible to Board, within Tree Growers or Council, from the pages above", text: "Restricted"
+      assert_select "tr#page_#{notes.id} td.access span[title=?]",
+                    "only visible to readers in Board and Tree Growers or Council, from the pages above"
+      get "/admin/pages/#{agenda.id}/edit"
+      assert_select "form#edit_page a#group_status_flag.restricted[data-inherited=true][title=?]",
+                    "only visible to readers in Tree Growers or Council, from the pages above", text: "Restricted"
+      assert_select "#groups_popup input[name='page[group_ids][]'][checked]", 0, "the page's own groups stay unticked"
+      get "/admin/pages/#{@minutes.id}/edit"
+      assert_select "form#edit_page a#group_status_flag.restricted:not([data-inherited]):not([title])", "Restricted"
+    end
+
     test "a page's children have the column too" do
       admin_sign_in
       get "/admin/pages/#{@home.id}/children", params: { level: 1 }

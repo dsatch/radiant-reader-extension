@@ -34,6 +34,34 @@ module RadiantReader
     def restricted? = Permissions.page_restricted?(group_chain)
     def visible_to?(reader) = Permissions.page_visible?(group_chain, reader&.group_ids, admin: !!reader&.is_admin?)
 
+    # The restrictions a page takes from the pages above it, for the page
+    # tree and page form: each restricted level's groups, nearest first. A
+    # reader must be in one group of each (Dean, 20 Dec 2026). Taken from
+    # group_chain, so a page of any type above counts, as on the site.
+    def restrictions_from_above
+      levels = group_chain.drop(1).reject(&:empty?)
+      return [] if levels.empty?
+
+      groups = Group.where(id: levels.flatten).index_by(&:id)
+      levels.map { |ids| ids.uniq.filter_map { groups[_1] } }.reject(&:empty?)
+    end
+
+    # Restricted by its own groups or the pages above (the page tree's
+    # Access column and the page form's flag), and who may see it, for the
+    # column's hover text. The page's own groups are worded as before.
+    def access_restricted? = groups.any? || restrictions_from_above.any?
+
+    def access_title
+      own = I18n.t("reader_extension.access_restricted_to", groups: groups.map(&:name).to_sentence) if groups.any?
+      above = restrictions_from_above.map do |level|
+        level.map(&:name).to_sentence(two_words_connector: " or ", last_word_connector: ", or ")
+      end
+      return own if above.empty?
+      return I18n.t("reader_extension.access_restricted_from_above", groups: above.to_sentence) unless own
+
+      "#{own}, #{I18n.t('reader_extension.access_restricted_within', groups: above.to_sentence)}"
+    end
+
     # The groups of the pages above, for the group's page tree in admin.
     # As before, found by each page's own class name (Group.attached_to),
     # so a page of another type above misses them (see the README).
