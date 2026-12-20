@@ -23,6 +23,7 @@ module RadiantReader
   #   see, as one list, as before);
   # - radiant_tag(name, tag): Radiant's own tag of that name, which a
   #   reader tag replaced (r:site, outside email);
+  # - asset_path(name): the address of one of the gem's assets;
   # - rails_page?(page), allow_registration?, strip_tags(html),
   #   t(key, **values), warn(message) and url(route, *args, **options),
   #   with the old route names, such as url(:reader_login_url, host: h).
@@ -173,8 +174,11 @@ module RadiantReader
 
     def self.groups_listed(tag) = env(tag).page_group_chain(tag.locals.page).flatten.uniq
 
-    tag("reader_css") { %(<link rel="stylesheet" href="/stylesheets/reader.css" media="all" />) }
-    tag("reader_js") { %(<script type="text/javascript" src="/javascripts/reader.js"></script>) }
+    # The gem's stylesheet and script, at the addresses the site's asset
+    # server gives them (the old ones were copied into the site's public
+    # folder, at /stylesheets/reader.css and /javascripts/reader.js).
+    tag("reader_css") { |tag| %(<link rel="stylesheet" href="#{env(tag).asset_path('reader.css')}" media="all" />) }
+    tag("reader_js") { |tag| %(<script type="text/javascript" src="#{env(tag).asset_path('reader.js')}"></script>) }
 
     tag("readers", &:expand)
     tag "readers:each" do |tag|

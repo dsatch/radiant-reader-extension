@@ -68,6 +68,25 @@ module RadiantReader
       assert_select "#me", "", "nobody is shown on a page every reader is served"
     end
 
+    test "the reader's stylesheet and script are served from the gem (20 Dec 2026)" do
+      page_with("<r:reader_css /><r:reader_js />", slug: "assets")
+      sign_in
+      get "/members/assets/"
+      css = css_select("link[rel=stylesheet]").first["href"]
+      js = css_select("script").first["src"]
+      assert_match %r{\A/assets/reader-\h+\.css\z}, css
+      assert_match %r{\A/assets/reader-\h+\.js\z}, js
+      get css
+      assert_response :success
+      assert_match "form.friendly div.hidden, form.friendly div.innocuous { display: none; }", response.body, "the spam trap is hidden"
+      assert_match %r{url\("/assets/furniture/vcard-16x16-\h+\.png"\)}, response.body, "its pictures are found"
+      get js
+      assert_response :success
+      %w[div.notice,\ div.error a.toggle a.remotecontent].each do |selector|
+        assert_includes response.body, %(document.querySelectorAll("#{selector.delete("\\")}")), "it finds #{selector}"
+      end
+    end
+
     test "readers are listed, in a group, ordered and limited" do
       @members.admit(@bo)
       Reader.create!(name: "Cy Ng", email: "cy@example.nz", password: "Totara99", password_confirmation: "Totara99")

@@ -326,12 +326,11 @@ will do just fine to start with.
 
 Some standard formatting and interaction is included for you to build upon.
 
-`/javascripts/reader.js` includes some rather basic jquery code to handle retrieving remote content (such as the control block mentioned above), fading out flashes and errors and adding a bit of responsiveness to the reader-facing forms.
+The gem's `reader.js` (in `app/assets/javascripts`, served by Radiant's asset server and linked by `r:reader_js`) fetches remote content (`a.remotecontent`, such as the control block mentioned above), gives flashes and errors a link that fades them out, and makes `a.toggle` links show and hide what their `rel` selects. The old one needed jQuery, which Radiant no longer brings, so this one is plain JavaScript; the old file's jQuery colour animations and `$.fn.blush`, which nothing used, aren't kept.
 
-`/stylesheets/sass/reader.sass` includes the default formatting of reader-facing forms and lists. It could probably stand to be reorganised a bit but you should find it a useful starting point and I recommend that you override it selectively rather than replacing it completely. There are two ways to do that:
+The gem's `reader.css` (in `app/assets/stylesheets`, linked by `r:reader_css`) is the default formatting of reader-facing forms and lists, converted by hand from the old `reader.sass`. It hides the registration form's spam trap, so link it or copy that rule. I recommend that you override it selectively rather than replacing it completely: link it with `r:reader_css` and then bring in your own stylesheets afterwards.
 
-* @import 'reader.sass' at the top of your (SASS-based) stylesheet within radiant
-* link to /stylesheets/reader.css in the old-fashioned way and then bring in your own stylesheets afterwards.
+Both used to be copied into the site's `public` folder, at `/stylesheets/reader.css` and `/javascripts/reader.js`; the tags now link the gem's files at the addresses the asset server gives them. A layout that linked the old addresses directly should use the tags instead.
 
 Or you can replace the whole lot with your own recipe, of course.
 

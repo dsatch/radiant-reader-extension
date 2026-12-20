@@ -332,6 +332,7 @@ class TagsTest < Minitest::Test
     def rails_page?(page) = page.instance_variable_get(:@rails)
     def allow_registration? = @allow
     def strip_tags(html) = W.strip_tags(html)
+    def asset_path(name) = { "reader.css" => "/stylesheets/reader.css", "reader.js" => "/javascripts/reader.js" }.fetch(name)
     def t(key, **values) = W.t(key, **values)
     def warn(message) = @log << message
     def url(route, *args, **options) = W.url(route, *args, **options)

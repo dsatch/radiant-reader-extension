@@ -94,6 +94,10 @@ module RadiantReader
     def paginate(readers, options) = readers.paginate(page: options[:page], per_page: options[:per_page].to_i)
     def all(readers) = readers.to_a
 
+    # One of the gem's assets, such as reader.css, at the address the
+    # site's asset server (Radiant's Propshaft) gives it.
+    def asset_path(name) = ActionController::Base.helpers.asset_path(name)
+
     # A page made from a Rails view, such as a reader's account pages.
     def rails_page?(page) = defined?(::RailsPage) && page.is_a?(::RailsPage)
   end

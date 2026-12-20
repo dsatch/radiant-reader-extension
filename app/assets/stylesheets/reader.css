@@ -1,0 +1,200 @@
+/* The reader's pages on the public site, linked by r:reader_css. Converted
+   by hand from the old public/stylesheets/sass/reader.sass, which Radiant 1
+   compiled with Compass: its border-radius mixin is written out with
+   Compass's default 5px, and its box-shadow mixin with the shadows given
+   (or Compass's default, 0 0 5px #333333). Colours: dark #4d4e53, mid
+   #8c8d8e, pale #afafaf, paler #bdbdbd, accent #d1005d. Override it
+   selectively in your own stylesheet rather than replacing it. */
+
+div.error, div.notice {
+  position: absolute;
+  width: 300px;
+  top: 50px;
+  right: 50px;
+  border-radius: 5px;
+  box-shadow: #4d4e53 2px 2px 4px;
+  color: white;
+  padding: 1px 1em;
+}
+div.error a.closer, div.notice a.closer {
+  display: block;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: white;
+  font-weight: bold;
+}
+div.notice { background-color: #b2e5b2; color: #060; }
+div.error { background-color: #f3c2c2; color: #770000; }
+
+div#readers .reader { margin-bottom: 1em; }
+div#readers h2 { line-height: 1; margin: 0; }
+
+div.activation_required { color: #d1005d; }
+
+p.administrative { font-family: helvetica, arial, sans-serif; color: #afafaf; }
+
+img.gravatar { box-shadow: #4d4e53 2px 2px 4px; border: 3px solid white; }
+img.gravatar.thumbnail { margin: 2px 10px 10px 0; }
+img.gravatar.big { margin: 8px 10px 4px 0; }
+img.gravatar.tiny { margin: 3px 6px 4px 0; border: 1px solid white; }
+img.gravatar.left { float: left; }
+img.gravatar.right { float: right; margin: 8px 0 4px 10px; }
+
+form.friendly { margin: 0 0 2em 0; }
+form.friendly p { margin: 1em 0 0 0; overflow: hidden; }
+form.friendly p span.semi { display: block; float: left; width: 48%; margin-right: 1%; }
+form.friendly p.clear { clear: both; }
+form.friendly input.login { width: 95%; font-size: 140%; }
+form.friendly input.titular { width: 95%; font-size: 200%; }
+form.friendly textarea, form.friendly select { width: 95%; }
+form.friendly textarea { height: 400px; }
+form.friendly input.standard { width: 95%; }
+form.friendly span.formnote {
+  clear: left;
+  font-family: helvetica, arial, sans-serif;
+  font-weight: normal;
+  font-size: 80%;
+  color: #8c8d8e;
+}
+form.friendly label.required { font-weight: bold; }
+form.friendly div.hidden, form.friendly div.innocuous { display: none; }
+form.friendly span.password {
+  display: block;
+  width: 95%;
+  padding: 5px;
+  font-size: 1.2;
+  line-height: 1.2;
+  color: #afafaf;
+  border: 1px solid #afafaf;
+}
+form.friendly span.dateparts { display: block; overflow: hidden; }
+form.friendly span.dateparts select { float: left; width: auto; margin-right: 0.5em; }
+form.friendly span.error-with-field input, form.friendly span.error-with-field select {
+  border: 1px solid red;
+  color: red;
+}
+form.friendly span.error-with-field span.error {
+  font-family: helvetica, arial, sans-serif;
+  font-weight: normal;
+  font-size: 80%;
+  line-height: 1.4;
+  background-color: red;
+  color: white;
+  padding: 3px 6px;
+  margin: -5px 0 0 6px;
+  cursor: pointer;
+  border-radius: 5px;
+  box-shadow: #4d4e53 2px 2px 4px;
+}
+form.friendly span.error-with-field span.error a.closer { margin-left: 10px; color: white; text-decoration: none; }
+
+div.indented { margin-left: 40px; }
+
+.dashboard_module { margin-top: 2em; }
+.dashboard_module:first-child { margin-top: 0; }
+.dashboard_module ul { margin: 1em 0; padding-left: 16px; }
+.dashboard_module h3:first-child { margin-top: 0; }
+
+#marginalia div.contact {
+  border: 1px solid #bdbdbd;
+  box-shadow: 1px 2px 3px;
+  padding: 1em;
+  margin: 1em -1em;
+}
+#marginalia div.contact h3 { margin-bottom: 1em; margin-left: -4px; }
+#marginalia div.contact ul { margin-bottom: 0; }
+#marginalia div.contact ul li { margin-bottom: 0; }
+#marginalia div.contact ul li span.indent { float: left; margin-right: 0.5em; }
+#marginalia div.contact ul li address { overflow: hidden; }
+#marginalia div.contact ul li.edit { text-align: right; }
+
+a.vcard {
+  color: #50860e;
+  padding-left: 20px;
+  background: transparent url("furniture/vcard-16x16.png") no-repeat 0 0;
+}
+a.vcards {
+  color: #50860e;
+  padding-left: 24px;
+  background: transparent url("furniture/vcards.png") no-repeat 0 0;
+}
+
+h2 span.headernote { font-size: 70%; }
+h2 a.vcard, h2 a.csv {
+  display: inline-block;
+  height: 14px;
+  width: 20px;
+  text-indent: -100px;
+  padding-left: 0;
+  margin-right: 4px;
+}
+
+h3 span.note { font-size: 60%; }
+
+a.mailto { color: #8c8d8e; }
+
+.reader { margin-bottom: 1em; }
+.reader h2 { margin-bottom: 0; }
+.reader .context { margin-top: 0; }
+
+.column { float: left; width: 30%; margin-right: 2%; }
+.column .reader { margin-bottom: 1em; overflow: hidden; }
+.column .speaker { margin-left: 0; }
+.column h2 { font-size: 125%; }
+.column h2 a.title { padding-top: 0.5em; }
+
+ul.groups { padding: 0; margin: 0 0 1em 0; }
+ul.groups li { margin-right: 1em; display: inline; }
+
+.groups .group { float: left; margin-right: 32px; }
+
+.readers { clear: left; }
+
+.cleared { clear: left; }
+
+div#preview {
+  float: left;
+  width: 80%;
+  box-shadow: 0px 0px 5px #333333;
+  background-color: white;
+}
+div#preview .message_header {
+  padding: 10px;
+  overflow: hidden;
+  background-color: #eee;
+  color: #333;
+  font-size: 80%;
+  line-height: 1.5;
+}
+div#preview .message_header ul { margin: 0; padding: 6px 14px; list-style-type: none; }
+div#preview .message_header ul li.subject { font-size: 1.6em; margin-top: 6px; }
+div#preview .message_header ul li.mime-version, div#preview .message_header ul li.content-type { display: none; }
+div#preview .message_body iframe { width: 99%; height: 520px; margin: 0; border: 0; overflow: auto; }
+
+table.readers td {
+  vertical-align: top;
+  padding-right: 1em;
+  padding: 0.25em 1em 0.25em 0;
+  border-bottom: 1px dotted #afafaf;
+}
+table.readers td h4 { white-space: nowrap; }
+table.readers td h3, table.readers td p { margin: 0; line-height: 25px; }
+table.readers td.phone, table.readers td.mobile { white-space: nowrap; }
+table.readers td.missing { color: #afafaf; font-size: 80%; }
+table.readers tr:last-child td { border-bottom: none; }
+
+p.exception { color: #c00; font-size: 150%; text-align: center; }
+
+a.group_link { text-decoration: none; }
+
+.group_tag {
+  padding: 2px 12px;
+  border-radius: 3px;
+  margin-left: 2px;
+  font: 13px/27px Geneva, 'Helvetica Neue', Arial, Helvetica, sans-serif;
+  color: #2d2d2d;
+  white-space: nowrap;
+}
+
+#index_search_bar { background-color: #777; padding: 6px 10px; text-align: right; color: white; }
