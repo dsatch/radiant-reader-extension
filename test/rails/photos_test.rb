@@ -85,7 +85,7 @@ module RadiantReader
       [upload(gif, "image/jpeg"), upload(fake, "image/jpeg")].each do |file|
         put_photo file
         assert_response :success
-        assert_select ".field_with_errors input#reader_photo_upload"
+        assert_select "span.error-with-field > input#reader_photo_upload"
         assert_select "span.formnote.error", /this isn't a JPEG, PNG or WebP photo/
         refute @ann.reload.photo.attached?
       end

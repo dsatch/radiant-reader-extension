@@ -66,7 +66,7 @@ module RadiantReader
     test "a registration that doesn't validate shows the form again with its errors" do
       assert_no_difference("Reader.count") { register({ password_confirmation: "other" }) }
       assert_response :success
-      assert_select ".field_with_errors input#reader_password", 1, "the old rules put a confirmation mismatch on the password"
+      assert_select "span.error-with-field > input#reader_password", 1, "the old rules put a confirmation mismatch on the password"
       assert_select "input[name='#{session[:email_field]}'][value='cy@example.nz']", 1, "the email typed is kept"
       assert_nil session["reader_credentials_id"]
     end

@@ -56,10 +56,15 @@ module RadiantReader
           # One message for an unknown reader or a wrong password, so the page
           # doesn't say which addresses have accounts (Dean, 19 Dec 2026).
           # Both fields are marked too, for the same reason, so the form
-          # highlights both and Rails wraps both inputs.
+          # highlights both, with the same message on each: Radiant shows a
+          # field's first message beside it, and the field's own ("This is
+          # not recognised" on the email) would say which case it was.
           if @reader_session.unrecognised?
             @error = true
-            %i[email password].each { |field| @reader_session.errors.add(field, t("reader_extension.login_unknown")) if @reader_session.errors[field].empty? }
+            %i[email password].each do |field|
+              @reader_session.errors.delete(field)
+              @reader_session.errors.add(field, t("reader_extension.login_unknown"))
+            end
           end
           respond_to do |format|
             format.html { render action: :new }

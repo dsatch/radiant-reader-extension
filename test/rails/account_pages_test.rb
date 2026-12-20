@@ -29,8 +29,8 @@ module RadiantReader
       assert_response :success
       assert_select "p.haserror label[for=reader_session_password]"
       assert_select "p.haserror label[for=reader_session_email]", 1, "both fields, as decided"
-      assert_select ".field_with_errors input#reader_session_password", 1, "Rails marks the field, as Rails 2 did"
-      assert_select ".field_with_errors input#reader_session_email", 1, "both fields, as decided"
+      assert_select "span.error-with-field > input#reader_session_password", 1, "Radiant marks the field, as Radiant 1 did"
+      assert_select "span.error-with-field > input#reader_session_email", 1, "both fields, as decided"
       assert_equal 1, @ann.reload.failed_login_count
     end
 
@@ -216,7 +216,9 @@ module RadiantReader
          css_select("form p.haserror label").map { _1["for"] }]
       end
       assert_equal [%w[reader_session_email reader_session_password]] * 2, messages.map(&:last), "both fields, both times"
-      assert_equal 2, css_select(".field_with_errors input").size
+      assert_equal 2, css_select("span.error-with-field > input").size
+      assert_equal ["Sorry: we don't recognise that combination of username and password."] * 2,
+                   css_select("span.error-with-field span.error").map(&:text), "the same beside each field"
       messages = messages.map(&:first)
       assert_equal [["Sorry: we don't recognise that combination of username and password. Forgotten your password?"]] * 2, messages
     end
