@@ -186,6 +186,30 @@ module RadiantReader
       Admin::MessagesController.delivery_options = original
     end
 
+    test "an added option can sit after Selected groups and say when it finds no one" do
+      original = Admin::MessagesController.delivery_options
+      Admin::MessagesController.add_delivery_option("before", label: "reader_extension.everyone") { |_message, _groups| [] }
+      Admin::MessagesController.add_delivery_option("nobody", label: "reader_extension.everyone_unsent", after_selected_groups: true,
+                                                              none_found: "reader_extension.message_delivered") { |_message, _groups| [] }
+      admin_sign_in
+      get "/admin/readers/messages/#{@field_day.id}"
+      ids = css_select(".radio_group input[type=radio]").map { _1["id"] }
+      assert_equal %w[delivery_to_before delivery_to_selected_groups delivery_to_nobody], ids.last(3)
+
+      post "/admin/readers/messages/#{@field_day.id}/deliver", params: { delivery: "nobody", group_ids: [@north.id] }
+      assert_redirected_to "/admin/readers/messages/#{@field_day.id}"
+      assert_equal "Message delivered", flash[:notice], "the option's own notice"
+      assert_nil flash[:error]
+      assert_empty ActionMailer::Base.deliveries
+      assert_empty @field_day.reload.reader_message_deliveries
+      assert_not @field_day.published?
+
+      post "/admin/readers/messages/#{@field_day.id}/deliver", params: { delivery: "before", group_ids: [@north.id] }
+      assert_equal "All deliveries failed", flash[:error], "without one, as before"
+    ensure
+      Admin::MessagesController.delivery_options = original
+    end
+
     test "sending needs the page's form: a POST with Radiant's token" do
       ActionController::Base.allow_forgery_protection = true
       admin_sign_in

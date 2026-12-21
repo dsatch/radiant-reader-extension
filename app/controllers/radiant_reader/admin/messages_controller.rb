@@ -23,11 +23,18 @@ module RadiantReader
       # of its label, whether a message's page offers it (such as only when
       # a setting is made), and a block given the message and the selected
       # groups, giving the readers to send to. Each is shown with the
-      # selected groups, after the reader's own options.
+      # selected groups, after the reader's own options: before "Selected
+      # groups...", or after it with after_selected_groups. none_found: the
+      # translation key of a notice for when the option finds no one, in
+      # place of "All deliveries failed" (as NZFFA's options said "No
+      # readers matched the given targetting rules"); nothing is sent or
+      # recorded either way.
       class_attribute :delivery_options, default: {}
 
-      def self.add_delivery_option(name, label:, offered: ->(_message) { true }, &readers)
-        self.delivery_options = delivery_options.merge(name.to_s => { label:, offered:, readers: })
+      def self.add_delivery_option(name, label:, offered: ->(_message) { true }, after_selected_groups: false, none_found: nil,
+                                   &readers)
+        self.delivery_options = delivery_options.merge(name.to_s => { label:, offered:, readers:, after_selected_groups:,
+                                                                      none_found: })
       end
 
       # The page to preview and send the message.
@@ -51,6 +58,11 @@ module RadiantReader
         return redirect_to(admin_message_url(model), status: :see_other) unless readers
 
         readers = readers.to_a
+        if readers.empty? && (none_found = delivery_options[params[:delivery].to_s]&.dig(:none_found))
+          flash[:notice] = t(none_found)
+          return redirect_to(admin_message_url(model), status: :see_other)
+        end
+
         failures = model.deliver(readers)
         outcome = Messages.outcome(failures: failures.size, readers: readers.size,
                                    selected_group_ids: @groups.map(&:id))

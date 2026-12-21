@@ -85,15 +85,10 @@
               </p>
             <% end %>
 
-            <% delivery_options.each do |option, details| %>
-              <% if details[:offered].(@message) %>
-                <p>
-                  <%= radio_button_tag 'delivery', option, false, id: "delivery_to_#{option}", disabled: @message.possible_readers.empty?, rel: 'toggle[select_groups]' %>
-                  <label class="<%= ['checkbox', ('disabled' if @message.possible_readers.empty?)].compact.join(' ') %>" for="delivery_to_<%= option %>">
-                    <%= t(details[:label]) + "..." %>
-                  </label>
-                </p>
-              <% end %>
+            <% added, added_after = delivery_options.select { |_option, details| details[:offered].(@message) }
+                                                     .partition { |_option, details| !details[:after_selected_groups] } %>
+            <% added.each do |option, details| %>
+              <%= render "radiant_reader/admin/messages/delivery_option", option:, label: t(details[:label]) %>
             <% end %>
 
             <p>
@@ -102,6 +97,10 @@
                 <%= t('reader_extension.selected_groups') + "..." %>
               </label>
             </p>
+
+            <% added_after.each do |option, details| %>
+              <%= render "radiant_reader/admin/messages/delivery_option", option:, label: t(details[:label]) %>
+            <% end %>
             <ul id="select_groups">
               <li>
                 <%= check_box_tag 'null', '', false, class: 'select_all' %>

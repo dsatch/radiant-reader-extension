@@ -1,0 +1,6 @@
+<p>
+  <%= radio_button_tag 'delivery', option, false, id: "delivery_to_#{option}", disabled: @message.possible_readers.empty?, rel: 'toggle[select_groups]' %>
+  <label class="<%= ['checkbox', ('disabled' if @message.possible_readers.empty?)].compact.join(' ') %>" for="delivery_to_<%= option %>">
+    <%= label + "..." %>
+  </label>
+</p>
