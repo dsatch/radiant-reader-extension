@@ -80,7 +80,7 @@ The tests run the old model with ActiveRecord stubbed, against a copy of ancestr
 
 One change, decided by Dean Satchell on 16 December 2026:
 
-- **Pages inherit their ancestors' groups.** A page below a members-only page is members-only too. A reader must be in one of the groups at each level that has groups, the page's own and each page's above it, so a Council page below a members-only page is for Council members who are also members; admins see everything. The page a refused reader sees names the groups they'd need to join. The old site went by a page's own groups alone, so a page below a restricted page was public unless it had groups of its own, though the admin permissions screen showed it as inherited. The tests check the page rules against the old checks run on each page's inherited groups, with each level also required.
+- **Pages inherit their ancestors' groups.** A page below a members-only page is members-only too. A reader must be in one of the groups at each level that has groups, the page's own and each page's above it, so a Council page below a members-only page is for Council members who are also members; admins see everything. The page a refused reader sees names the groups they'd need to join. The old site went by a page's own groups alone. The tests check the page rules against the old checks run on each page's inherited groups, with each level also required.
 
 Kept as it was:
 
@@ -132,8 +132,8 @@ The tests run the old models, notifier and send action with ActiveRecord and Act
 
 Five fixes, decided by Dean Satchell on 17 December 2026:
 
-- **What readers type is escaped.** Their names, email, description, address, phone and other fields, in the reader and recipient tags and the welcome greeting, show exactly as typed. Before, a reader could put HTML or script in their profile and it ran on other members' pages. Text that admins write, such as group names and message subjects, is unchanged.
-- **`r:reader_access` lists inherited groups**, the page's own and then those of the pages above it, each once, as pages now inherit them. Before, a page below a members-only page said "unrestricted".
+- **What readers type is escaped.** Their names, email, description, address, phone and other fields, in the reader and recipient tags and the welcome greeting, show exactly as typed. Text that admins write, such as group names and message subjects, is unchanged.
+- **`r:reader_access` lists inherited groups**, the page's own and then those of the pages above it, each once, as pages now inherit them.
 - **`r:sender:name` and `r:sender:address` show the sender.** They looked their values up under the wrong names, so they were always blank.
 - **`r:readers:each group="..."` lists that group's readers,** by its id or name. Before, it always showed an error.
 - **`r:truncated` with no `words`, `chars` or `length` keeps 30 words,** the reader helper's own default. Before, it showed all the text with "…" added.
@@ -170,7 +170,7 @@ Signing in no longer uses authlogic. `RadiantReader::ReaderSession` follows auth
 
 Four changes from the old behaviour, decided by Dean on 19 December 2026:
 
-- **A failed sign-in says so.** A wrong password and an unknown nickname or email get the same message, "we don't recognise that combination", with the forgotten-password link, so the page doesn't say which addresses have accounts. Missing details and the lockout show their own messages. Both fields are highlighted for either, for the same reason. The old form highlighted only the field at fault and showed no text.
+- **A failed sign-in says so.** A wrong password and an unknown nickname or email get the same message, "we don't recognise that combination", with the forgotten-password link. Missing details and the lockout show their own messages. Both fields are highlighted for either, for the same reason. The old form highlighted only the field at fault and showed no text.
 - **The signed-out greeting shows.** Both the account controls and `r:reader_welcome` asked for a translation that didn't exist. They now use the existing "Welcome! To take part, please log in or register.", and "please log in." alone when registration is off (where the tag used to show nothing).
 - **An admin's reader is signed in once**, when no reader or a different one is signed in. The old code signed them in again on every request, counting a login each time.
 - **The cookie is hidden from page scripts** (httponly), sent only over HTTPS when the site is served over HTTPS, and not sent with other sites' requests (SameSite=Lax).
@@ -179,8 +179,8 @@ Each page is also rendered twice in the tests, with the new views and with copie
 
 **The rest of the account pages** followed: registration (with its hidden email field and spam trap), the dashboard, the account settings and profile forms, the directory, a reader's own and other readers' pages, groups and their members (with CSV downloads), and the messages sent to a reader. Their parts are still Radiant admin UI regions, so a site or another gem can add to them, as `Radiant::AdminUI.instance.account.edit.add(:form, "my_fields")`. Changes Dean decided on 19 December 2026:
 
-- **The forms take only their own fields.** The old pages saved any reader column posted, so a reader could set their own disabled flag, activation date or admin user link. Registration and the settings take names, email and password, the profile form the fields the settings switch on; another gem adds its own with `RadiantReader::Accounts.add_form_fields`.
-- **Changing the email address or password needs the current password.** The old page had a check for it that nothing called.
+- **The forms take only their own fields.** Registration and the settings take names, email and password, the profile form the fields the settings switch on; another gem adds its own with `RadiantReader::Accounts.add_form_fields`.
+- **Changing the email address or password needs the current password.**
 - **Subscription boxes change only the public groups they show**, as on the membership manager's forms; the old form replaced all the reader's groups with the ones ticked.
 - **The private and grouped directories work.** They called `@groups.any`, which doesn't exist, so they always failed.
 - **Readers' own photos where the Gravatars were**, with their initials when they have none; see below.
@@ -199,13 +199,13 @@ The readers admin pages, group permissions on pages, the groups admin pages, the
 
 The groups admin pages (the tree, new, edit, a group's page with its membership and page ticks, and putting subgroups in order) are as before, with three changes Dean decided (19 Dec 2026):
 
-- Every one needs an admin. Before, the ticks, a member's role and reordering needed only a Radiant sign-in, since Radiant 1 left open any action a controller didn't list.
+- Every one needs an admin.
 - The ticks send a form, checked with Radiant's token, rather than a link that changed data. With Turbo they redraw in place, as the Prototype script did; without it the group's page reloads. A member's role is edited in place in a Turbo frame.
 - The remove page, which had no route and used a partial that didn't exist, isn't ported. The Remove link asks, then deletes, as before.
 
 The messages admin pages (the list, new, edit, delete, and a message's page, where it's previewed and sent to everyone, those not yet sent it, inactive readers or chosen groups) and group invitations (paste a list of people, check it, then readers already here join the group and get its welcome, and new ones are made and get its invitation) are as before, with these changes Dean decided (19 Dec 2026):
 
-- Sending a message is a form, checked with Radiant's token. Before, any request to its address sent it, so a link elsewhere could make an admin's browser email every reader.
+- Sending a message is a form, checked with Radiant's token.
 - The preview's frame shows the email as a reader would get it. The old frame's template was empty, so it was always blank. Sent times read 12:05:30, not 12:05"30.
 - A message's groups are still ticked in the Open/Restricted popup, now opened with Radiant's own popup controller. The ticks are part of the form and save with it, where a Prototype script copied them into a hidden list.
 - Invitations need an admin, as every reader admin page does. Their notice gives the counts once ("1 existing and 2 new readers invited"), where it repeated itself for each new reader. A new reader that can't be saved, such as one whose email is already taken, is skipped and named in a second notice, where the page crashed after the rows before it had been saved and emailed. A list that can't be read, such as one with a stray quote mark, is shown again with the reason. The check page shows an existing reader's organisation in its own column, not their phone. New readers take only the check page's fields.

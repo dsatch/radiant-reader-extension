@@ -11,8 +11,7 @@ module RadiantReader
       end
 
       map.scope "admin/readers", module: "radiant_reader/admin", as: "admin" do
-        # Sending is a form only (Dean, 19 Dec 2026): it answered any request,
-        # so a link elsewhere could send a message.
+        # Sending is a form only (Dean, 19 Dec 2026).
         map.resources :messages do
           map.get :preview, on: :member
           map.post :deliver, on: :member

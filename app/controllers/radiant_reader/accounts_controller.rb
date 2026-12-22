@@ -3,8 +3,7 @@ module RadiantReader
   # registration, the dashboard, and the account and profile settings.
   #
   # Changes Dean decided (19 Dec 2026):
-  # - The forms take only their own fields (Accounts.form_fields); the old
-  #   pages saved any reader column posted.
+  # - The forms take only their own fields (Accounts.form_fields).
   # - Changing the email address or password needs the current password.
   # - Subscription boxes change only the public groups they show.
   # - vCards are gone (decided 15 Dec), so the directory and a reader's

@@ -189,10 +189,8 @@ module RadiantReader
       end
     end
 
-    # The fields the account pages take, as Dean decided (19 Dec 2026): the
-    # old pages saved any reader column posted, so a reader could set their
-    # own disabled flag, activation date or admin user link. Registration
-    # and the account settings take names, email and password; the profile
+    # The fields the account pages take, as Dean decided (19 Dec 2026).
+    # Registration and the account settings take names, email and password; the profile
     # form takes the fields the settings switch on. group_ids is checked
     # apart. Another gem adds its own form fields with add_form_fields.
     ACCOUNT_FIELDS = %w[forename surname nickname email password password_confirmation].freeze

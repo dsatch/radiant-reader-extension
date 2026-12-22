@@ -47,8 +47,7 @@ module RadiantReader
   # And two that need no decision: the looping tags join their results,
   # as Radiant's own do (three returned the list itself, which Ruby 1.9
   # and later print in brackets and quotes); and r:readers:each checks
-  # its by and order attributes, as r:group:subgroups:each does, where
-  # the old tag put them straight into the database query.
+  # its by and order attributes, as r:group:subgroups:each does.
   module Tags
     class TagError < StandardError; end
 
