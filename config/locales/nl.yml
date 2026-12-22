@@ -102,7 +102,7 @@ nl:
   reader_extension:
     access: "Toegang"
     access_control: "Toegang beperken"
-    access_denied: "Toegang geweigerd"
+    access_denied: "Sorry, je kunt deze pagina niet bekijken"
     access_open: "Open"
     access_restricted: "Toegang ontzegd"
     access_restricted_from_above: "enkel zichtbaar voor lezers in %{groups}, van de bovenliggende pagina's"
@@ -213,7 +213,7 @@ nl:
     everyone_in_group: "Iedereen in de groep"
     everyone_inactive: "Iedereen die zijn account niet geactiveerd heeft"
     everyone_unsent: "Iedereen die dit bericht nog niet kreeg"
-    explain_access_error: "Sorry: je probeerde net iets te doen waar je geen toestemming voor hebt. De melding was:"
+    explain_access_error: "Je bent ingelogd, maar je account heeft geen toegang tot deze pagina."
     for: 'voor'
     for_group: "voor de groep %{name}"
     for_the_groups: 
@@ -297,7 +297,7 @@ nl:
       other: 'Dit is enkel voor leden van de groepen %{links}.'
     message_group_administrative: "Het wordt automatisch verstuurd"
     message_preview_introduction: "This is a snapshot of the message that was delivered to you %{date}. If it contains instructions they may now be out of date."
-    mistaken_access_error: "If you think that's a mistake, and that you should be allowed to do whatever it was you just tried to do, please contact your site administrator."
+    mistaken_access_error: "Denk je dat je wel toegang zou moeten hebben? Neem dan contact met ons op."
     must_be_empty: "moet leeg zijn"
     name: "Naam"
     name_and_login: "Naam en login"
@@ -346,7 +346,7 @@ nl:
     other_messages: "Ad-hoc messages"
     page_access_explanation: "To restrict access to one or more groups, select them from the list below."
     page_not_public: "The page you have requested is not public. Please log in. If your account has the necessary permission you will be taken straight there."
-    page_permission_denied: "You don't have permission to see the page that you have requested."
+    page_permission_denied: "Deze pagina is voor leden van bepaalde groepen."
     groups_with_access: "Leden van deze groepen kunnen deze pagina zien:"
     join_group: "lid worden"
     page_private: "Sorry: you don't have permission to view that page."
