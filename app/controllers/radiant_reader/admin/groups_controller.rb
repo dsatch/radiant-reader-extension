@@ -21,7 +21,6 @@ module RadiantReader
         if request.post?
           sort_order = params[:sort_order].to_s.split(",").filter_map { |i| Integer(i, exception: false) }
           sort_order.each_with_index { |id, index| Group.update(id, position: index) }
-          clear_model_cache
           redirect_to admin_groups_url, status: :see_other
         else
           @group = Group.find(params[:id])

@@ -152,7 +152,7 @@ The tests render about 80 templates with Radius through the old modules and the 
 
 ### Rails layer (started)
 
-The Rails layer didn't wait for #467. It builds on [dsatch/radiant's `integration` branch](https://github.com/dsatch/radiant/tree/integration), which merges the open Radiant pull requests it needs, under `RadiantReader`, so a later namespacing change is mostly renames. So far:
+The Rails layer didn't wait for #467. It builds on [Radiant's `rails8` branch](https://github.com/radiant/radiant/tree/rails8), under `RadiantReader`, so a later namespacing change is mostly renames. So far:
 
 - **The engine and tables.** One migration creates the reader's tables on a new site and leaves an existing site's alone.
 - **Models.** Groups, memberships and permissions; the Reader, whose passwords use bcrypt, with old authlogic hashes checked and replaced at the next sign-in; and messages, sent as Radiant pages in the message's layout, with the reader's tags on Radiant's pages.
@@ -191,7 +191,7 @@ Kept as before, though worth knowing: the directory lists only readers whose `di
 
 **Readers' photos.** The profile form has an optional photo field, after the names: a JPEG, PNG or WebP photo up to 5 MB. The type is read from the file itself, not its name. An upload is turned the right way up, cut down to 1024 pixels on its longer side and saved without its metadata (EXIF, which can say where and when a photo was taken), so the file as uploaded isn't kept; one that opens into more than 40 million pixels is refused before it's resized. Pages show square thumbnails at 18, 40 and 128 pixels, made the first time each is shown, at twice those sizes so they're sharp on high-density screens. A reader can replace or remove their photo; admins remove one with `Reader#remove_photo!`, and get a button for it with the admin pages. A refused photo shows the profile form again with the reason.
 
-Photos are stored with Active Storage, which Radiant loads from the `active-storage` branch of dsatch/radiant (merged into its integration branch), where the site's `config/storage.yml` says where files go. Resizing needs **libvips** on the server: `brew install vips` on a Mac, `apt install libvips42` (or `libvips42t64`) on Debian and Ubuntu. CI installs it.
+Photos are stored with Active Storage, which Radiant loads; the site's `config/storage.yml` says where files go. Resizing needs **libvips** on the server: `brew install vips` on a Mac, `apt install libvips42` (or `libvips42t64`) on Debian and Ubuntu. CI installs it.
 
 Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 

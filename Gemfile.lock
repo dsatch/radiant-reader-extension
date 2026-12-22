@@ -6,9 +6,9 @@ GIT
     radiant_layouts (2.0.0.pre)
 
 GIT
-  remote: https://github.com/dsatch/radiant.git
-  revision: 4dfb69206bdc0c87d205a55cbc4a38395c3ba6f5
-  branch: integration
+  remote: https://github.com/radiant/radiant.git
+  revision: 52f772c173d6063637bf79ac2a784bc88aec81e9
+  branch: rails8
   specs:
     radiant (1.1.4)
       RedCloth
