@@ -52,6 +52,13 @@ module RadiantReader
     end
 
     def allow_registration? = !!Radiant::Config["reader.allow_registration?"]
+
+    # From the site.host setting, with or without its http:// or https://.
+    def site_address
+      host = Radiant::Config["site.host"].presence || "www.example.com"
+      host.match?(%r{\Ahttps?://}i) ? host : "http://#{host}"
+    end
+
     def strip_tags(html) = ActionController::Base.helpers.strip_tags(html)
     def t(key, **values) = I18n.t(key, **values)
     def warn(message) = Rails.logger.warn(message)

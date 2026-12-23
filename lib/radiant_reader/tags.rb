@@ -23,6 +23,7 @@ module RadiantReader
   #   see, as one list, as before);
   # - radiant_tag(name, tag): Radiant's own tag of that name, which a
   #   reader tag replaced (r:site, outside email);
+  # - site_address: the site's address, such as http://www.example.org;
   # - asset_path(name): the address of one of the gem's assets;
   # - rails_page?(page), allow_registration?, strip_tags(html),
   #   t(key, **values), warn(message) and url(route, *args, **options),
@@ -43,6 +44,9 @@ module RadiantReader
   # - r:readers:each group="..." lists that group's readers (it always
   #   failed);
   # - r:truncated defaults to 30 words (it showed everything).
+  #
+  # r:absolutize_relative_links came later (23 December 2026), from NZFFA's
+  # own extension, since it's for emails.
   #
   # And two that need no decision: the looping tags join their results,
   # as Radiant's own do (three returned the list itself, which Ruby 1.9
@@ -410,6 +414,22 @@ module RadiantReader
     # under the wrong keys.
     tag("sender:name") { |tag| mailer_vars(tag)[:@sender] }
     tag("sender:address") { |tag| mailer_vars(tag)[:@reply_to] }
+
+    # Gives the links and images inside it the site's address, for content
+    # shared with the website, such as a newsletter's.
+    # Fix: every link within the site. The old pattern missed one without a
+    # leading slash that starts with any of the letters in http: or mailto:,
+    # such as "members/news".
+    SITE_LINK = /\b(href|src)\s*=\s*(["'])\s*(?![a-z][a-z0-9+.-]*:|#)([^"'<>]+?)\s*\2/i
+
+    tag "absolutize_relative_links" do |tag|
+      site = "#{env(tag).site_address.delete_suffix('/')}/"
+      tag.expand.gsub(SITE_LINK) do
+        attribute, quote, link = $1, $2, $3
+        full = link.start_with?("//") ? "#{site[/\A[^:]+:/]}#{link}" : "#{site}#{link.delete_prefix('/')}"
+        "#{attribute}=#{quote}#{full}#{quote}"
+      end
+    end
 
     tag "message" do |tag|
       raise TagError, "no message!" unless tag.locals.message

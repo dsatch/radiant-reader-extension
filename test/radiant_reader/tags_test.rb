@@ -381,8 +381,8 @@ class TagsTest < Minitest::Test
   def inherited = @@inherited ||= old(true)
 
   def test_every_tag_is_kept
-    assert_equal own["tags"], T.names
-    assert_equal 84, T.names.size, "82 tags, and the 2 old names that render their replacements"
+    assert_equal own["tags"], T.names - ["absolutize_relative_links"]
+    assert_equal 85, T.names.size, "82 tags, the 2 old names that render their replacements, and NZFFA's absolutize_relative_links"
   end
 
   def test_templates_match_the_old_tags

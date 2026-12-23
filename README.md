@@ -129,6 +129,7 @@ The tests run the old models, notifier and send action with ActiveRecord and Act
 - Email messages: `r:site`, `r:recipient` and `r:sender` and their fields and links.
 - Messages on pages: `r:message` and its subject, body, address and link.
 - `r:truncated`, `r:reader_css` and `r:reader_js`.
+- `r:absolutize_relative_links`, from NZFFA's own extension: it gives the links and images inside it the address in the `site.host` setting. Put it around content an email shares with the website, such as a newsletter, since a link like `/news` goes nowhere from an email.
 
 Five fixes, decided by Dean Satchell on 17 December 2026:
 

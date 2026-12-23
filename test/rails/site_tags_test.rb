@@ -111,5 +111,22 @@ module RadiantReader
       get "/members/list/", params: { page: 2 }
       assert_equal ["Cy Ng"], css_select("p.r").map(&:text)
     end
+
+    test "links and images in an email are given the site's address" do
+      html = ->(host, text) do
+        Radiant::Config["site.host"] = host
+        page = MessagePage.new
+        page.build_parts_from_hash!(body: "<r:absolutize_relative_links>#{text}</r:absolutize_relative_links>")
+        page.mailer_vars = {}
+        page.render
+      end
+      given = %(<a href="/news">N</a><a class="x" href='members/list?a=1'>M</a><img src="/a b.png"><td>cell</td>)
+      assert_equal %(<a href="http://www.example.nz/news">N</a><a class="x" href='http://www.example.nz/members/list?a=1'>M</a>) +
+                   %(<img src="http://www.example.nz/a b.png"><td>cell</td>), html.("www.example.nz", given)
+      assert_equal %(<a href="https://www.example.nz/news">N</a>), html.("https://www.example.nz/", %(<a href="/news">N</a>))
+      assert_equal %(<img src="https://cdn.example.com/a.png">), html.("https://www.example.nz", %(<img src="//cdn.example.com/a.png">))
+      same = %(<a href="https://a.nz/b">A</a><a href="mailto:a@b.nz">B</a><a href="#top">C</a><a href="tel:123">D</a><img src="cid:logo">)
+      assert_equal same, html.("www.example.nz", same)
+    end
   end
 end
