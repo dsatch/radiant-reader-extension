@@ -254,9 +254,21 @@ module RadiantReader
       assert_select "#body a:not([href])", "totara"
       assert_select "#body img[src='/i.png'][alt=t]"
       assert_select "#body [onclick], #body a[href^=javascript]", 0
-      assert_select "#introduction strong", "rimu"
-      assert_select "#introduction a:not([href])", "totara"
-      assert_select "#introduction [onclick], #introduction a[href^=javascript]", 0
+    end
+
+    test "a description shows once, and Edit profile only on the reader's own page" do
+      Radiant::Config["reader.show_descriptions?"] = true
+      Radiant::Config["reader.directory_visibility"] = "public"
+      [@ann, @bo].each { _1.update!(description: "Grows rimu") }
+      get "/directory/readers/#{@bo.id}"
+      assert_empty css_select("#introduction a"), "a visitor"
+      sign_in
+      { @bo => false, @ann => true }.each do |reader, own|
+        get "/directory/readers/#{reader.id}"
+        assert_equal 1, response.body.scan("Grows rimu").size
+        assert_equal own, css_select("a[href$='/account/edit_profile']").any?, reader.name
+        assert_equal own, css_select("#introduction a").any?, reader.name
+      end
     end
 
     test "readers' email addresses are hidden from harvesters as Rails 2's hex mail_to did" do

@@ -216,8 +216,10 @@ module RadiantReader
           ["= link_to reader.name, reader_url(reader, :format => :vcard), :class => 'vcard', :title => t('reader_extension.directory.vcard_link')",
            "= reader.name"]
         ],
-        # Formatted, as the description further down the page always was.
-        "readers/show.html.haml" => [["    = @reader.description\n", "    = clean_html(@reader.description)\n"]],
+        # The description shows once, in the body, and the link to edit it
+        # only on the reader's own page (Dean, 24 Dec 2026).
+        "readers/show.html.haml" => [["  - if Radiant.config['reader.show_descriptions?']\n    = @reader.description\n",
+                                      "  - if Radiant.config['reader.show_descriptions?'] && @reader == current_reader\n"]],
         "readers/_links.html.haml" => [[/  %li\n    = link_to t\("reader_extension.directory.vcard_link"\).*\n?/, ""]],
         "groups/show.html.haml" => [[/    = t\('or'\)\n    = link_to t\("reader_extension.vcard_file"\).*\n    = t\('reader_extension.or_individual_card'\)\n/, ""]],
         "admin/readers/_form.html.haml" => [
