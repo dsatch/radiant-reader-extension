@@ -266,6 +266,20 @@ class AccountsTest < Minitest::Test
     refute A.valid_email?("j\xFF@example.nz".b), "not valid UTF-8"
   end
 
+  # The old extension's own pattern (legacy/, not in the gem) against ours,
+  # on every address of up to four of the characters that matter, and every
+  # byte in every place. It was ASCII only, so only those are compared.
+  def test_email_addresses_are_judged_as_before
+    old = Module.new
+    old.module_eval(File.read(File.join(ROOT, "legacy/lib/rfc822.rb")).sub("nil, 'n'", "Regexp::NOENCODING"))
+    pattern = old::RFC822::RFC822_valid
+    characters = ["a", " ", "\r", "\0", ".", "@", '"', "\\", "[", "]", "(", "\x7F"]
+    addresses = (0..4).flat_map { |size| characters.repeated_permutation(size).map(&:join) }
+    addresses += ["a%s@b.c", "a@b%sc", '"%s"@b.c', '"\\%s"@b.c', "a@[%s]", "a@[\\%s]"].product((0..127).to_a).map { |form, byte| form.sub("%s") { byte.chr } }
+    assert_empty addresses.reject { |address| pattern.match?(address) == A.valid_email?(address) }
+    assert_operator addresses.count { A.valid_email?(_1) }, :>, 400
+  end
+
   def test_activation
     assert A.inactive?(Reader.new(activated_at: nil))
     assert A.activated?(Reader.new(activated_at: Time.now))

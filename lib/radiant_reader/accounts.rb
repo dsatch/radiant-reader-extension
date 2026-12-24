@@ -1,4 +1,5 @@
 require "csv"
+require_relative "email_address"
 
 module RadiantReader
   # The reader account rules, moved from the old Reader model
@@ -12,24 +13,6 @@ module RadiantReader
   module Accounts
     # The admin user's columns a reader shares, copied both ways.
     USER_COLUMNS = %w[name email created_at password password_confirmation notes].freeze
-
-    # The old RFC822 address pattern (lib/rfc822.rb, by Cal Henderson and
-    # Tim Fletcher, CC BY-SA 2.5), matched byte by byte, with one change
-    # (Dean, 16 Dec 2026): it also accepts non-ASCII characters, which the
-    # old pattern crashed on. ASCII addresses are judged as before.
-    EMAIL = begin
-      qtext = '[^\\x0d\\x22\\x5c]'
-      dtext = '[^\\x0d\\x5b-\\x5d]'
-      atom = '[^\\x00-\\x20\\x22\\x28\\x29\\x2c\\x2e\\x3a-\\x3c\\x3e\\x40\\x5b-\\x5d\\x7f]+'
-      quoted_pair = '\\x5c[\\x00-\\x7f]'
-      domain_literal = "\\x5b(?:#{dtext}|#{quoted_pair})*\\x5d"
-      quoted_string = "\\x22(?:#{qtext}|#{quoted_pair})*\\x22"
-      sub_domain = "(?:#{atom}|#{domain_literal})"
-      word = "(?:#{atom}|#{quoted_string})"
-      domain = "#{sub_domain}(?:\\x2e#{sub_domain})*"
-      local_part = "#{word}(?:\\x2e#{word})*"
-      Regexp.new("\\A#{local_part}\\x40#{domain}\\z".b, Regexp::NOENCODING)
-    end
 
     module_function
 
@@ -112,11 +95,11 @@ module RadiantReader
       errors
     end
 
-    # Whether an address fits the pattern. Non-ASCII characters must be
+    # Whether an address is written as one. Non-ASCII characters must be
     # valid UTF-8.
     def valid_email?(email)
       email = email.to_s.dup.force_encoding(Encoding::UTF_8)
-      email.valid_encoding? && email.b.match?(EMAIL)
+      email.valid_encoding? && EmailAddress.valid?(email)
     end
 
     def activated?(reader) = !inactive?(reader)

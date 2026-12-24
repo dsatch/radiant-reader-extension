@@ -94,11 +94,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The email address pattern in lib/radiant_reader/accounts.rb (EMAIL) is not
-under the MIT licence. It is by Cal Henderson, translated to Ruby by Tim
-Fletcher with changes suggested by Dan Kubb, and changed here to accept
-non-ASCII characters. It is licensed under Creative Commons
-Attribution-ShareAlike 2.5: https://creativecommons.org/licenses/by-sa/2.5/

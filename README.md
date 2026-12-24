@@ -366,8 +366,8 @@ Marking a reader as untrusted does nothing here apart from making them go red, b
 
 William Ross of spanner ltd wrote the original. Benny Degezelle, Craig Ambrose and Andrew Bloomgarden worked on it after that. Rails 8 version by Dean Satchell.
 
-It includes parts of snail by Lance Ivy, Rails by David Heinemeier Hansson, and a sanitize configuration by Ryan Grove, all MIT licensed. The email address pattern is by Cal Henderson and Tim Fletcher, under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), and changed here to accept non-ASCII characters.
+It includes parts of snail by Lance Ivy, Rails by David Heinemeier Hansson, and a sanitize configuration by Ryan Grove, all MIT licensed.
 
 ## Licence
 
-MIT, apart from the email address pattern. See [LICENSE](LICENSE). The original is copyright spanner ltd 2007-11, released under the same terms as Rails and Radiant.
+MIT. See [LICENSE](LICENSE). The original is copyright spanner ltd 2007-11, released under the same terms as Rails and Radiant. One file kept for the tests, `legacy/lib/rfc822.rb`, is by Cal Henderson and Tim Fletcher under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/); it isn't part of the gem.
