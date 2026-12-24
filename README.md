@@ -362,8 +362,12 @@ Marking a reader as untrusted does nothing here apart from making them go red, b
 
 [Github issues](http://github.com/spanner/radiant-reader-extension/issues), please, or for little things an email or github message is fine.
 
-## Author and copyright
+## Acknowledgements
 
-* Copyright spanner ltd 2007-11.
-* Released under the same terms as Rails and/or Radiant.
-* Contact will at spanner.org
+William Ross of spanner ltd wrote the original. Benny Degezelle, Craig Ambrose and Andrew Bloomgarden worked on it after that. Rails 8 version by Dean Satchell.
+
+It includes parts of snail by Lance Ivy, Rails by David Heinemeier Hansson, and a sanitize configuration by Ryan Grove, all MIT licensed. The email address pattern is by Cal Henderson and Tim Fletcher, under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), and changed here to accept non-ASCII characters.
+
+## Licence
+
+MIT, apart from the email address pattern. See [LICENSE](LICENSE). The original is copyright spanner ltd 2007-11, released under the same terms as Rails and Radiant.

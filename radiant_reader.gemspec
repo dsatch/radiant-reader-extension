@@ -3,7 +3,7 @@ require_relative "lib/radiant_reader/version"
 Gem::Specification.new do |spec|
   spec.name        = "radiant_reader"
   spec.version     = RadiantReader::VERSION
-  spec.authors     = [ "Dean Satchell" ]
+  spec.authors     = [ "William Ross", "Benny Degezelle", "Craig Ambrose", "Dean Satchell" ]
   spec.homepage    = "https://github.com/dsatch/radiant-reader-extension"
   spec.summary     = "Site visitor accounts, groups and messages for Radiant CMS."
   spec.description = "The Radiant reader extension, on its way to Rails 8."
@@ -26,6 +26,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "image_processing", "~> 1.14"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    Dir["{app,config,db}/**/*", "lib/radiant_reader.rb", "lib/radiant_reader/**/*", "README.md"]
+    Dir["{app,config,db}/**/*", "lib/radiant_reader.rb", "lib/radiant_reader/**/*", "LICENSE", "README.md"]
   end
 end
