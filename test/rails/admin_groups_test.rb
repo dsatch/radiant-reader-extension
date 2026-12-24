@@ -36,6 +36,12 @@ module RadiantReader
 
     # The pages, both ways.
 
+    test "the admin stylesheet's pictures are found" do
+      get ActionController::Base.helpers.asset_path("admin/reader_group.css")
+      assert_response :success
+      %w[chk_on chk_off].each { |picture| assert_match %r{url\("/assets/admin/#{picture}-\h+\.svg"\)}, response.body }
+    end
+
     test "the groups tree is the same as before" do
       assert_same_page(*both_ways do
         admin_sign_in

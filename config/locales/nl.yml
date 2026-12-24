@@ -342,7 +342,6 @@ nl:
     or: "of"
     or_edit_preferences: 'You can also <a href="%{url}">edit your account preferences</a>.'
     or_edit_profile: 'You can also <a href="%{url}">edit your profile</a> to add more information about yourself.'
-    or_individual_card: ' or click on an individual <img src="/images/furniture/vcard-16x16.png" /> to get their card.'
     other_messages: "Ad-hoc messages"
     page_access_explanation: "To restrict access to one or more groups, select them from the list below."
     page_not_public: "The page you have requested is not public. Please log in. If your account has the necessary permission you will be taken straight there."

@@ -372,6 +372,7 @@ module RadiantReader
 
     PAGES.each do |name, requests|
       test "the #{name} matches the old views" do
+        freeze_time # the page says when it was drawn
         new, old = both_ways(&requests)
         assert_same_page old, new
         assert_match(/\S/, new.last)

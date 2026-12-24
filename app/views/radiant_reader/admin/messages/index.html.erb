@@ -59,7 +59,7 @@
             <% end %>
             <% tbody.modify_cell do %>
               <td class="actions">
-                <%= link_to(image('delta') + ' ' + t('edit'), edit_admin_message_url(message), class: "action") %>
+                <%= link_to(image('delta.svg') + ' ' + t('edit'), edit_admin_message_url(message), class: "action") %>
                 <%= link_to(image('minus') + ' ' + t('remove'), admin_message_url(message), class: "action",
                             data: { turbo_method: :delete, turbo_confirm: t('reader_extension.really_delete_message', title: message.subject) }) %>
               </td>

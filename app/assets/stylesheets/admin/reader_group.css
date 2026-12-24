@@ -56,10 +56,10 @@
 
 form.button_to { display: inline; margin: 0; }
 button.fake_checkbox { border: 0; background-color: transparent; font: inherit; text-align: left; }
-.fake_checkbox { display: block; float: left; padding-left: 20px; cursor: pointer; background-repeat: no-repeat; background-position: 0 3px; text-decoration: none; color: #ccc; font-weight: normal; background-image: url(chk_off.png); }
+.fake_checkbox { display: block; float: left; padding-left: 20px; cursor: pointer; background-repeat: no-repeat; background-position: 0 3px; text-decoration: none; color: #ccc; font-weight: normal; background-image: url(chk_off.svg); }
 .fake_checkbox input { position: absolute; left: -9999px; }
-.fake_checkbox.checked { color: #5da454; background-image: url(chk_on.png); }
-.fake_checkbox.inherited { color: #bfe4b9; background-image: url(chk_on.png); cursor: default; }
+.fake_checkbox.checked { color: #5da454; background-image: url(chk_on.svg); }
+.fake_checkbox.inherited { color: #bfe4b9; background-image: url(chk_on.svg); cursor: default; }
 form[aria-busy="true"] .fake_checkbox { color: #8c8d8e; background-image: url(spinner.gif); }
 
 span.group_actions img { opacity: 0.5; }

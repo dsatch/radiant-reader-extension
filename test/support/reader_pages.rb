@@ -227,6 +227,7 @@ module RadiantReader
         # which neither Radiant had; the browser's drag and drop and no
         # Prototype script to even up the boxes.
         "admin/groups/_group_node.html.haml" => [
+          ["image('delta')", "image('delta.svg')"],
           [":method => 'delete', :confirm => t(\"reader_extension.really_delete_group\", :name => group.name), :class => 'action'",
            ":class => 'action', :data => {:turbo_method => :delete, :turbo_confirm => t(\"reader_extension.really_delete_group\", :name => group.name)}"],
           ["link_to image('reorder') + \" Reorder\"", "link_to \"Reorder\""]
@@ -254,6 +255,7 @@ module RadiantReader
         # were; no newsletter option, which the membership manager adds; the
         # sent times' colon.
         "admin/messages/index.html.haml" => [
+          ["image('delta')", "image('delta.svg')"],
           [":method => :delete, :class => \"action\", :confirm => t('reader_extension.really_delete_message', :title => message.subject)",
            ":class => \"action\", :data => {:turbo_method => :delete, :turbo_confirm => t('reader_extension.really_delete_message', :title => message.subject)}"]
         ],

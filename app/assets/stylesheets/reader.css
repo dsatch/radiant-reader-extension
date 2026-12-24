@@ -109,19 +109,8 @@ div.indented { margin-left: 40px; }
 #marginalia div.contact ul li address { overflow: hidden; }
 #marginalia div.contact ul li.edit { text-align: right; }
 
-a.vcard {
-  color: #50860e;
-  padding-left: 20px;
-  background: transparent url("furniture/vcard-16x16.png") no-repeat 0 0;
-}
-a.vcards {
-  color: #50860e;
-  padding-left: 24px;
-  background: transparent url("furniture/vcards.png") no-repeat 0 0;
-}
-
 h2 span.headernote { font-size: 70%; }
-h2 a.vcard, h2 a.csv {
+h2 a.csv {
   display: inline-block;
   height: 14px;
   width: 20px;

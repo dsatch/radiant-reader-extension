@@ -79,7 +79,6 @@ module RadiantReader
       get css
       assert_response :success
       assert_match "form.friendly div.hidden, form.friendly div.innocuous { display: none; }", response.body, "the spam trap is hidden"
-      assert_match %r{url\("/assets/furniture/vcard-16x16-\h+\.png"\)}, response.body, "its pictures are found"
       get js
       assert_response :success
       %w[div.notice,\ div.error a.toggle a.remotecontent].each do |selector|

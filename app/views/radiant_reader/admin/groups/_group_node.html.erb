@@ -31,7 +31,7 @@
     <% tbody.modify_cell do %>
       <td class="actions">
         <%= link_to_unless_current image('plus') + ' ' + t('reader_extension.add_subgroup'), new_admin_group_url(parent_id: group.id), class: 'action' %>
-        <%= link_to_unless_current image('delta') + ' ' + t('edit'), edit_admin_group_url(group), class: 'action' %>
+        <%= link_to_unless_current image('delta.svg') + ' ' + t('edit'), edit_admin_group_url(group), class: 'action' %>
         <%= link_to_unless_current image('minus') + ' ' + t('remove'), admin_group_url(group), class: 'action',
                                    data: { turbo_method: :delete, turbo_confirm: t("reader_extension.really_delete_group", name: group.name) } %>
         <%# The old link had a reorder.png that neither Radiant had. %>
