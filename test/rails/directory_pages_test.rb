@@ -254,6 +254,9 @@ module RadiantReader
       assert_select "#body a:not([href])", "totara"
       assert_select "#body img[src='/i.png'][alt=t]"
       assert_select "#body [onclick], #body a[href^=javascript]", 0
+      assert_select "#introduction strong", "rimu"
+      assert_select "#introduction a:not([href])", "totara"
+      assert_select "#introduction [onclick], #introduction a[href^=javascript]", 0
     end
 
     test "readers' email addresses are hidden from harvesters as Rails 2's hex mail_to did" do

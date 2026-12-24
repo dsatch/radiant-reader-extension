@@ -7,7 +7,7 @@
 <% end %>
 <% content_for :introduction do %>
   <% if Radiant.config['reader.show_descriptions?'] %>
-    <%= @reader.description %>
+    <%= clean_html(@reader.description) %>
     <p>
       <%= link_to t('reader_extension.edit_profile'), reader_edit_profile_url %>
     </p>

@@ -216,6 +216,8 @@ module RadiantReader
           ["= link_to reader.name, reader_url(reader, :format => :vcard), :class => 'vcard', :title => t('reader_extension.directory.vcard_link')",
            "= reader.name"]
         ],
+        # Formatted, as the description further down the page always was.
+        "readers/show.html.haml" => [["    = @reader.description\n", "    = clean_html(@reader.description)\n"]],
         "readers/_links.html.haml" => [[/  %li\n    = link_to t\("reader_extension.directory.vcard_link"\).*\n?/, ""]],
         "groups/show.html.haml" => [[/    = t\('or'\)\n    = link_to t\("reader_extension.vcard_file"\).*\n    = t\('reader_extension.or_individual_card'\)\n/, ""]],
         "admin/readers/_form.html.haml" => [
