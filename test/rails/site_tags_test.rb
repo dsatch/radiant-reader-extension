@@ -112,6 +112,27 @@ module RadiantReader
       assert_equal ["Cy Ng"], css_select("p.r").map(&:text)
     end
 
+    test "Available Tags has the tags' help, and Radiant's own for r:site if it has any" do
+      TagHelp::ALL.each_key { assert ::Page.tag_descriptions[_1].present?, _1 }
+      assert_includes ::Page.tag_descriptions["reader:postal_address"], "newline"
+      assert_match(/children/, ::Page.tag_descriptions["children:each"])
+    end
+
+    test "as the help says, a reader or group can be chosen, on any page" do
+      members = Group.find_by!(name: "Members")
+      members.update!(description: "All of us", homepage: @area)
+      @home.parts.create!(name: "body", content: <<~RADIUS)
+        <p id="reader"><r:reader id="#{@ann.id}"><r:name /></r:reader></p>
+        <p id="if"><r:if_reader>in</r:if_reader><r:unless_reader>out</r:unless_reader></p>
+        <p id="group"><r:group name="Members"><r:description /> <r:url /> <r:homepage><r:title /></r:homepage></r:group></p>
+      RADIUS
+      sign_in
+      get "/"
+      assert_select "#reader", "Ann Smith"
+      assert_select "#if", "out"
+      assert_select "#group", "All of us /members/ Members"
+    end
+
     test "links and images in an email are given the site's address" do
       html = ->(host, text) do
         Radiant::Config["site.host"] = host

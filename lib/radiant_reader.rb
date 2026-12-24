@@ -5,6 +5,7 @@ require "radiant_reader/passwords"
 require "radiant_reader/groups"
 require "radiant_reader/permissions"
 require "radiant_reader/messages"
+require "radiant_reader/tag_help"
 require "radiant_reader/tags"
 require "radiant_reader/reader_error"
 

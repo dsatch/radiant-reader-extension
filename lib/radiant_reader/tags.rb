@@ -94,7 +94,10 @@ module RadiantReader
     # Adds every tag to a Radiant page class, as Radiant's docs say an
     # extension should: each becomes a "tag:name" method, which Radiant's
     # PageContext finds. env_for(page) gives the page's TagEnvironment.
+    # Their help goes under Available Tags, except where Radiant has its
+    # own for the tag (r:site).
     def self.define_on_page(page_class, &env_for)
+      page_class.tag_descriptions.reverse_merge!(TagHelp::ALL)
       names.each do |name|
         page_class.send(:define_method, "tag:#{name}") do |tag|
           tag.globals.reader_env ||= env_for.call(self)

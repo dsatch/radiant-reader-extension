@@ -121,6 +121,8 @@ The tests run the old models, notifier and send action with ActiveRecord and Act
 
 ### Radius tags (ported)
 
+Every tag is described under Available Tags in Radiant's page editor. The help is in `lib/radiant_reader/tag_help.rb`: the old modules' descriptions, corrected where they no longer matched the tags, with the missing ones added.
+
 `RadiantReader::Tags` holds every tag from the old `ReaderTags`, `GroupTags` and `MessageTags` modules, 82 in all, with their attributes, plus the two old names that render their replacements (`r:truncate` and `r:recipient:edit_url`). `Tags.define_on` adds them to a Radius context. What they need from Rails, such as the reader signed in, finding readers and groups, the routes and the translations, comes from `tag.globals.reader_env`, a `TagEnvironment` the engine sets for each page; the module's comment lists what it answers. On a site page it takes them from the page's request: the reader signed in (as the reader's controllers find them), the site's address for links, and the page number for paginated reader lists. An email has no request, so nobody is signed in and links use the host they're given. (Until 20 December 2026 only the email side existed, so on the site nobody was signed in for the tags, `r:readers:each` failed and `r:reader_welcome` stopped the page; found by trying the pages in a browser.)
 
 - Readers: `r:reader` and its fields, organisation and postal address, `r:if_reader`, `r:unless_reader`, `r:readers:each`, `r:reader_list`, `r:reader_welcome` and `r:reader:controls`.
