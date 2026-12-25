@@ -73,7 +73,7 @@ module RadiantReader
       user = User.create!(name: "Ed Min", email: "ed@example.nz", login: "edmin", password: "Rimu-2026", password_confirmation: "Rimu-2026")
       post "/admin/login", params: { username_or_email: "edmin", password: "Rimu-2026" }
       get "/account/reader_session"
-      assert_redirected_to "/directory/profile"
+      assert_redirected_to "/account"
       reader = Reader.find_by(user_id: user.id)
       assert reader.activated?
       get "/account/logout"
@@ -90,7 +90,7 @@ module RadiantReader
       assert_redirected_to "/account"
       assert_equal ["Welcome"], ActionMailer::Base.deliveries.map(&:subject)
       get "/account/reader_session"
-      assert_redirected_to "/directory/profile", "and signs the reader in"
+      assert_redirected_to "/account", "and signs the reader in"
     end
 
     test "an incorrect activation shows the activation page without a flash" do
@@ -181,7 +181,7 @@ module RadiantReader
       assert @ann.reload.valid_password?("testify1")
       assert_redirected_to "/account"
       get "/account/reader_session"
-      assert_redirected_to "/directory/profile"
+      assert_redirected_to "/account"
     end
 
     test "a new password not confirmed, or with the wrong code, is an error and changes nothing" do
@@ -246,7 +246,7 @@ module RadiantReader
       Radiant::Config["reader.allow_registration?"] = true
       get "/account/login"
       assert_select "#controls", text: "Welcome! To take part, please log in or register."
-      assert_select "#controls a[href='http://www.example.com/directory/readers/new']", "register"
+      assert_select "#controls a[href='http://www.example.com/account/register']", "register"
       refute_match "translation missing", response.body
     end
 

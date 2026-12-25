@@ -1,8 +1,15 @@
 <% reader = local_assigns.fetch(:reader, @reader) %>
-<%= form_for reader, url: reader.new_record? ? readers_path : reader_path(reader), html: { class: 'friendly' } do |f| %>
+<%= form_for reader, url: reader.new_record? ? registration_path : reader_path(reader), html: { class: 'friendly' } do |f| %>
   <% render_region :form do |form| %>
     <% form.edit_name do %>
       <%= render partial: 'radiant_reader/accounts/edit_names', locals: { f: f } %>
+    <% end %>
+
+    <%# These three are shown where another extension adds them (Regions). %>
+    <% %w[phone mobile address].each do |fields| %>
+      <% form.public_send("edit_#{fields}") do %>
+        <%= render partial: "radiant_reader/accounts/#{fields}_fields", locals: { f: f } %>
+      <% end %>
     <% end %>
 
     <% form.edit_email do %>
@@ -14,11 +21,12 @@
           <br>
           <span class="formnote"><%= t('reader_extension.form_notes.account.email') %></span>
         </p>
-        <div class="innocuous">
+        <%# Hidden here as well as by a site's styles, which may not know it. %>
+        <div class="innocuous" style="display: none">
           <p>
             <%= f.label :email, nil, class: 'required' %>
             <br>
-            <%= f.text_field :email, class: 'standard', value: "" %>
+            <%= f.text_field :email, class: 'standard', value: "", autocomplete: 'off' %>
             <br>
             <span class="formnote"><%= t('reader_extension.spam_trap') %></span>
           </p>
@@ -29,7 +37,7 @@
           <br>
           <%= f.text_field :email, class: 'standard' %>
           <br>
-          <span class="formnote"><%= t('reader_extension.form_notes.account.email') %></span>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.email_change') %></span>
         </p>
       <% end %>
     <% end %>
@@ -39,38 +47,29 @@
         <p>
           <%= f.label :password, nil, class: 'required' %>
           <br>
-          <%= f.password_field :password, class: 'standard', autocomplete: 'off' %>
+          <%= f.password_field :password, class: 'standard', autocomplete: 'new-password' %>
           <br>
           <span class="formnote"><%= t('reader_extension.form_notes.account.new_password') %></span>
         </p>
         <p>
           <%= f.label :password_confirmation, nil, class: 'required' %>
           <br>
-          <%= f.password_field :password_confirmation, class: 'standard', autocomplete: 'off' %>
+          <%= f.password_field :password_confirmation, class: 'standard', autocomplete: 'new-password' %>
         </p>
       <% else %>
-        <div class="display_password">
-          <p>
-            <%= f.label :password, nil, class: 'optional' %>
-            <span class="password">
-              &bull;&bull;&bull;&bull;&bull;
-            </span>
-            <span class="formnote"><%= link_to t('reader_extension.change_password'), '#', class: 'toggle', rel: ".display_password, .new_password" %></span>
-          </p>
-        </div>
-        <div class="new_password hidden">
-          <p>
-            <%= f.label :password, t('reader_extension.new_password'), class: 'required' %>
-            <br>
-            <%= f.password_field :password, class: 'standard', autocomplete: 'off' %>
-            <span class="formnote"><%= t('reader_extension.form_notes.account.new_password') %></span>
-          </p>
-          <p>
-            <%= f.label :password_confirmation, t('reader_extension.confirm_new_password'), class: 'required' %>
-            <br>
-            <%= f.password_field :password_confirmation, class: 'standard', autocomplete: 'off' %>
-          </p>
-        </div>
+        <%# Shown at once, as this form is only for the email address and password (Dean, 26 Dec 2026). %>
+        <p>
+          <%= f.label :password, t('reader_extension.new_password'), class: 'optional' %>
+          <br>
+          <%= f.password_field :password, class: 'standard', autocomplete: 'new-password' %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.new_password') %>. <%= t('reader_extension.leave_password_blank') %></span>
+        </p>
+        <p>
+          <%= f.label :password_confirmation, t('reader_extension.confirm_new_password'), class: 'optional' %>
+          <br>
+          <%= f.password_field :password_confirmation, class: 'standard', autocomplete: 'new-password' %>
+        </p>
       <% end %>
     <% end %>
 
@@ -82,6 +81,10 @@
           <br>
           <%= password_field_tag 'reader[current_password]', nil, id: 'reader_current_password', class: 'standard', autocomplete: 'current-password' %>
           <br>
+          <% reader.errors[:current_password].each do |message| %>
+            <span class="formnote error"><%= message %></span>
+            <br>
+          <% end %>
           <span class="formnote"><%= t('reader_extension.form_notes.account.current_password') %></span>
         </p>
       <% end %>
@@ -94,8 +97,8 @@
     <% form.buttons do %>
       <p>
         <%= submit_tag reader.new_record? ? t('reader_extension.create_account') : t("reader_extension.update_account") %>
-        or
-        <%= link_to 'cancel', request.referer %>
+        <%= t('reader_extension.or') %>
+        <%= link_to t('reader_extension.cancel'), reader.new_record? ? '/' : reader_dashboard_url %>
       </p>
     <% end %>
   <% end %>

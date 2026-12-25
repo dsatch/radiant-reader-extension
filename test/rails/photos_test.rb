@@ -50,7 +50,7 @@ module RadiantReader
       assert_select "p.photo_upload label", "Photo"
       assert_select "p.photo_upload input[name='reader[remove_photo]']", 0, "nothing to remove yet"
       fields = css_select("form.friendly input, form.friendly select").map { _1["name"] }
-      assert_operator fields.index("reader[photo_upload]"), :>, fields.index("reader[nickname]")
+      assert_operator fields.index("reader[photo_upload]"), :>, fields.index("reader[surname]")
       assert_operator fields.index("reader[photo_upload]"), :<, fields.index("reader[phone]")
     end
 
@@ -97,7 +97,7 @@ module RadiantReader
       File.binwrite(path, "\xFF\xD8\xFF".b + ("x" * (5 * 1024 * 1024)))
       put_photo upload(path), phone: "07 999"
       assert_response :success
-      assert_select "h1", "Edit your profile"
+      assert_select "h1", "Update your contact details"
       assert_select "span.formnote.error", /this is over 5 MB/
       assert_nil @ann.reload.phone
     end
@@ -183,26 +183,21 @@ module RadiantReader
       refute @ann.reload.photo.attached?
     end
 
-    test "the profile form with a photo, and with a refused one, matches the old views with the photo field" do
+    test "the contact details form shows the photo, and why one was refused" do
       sign_in
       put_photo upload(photo)
-      { "with a photo" => -> { sign_in; get "/account/edit_profile" },
-        "with a refused photo" => lambda {
-          sign_in
-          fake = File.join(@dir, "fake.jpg")
-          File.write(fake, "Not a photo")
-          put_photo upload(fake)
-        } }.each do |name, requests|
-        new, old = both_ways(&requests)
-        assert_same_page old, new
-        assert_match(name == "with a photo" ? /img/ : /this isn&#39;t a JPEG|this isn't a JPEG/, new.last, name)
-      end
+      get "/account/edit_profile"
+      assert_select "p.photo_upload img", 1
+      fake = File.join(@dir, "fake.jpg")
+      File.write(fake, "Not a photo")
+      put_photo upload(fake)
+      assert_select "p.photo_upload.haserror .error", /this isn't a JPEG/
     end
 
-    test "only the profile form shows photo errors; other failed profile saves show the account form, as before" do
+    test "a failed save of the sign-in details shows their form" do
       sign_in
       put "/directory/readers/#{@ann.id}", params: { reader: { email: "", current_password: "Pinewood7" } }
-      assert_select "h1", "Preferences"
+      assert_select "h1", "Sign-in details"
     end
   end
 end

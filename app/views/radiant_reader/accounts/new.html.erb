@@ -4,16 +4,18 @@
   </p>
 <% end %>
 <% content_for :form do %>
-  <%= render partial: 'radiant_reader/accounts/form' %>
+  <%= render_region :main %>
 <% end %>
 <% content_for :notes do %>
   <h3>
     <%= t('reader_extension.notes').titlecase %>
   </h3>
   <ul class="friendly">
-    <li>
-      <%= t('reader_extension.confirming_email') %>
-    </li>
+    <% if confirm_registration? %>
+      <li>
+        <%= t('reader_extension.confirming_email') %>
+      </li>
+    <% end %>
     <%# The old note here told readers to get a Gravatar; readers will upload their own photos instead (Dean, 19 Dec 2026). %>
     <% if Radiant::Config['reader.terms_url'] %>
       <li>

@@ -14,10 +14,13 @@
     <span class="formnote"><%= t('reader_extension.form_notes.account.surname') %></span>
   </span>
 </p>
-<p class="nickname clear">
-  <%= f.label :nickname, nil, class: 'optional' %>
-  <br>
-  <%= f.text_field :nickname, class: 'standard' %>
-  <br>
-  <span class="formnote"><%= t('reader_extension.form_notes.account.nickname') %></span>
-</p>
+<%# Asked for only with the reader.show_nicknames? setting (Dean, 26 Dec 2026). %>
+<% if Radiant::Config['reader.show_nicknames?'] %>
+  <p class="nickname clear">
+    <%= f.label :nickname, nil, class: 'optional' %>
+    <br>
+    <%= f.text_field :nickname, class: 'standard' %>
+    <br>
+    <span class="formnote"><%= t('reader_extension.form_notes.account.nickname') %></span>
+  </p>
+<% end %>

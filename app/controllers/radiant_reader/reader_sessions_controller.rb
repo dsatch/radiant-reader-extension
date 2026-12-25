@@ -12,7 +12,7 @@ module RadiantReader
           elsif @reader.inactive?
             redirect_to reader_activation_url
           else
-            redirect_to reader_profile_url
+            redirect_to reader_dashboard_url
           end
         end
         format.js { render partial: "radiant_reader/accounts/controls", formats: [:html], layout: false }

@@ -28,7 +28,7 @@ module RadiantReader
     def register(fields = {}, email: "cy@example.nz")
       get "/account/register"
       field = session[:email_field]
-      post "/directory/readers", params: { reader: { forename: "Cy", surname: "Dee", password: "Matai-2026",
+      post "/account/register", params: { reader: { forename: "Cy", surname: "Dee", password: "Matai-2026",
                                                      password_confirmation: "Matai-2026", email: "" }.merge(fields),
                                            field => email }
     end
@@ -40,7 +40,7 @@ module RadiantReader
       assert_response :success
       field = session[:email_field]
       assert_match(/\A[\w-]{20}\z/, field)
-      assert_select "form.friendly[action='/directory/readers'] input[name='#{field}']#reader_#{field}"
+      assert_select "form.friendly[action='/account/register'] input[name='#{field}']#reader_#{field}"
       assert_select ".innocuous input[name='reader[email]'][value='']", 1, "the spam trap"
     end
 
@@ -78,9 +78,9 @@ module RadiantReader
     end
 
     test "a registration without the form's email field goes back to the form" do
-      post "/directory/readers", params: { reader: { forename: "Cy", surname: "Dee", email: "" } }
-      assert_redirected_to "http://www.example.com/directory/readers/new"
-      assert_equal "please_use_form", flash[:error]
+      post "/account/register", params: { reader: { forename: "Cy", surname: "Dee", email: "" } }
+      assert_redirected_to "http://www.example.com/account/register"
+      assert_equal "Please use the registration form", flash[:error]
     end
 
     test "registration is turned away when it isn't allowed, and when already signed in" do
@@ -91,7 +91,7 @@ module RadiantReader
       Radiant::Config["reader.allow_registration?"] = true
       sign_in
       get "/account/register"
-      assert_redirected_to "http://www.example.com/directory/readers/#{@ann.id}"
+      assert_redirected_to "http://www.example.com/account"
       assert_equal "You're already logged in!", flash[:error]
     end
 
@@ -120,9 +120,12 @@ module RadiantReader
       put "/directory/readers/#{@ann.id}", params: { reader: { forename: "Anne" } }
       assert_redirected_to "http://www.example.com/account"
       assert_equal ["Anne Smith", "Your account has been updated"], [@ann.reload.name, flash[:notice]]
-      put "/directory/readers/#{@ann.id}", params: { reader: { nickname: "" }.merge(email: "") }
+      put "/directory/readers/#{@ann.id}", params: { reader: { surname: "", phone: "07 333" } }
       assert_response :success
       assert_select "p.has_error"
+      assert_select "h1", "Update your contact details"
+      assert_select "input#reader_phone[value='07 333']", 1, "what was typed is kept"
+      assert_equal "Smith", @ann.reload.surname
     end
 
     # The changes Dean decided on 19 December 2026.
@@ -197,6 +200,122 @@ module RadiantReader
       Radiant::AdminUI.instance.account.edit.form.delete("edit_groups")
     end
 
+    # Dean, 26 December 2026: one form each for registering, contact details
+    # and sign-in details, and an account page that shows the details.
+
+    test "the other registration addresses go to the form" do
+      get "/directory/readers/new"
+      assert_redirected_to "/account/register"
+      get "/account/login"
+      assert_select "form.login a, .login_form li a[href='http://www.example.com/account/register']", "Registration"
+    end
+
+    test "a form left open in another tab still registers" do
+      get "/account/register"
+      field = session[:email_field]
+      get "/account/register"
+      assert_equal field, session[:email_field]
+      register
+      assert Reader.exists?(email: "cy@example.nz")
+      assert_nil session[:email_field]
+    end
+
+    test "the spam trap is hidden without the site's styles, and what bots see is named email" do
+      get "/account/register"
+      assert_select "div.innocuous[style='display: none'] input[name='reader[email]'][autocomplete=off]", 1
+    end
+
+    test "the registration form asks for a name, email and password, and says about the email only if one is sent" do
+      get "/account/register"
+      assert_equal %w[reader[forename] reader[surname] reader[email] reader[password] reader[password_confirmation]].sort,
+                   css_select("form.friendly input[name^='reader[']").map { _1["name"] }.sort
+      { true => 1, false => 0 }.each do |confirm, count|
+        Radiant::Config["reader.require_confirmation?"] = confirm
+        get "/account/register"
+        assert_equal count, response.body.scan("we will send a confirmation email").size
+      end
+    end
+
+    test "another extension can add the phones and address to registration" do
+      form = Radiant::AdminUI.instance.account.new.form
+      before = form.dup
+      form.concat %w[edit_phone edit_mobile edit_address]
+      Radiant::Config["reader.default_country"] = "New Zealand"
+      get "/account/register"
+      assert_select "form.friendly input[name='reader[phone]']", 1
+      assert_select "select[name='reader[post_country]'] option[selected]", "New Zealand"
+      register({ phone: "07 555", post_line1: "2 Rimu Street", post_city: "Tauranga", post_country: "New Zealand" })
+      assert_equal ["07 555", "New Zealand"], Reader.find_by(email: "cy@example.nz").then { [_1.phone, _1.post_country] }
+    ensure
+      form.replace(before)
+    end
+
+    test "the account page shows the reader's details, with links to change them" do
+      @ann.update!(phone: "07 111", post_line1: "1 <b>Tree</b> Road", post_city: "Rotorua", nickname: "")
+      sign_in("ann@example.nz")
+      get "/account"
+      assert_select "#body .contact_details dd", "Ann Smith"
+      assert_select ".contact_details dd", "ann@example.nz"
+      assert_select ".contact_details dd", "07 111"
+      assert_select ".contact_details dt", { text: "Mobile", count: 0 }, "nothing for what's blank"
+      assert_select ".contact_details address", /1 <b>Tree/
+      assert_select ".contact_details a[href$='/account/edit_profile']", "Update your contact details"
+      assert_select ".contact_details a[href$='/account/preferences']", "Change your email address or password"
+    end
+
+    test "without a directory a reader's own page is the account page" do
+      sign_in
+      get "/directory/profile"
+      assert_response :success
+      Radiant::Config["reader.directory_visibility"] = "none"
+      ["/directory/profile", "/directory/readers/#{@ann.id}"].each do |path|
+        get path
+        assert_redirected_to "http://www.example.com/account"
+      end
+      get "/account"
+      assert_select "a[href$='/directory/profile']", 0
+    end
+
+    test "the sign-in details form has only the email address and passwords" do
+      sign_in
+      get "/account/preferences"
+      assert_equal %w[reader[current_password] reader[email] reader[password] reader[password_confirmation]],
+                   css_select("form.friendly input[name^='reader[']").map { _1["name"] }.sort
+      put "/directory/readers/#{@ann.id}", params: { reader: { email: "ann@example.nz", password: "", password_confirmation: "" } }
+      assert_redirected_to "http://www.example.com/account"
+      assert @ann.reload.valid_password?("Pinewood7"), "blank boxes keep the password"
+      put "/directory/readers/#{@ann.id}", params: { reader: { password: "Totara-99", password_confirmation: "Totara-99",
+                                                               current_password: "wrong" } }
+      assert_select "p.haserror .error", "is not your current password"
+      put "/directory/readers/#{@ann.id}", params: { reader: { password: "Totara-99", password_confirmation: "Totara-99",
+                                                               current_password: "Pinewood7" } }
+      assert @ann.reload.valid_password?("Totara-99")
+      assert @ann.clear_password.blank?
+    end
+
+    test "the contact details form has no email address or password, and options by the settings" do
+      sign_in
+      fields = -> { get "/account/edit_profile"; css_select("form.friendly [name^='reader[']").map { _1["name"][/\[(\w+)/, 1] }.uniq }
+      plain = fields.()
+      assert_empty plain & %w[email password current_password nickname honorific dob description post_organisation]
+      assert_empty %w[forename surname photo_upload phone mobile post_line1 post_country unshareable] - plain
+      %w[reader.show_nicknames? reader.show_honorifics? reader.show_dobs? reader.postal.use_organisation?].each { Radiant::Config[_1] = true }
+      assert_equal %w[dob dob_secret honorific nickname post_organisation], (fields.() - plain).sort
+      Radiant::Config["reader.directory_visibility"] = "none"
+      refute_includes fields.(), "unshareable"
+    end
+
+    test "the country list keeps the reader's own country, and starts with the site's only for a new address" do
+      Radiant::Config["reader.default_country"] = "New Zealand"
+      sign_in
+      chosen = -> { get "/account/edit_profile"; css_select("select#reader_post_country option[selected]").map { _1["value"] } }
+      assert_equal ["New Zealand"], chosen.()
+      @ann.update!(post_line1: "1 Tree Road", post_city: "Rotorua")
+      assert_empty chosen.() - [""], "an address without a country stays without"
+      @ann.update!(post_country: "Aotearoa")
+      assert_equal ["Aotearoa"], chosen.()
+    end
+
     test "private and grouped directories work" do
       sign_in
       { "private" => "people", "grouped" => "All your group members" }.each do |visibility, heading|
@@ -239,9 +358,9 @@ module RadiantReader
       refute_match "<script>x", response.body
       get "/directory/readers/#{@bo.id}"
       assert_select "#page h1", "<b>Bo</b> Li"
-      @ann.update!(nickname: "<i>annie</i>")
+      @ann.update!(surname: "<i>Smith</i>")
       get "/account"
-      assert_select "#body p strong", "Hello <i>annie</i>."
+      assert_select "#body dd", "Ann <i>Smith</i>"
     end
 
     test "a reader's description keeps Textile and the GENEROUS tags, and nothing else" do
@@ -297,34 +416,6 @@ module RadiantReader
     # Each page, rendered with the new views and with the old ones.
 
     PAGES = {
-      "registration form" => -> { get "/account/register" },
-      "failed registration" => -> { register({ password_confirmation: "nope" }) },
-      "dashboard" => lambda {
-        Radiant::Config["reader.share_details?"] = true
-        sign_in
-        get "/account"
-      },
-      "dashboard without shared details" => lambda {
-        sign_in
-        get "/account"
-      },
-      "account settings" => lambda {
-        sign_in
-        get "/account/preferences"
-      },
-      "account settings with errors" => lambda {
-        sign_in
-        put "/directory/readers/#{@ann.id}", params: { reader: { email: "", current_password: "Pinewood7" } }
-      },
-      "profile form" => lambda {
-        sign_in
-        get "/account/edit_profile"
-      },
-      "profile form with every option" => lambda {
-        %w[reader.show_honorifics? reader.show_dobs? reader.postal.use_organisation? reader.show_descriptions?].each { Radiant::Config[_1] = true }
-        sign_in
-        get "/account/edit_profile"
-      },
       "public directory" => lambda {
         Radiant::Config["reader.directory_visibility"] = "public"
         sign_in

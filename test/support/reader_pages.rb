@@ -49,17 +49,12 @@ module RadiantReader
                    reader_activations/show.html.haml reader_activations/_activation_required.haml
                    password_resets/new.html.haml password_resets/create.html.haml password_resets/edit.html.haml
                    accounts/_controls.html.haml accounts/_flasher.html.haml
-                   accounts/_choose_memberships.html.haml accounts/_edit_names.html.haml accounts/_form.html.haml
-                   accounts/_preamble.html.haml accounts/_profile_form.html.haml accounts/dashboard.html.haml
-                   accounts/edit.html.haml accounts/edit_profile.html.haml accounts/new.html.haml
                    accounts/permission_denied.html.haml
                    readers/_description.html.haml readers/_directory.html.haml readers/_links.html.haml
                    readers/_list.html.haml readers/_memberships.html.haml readers/_profile.html.haml
                    readers/_reader.html.haml readers/index.html.haml readers/show.html.haml
                    groups/_group.html.haml groups/_group_node.html.haml groups/index.html.haml groups/show.html.haml
                    memberships/_membership.html.haml messages/preview.html.haml messages/show.html.haml
-                   dashboard/_description.html.haml dashboard/_directory.html.haml dashboard/_groups.html.haml
-                   dashboard/_messages.html.haml dashboard/_profile.html.haml dashboard/_welcome.html.haml
                    shared/_standard_reader_parts.html.haml shared/not_allowed.html.haml
                    admin/readers/_form.html.haml admin/readers/_password_fields.html.haml
                    admin/readers/_reader_group_node.html.haml admin/readers/_reader_groups.html.haml
@@ -120,42 +115,14 @@ module RadiantReader
       lines.join
     end
 
-    # The field the account form adds, as Dean decided (19 Dec 2026), in
-    # the old form's Haml, so the copies are compared with it in.
-    CURRENT_PASSWORD_FIELD = <<~HAML.gsub(/^/, "    ")
-      - form.edit_current_password do
-        - unless reader.new_record?
-          %p{:class => reader.errors[:current_password].any? ? 'haserror' : ''}
-            = label_tag 'reader_current_password', t('reader_extension.current_password'), :class => 'optional'
-            %br
-            = password_field_tag 'reader[current_password]', nil, :id => 'reader_current_password', :class => 'standard', :autocomplete => 'current-password'
-            %br
-            %span.formnote= t('reader_extension.form_notes.account.current_password')
-
-    HAML
-
-    PHOTO_FIELD = <<~HAML.gsub(/^/, "    ")
-      - form.edit_photo do
-        %p{:class => ['photo_upload', ('haserror' if reader.errors[:photo_upload].any?)].compact.join(' ')}
-          = f.label :photo_upload, nil, :class => 'optional'
-          %br
-          - if reader.photo?
-            = reader_photo(reader, size: 128)
-            %br
-            = f.check_box :remove_photo
-            = f.label :remove_photo
-            %br
-          = f.file_field :photo_upload, :accept => RadiantReader::PhotoUpload::TYPES.keys.join(","), :class => 'standard'
-          %br
-          - reader.errors[:photo_upload].each do |message|
-            %span.formnote.error= h(message)
-            %br
-          %span.formnote= t('reader_extension.form_notes.account.photo')
-
-    HAML
-
     PHOTO = "= content_tag(:div, link_to(reader_photo(@reader, size: (Radiant::Config['reader.gravatar_size'] || 40).to_i, " \
             "class: 'offset'), reader_url(@reader)), class: 'speaker')"
+
+    NEW_SETTINGS = lambda do |source|
+      source.sub(/^ *%p.*\n.*show_dobs.*\n/) do |lines|
+        %w[show_dobs? show_nicknames? default_country].map { |name| lines.gsub("show_dobs?", name) }.join
+      end
+    end
 
     # The old views, changed only where Rails 8 needs it: blocks that make
     # forms are output (=) rather than run (-), errors are read the Rails 8
@@ -163,8 +130,9 @@ module RadiantReader
     # mail_to is the ported one (tested against actionpack 2.3.18's own).
     # Haml doesn't escape, as Haml 3 didn't. The decided changes are made to
     # the copies too, and tested on their own: initials where the Gravatar
-    # was, no vCard links, the signed-out greeting from the locale, the
-    # current password and photo fields, and the directory's @groups.any? fix.
+    # was, no vCard links, the signed-out greeting from the locale, and the
+    # directory's @groups.any? fix. Registration, the account page and its
+    # forms were rebuilt (Dean, 26 Dec 2026), so have tests of their own.
     def self.old_views
       @old_views ||= begin
         dir = Dir.mktmpdir("old_reader_views")
@@ -204,9 +172,15 @@ module RadiantReader
     # The decided changes, view by view, each checked to apply.
     def self.old_view_changes(view, source)
       changes = {
-        "accounts/_form.html.haml" => [["    - form.edit_groups do\n", "#{CURRENT_PASSWORD_FIELD}    - form.edit_groups do\n"]],
-        "accounts/_profile_form.html.haml" => [["    - form.edit_dob do\n", "#{PHOTO_FIELD}    - form.edit_dob do\n"]],
-        "accounts/new.html.haml" => [[/    %li\n      = t\('reader_extension.getting_gravatar'\)\n.*\n/, ""]],
+        # The greeting goes to the account page, and the directory's links
+        # show only where there's a directory (Dean, 26 Dec 2026).
+        "accounts/_controls.html.haml" => [["current_reader.preferred_name), reader_profile_url", "current_reader.preferred_name), reader_dashboard_url"],
+                                           ["new_reader_url", "registration_url"]],
+        "reader_sessions/_login_form.html.haml" => [["new_reader_url", "registration_url"]] * 2,
+        "shared/_standard_reader_parts.html.haml" => [
+          [/^    (= link_to .*reader_index_url)\n    (= link_to .*reader_profile_url)$/,
+           ->(m) { "    - if directory?\n      #{m[1]}\n      #{m[2]}" }]
+        ],
         "readers/_reader.html.haml" => [
           ["    %td.gravatar\n      = link_to gravatar_for(reader, {:size => 18}, {:class => 'gravatar'}), reader_url(reader), :title => reader.preferred_name",
            "    %td.photo\n      = link_to reader_photo(reader, size: 18), reader_url(reader), :title => reader.preferred_name"],
@@ -290,7 +264,9 @@ module RadiantReader
           ['strftime("%d %b %Y at %H:%M\\"%S")', 'strftime("%d %b %Y at %H:%M:%S")'],
           ["map{|id| Group.find(id)}", "map{|id| RadiantReader::Group.find(id)}"]
         ],
-        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"]],
+        # With the nickname and country settings (Dean, 26 Dec 2026).
+        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"], NEW_SETTINGS],
+        "admin/reader_configuration/edit.html.haml" => [NEW_SETTINGS],
         # Invitations: Rails 8's form tag; each column its own field.
         "admin/group_invitations/new.html.haml" => [
           ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'preview_form', :method => 'post'} do",

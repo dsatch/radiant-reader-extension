@@ -57,7 +57,7 @@ module RadiantReader
       assert_select "p.exception", I18n.t("reader_extension.page_permission_denied")
       assert_select "#body p", /#{Regexp.escape(I18n.t("reader_extension.explain_access_error"))}/
       assert_select "#page h1", I18n.t("reader_extension.access_denied"), "in the reader's layout"
-      assert_select "#section_navigation a[href=?]", "http://www.example.com/account", text: "Dashboard"
+      assert_select "#section_navigation a[href=?]", "http://www.example.com/account", text: "Your account"
     end
 
     # Dean's addition (19 Dec 2026): the groups with access, those the

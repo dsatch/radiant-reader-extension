@@ -13,7 +13,7 @@
           <fieldset>
             <h3><%= t('reader_extension.registration').titlecase %></h3>
             <% %w[reader.allow_registration? reader.require_confirmation? reader.directory_visibility reader.get_profile?
-                  reader.show_honorifics? reader.show_descriptions? reader.show_dobs? reader.layout].each do |key| %>
+                  reader.show_honorifics? reader.show_descriptions? reader.show_dobs? reader.show_nicknames? reader.default_country reader.layout].each do |key| %>
               <p><%= edit_config key %></p>
             <% end %>
           </fieldset>

@@ -18,6 +18,14 @@ module RadiantReader
   # existing sites keep their data. Defined before the engine's
   # isolate_namespace, which would otherwise prefix them radiant_reader_.
   def self.table_name_prefix = ""
+
+  # Where the registration form is, when another extension moves it: a path
+  # without its first slash, set before the site's routes load. Nil is the
+  # reader's own address, register in the account folder. The other
+  # registration addresses go to it (AccountsController#new).
+  class << self
+    attr_accessor :registration_path
+  end
 end
 
 # The engine only loads inside a Rails app (Radiant); the rules above work

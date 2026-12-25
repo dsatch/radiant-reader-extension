@@ -98,9 +98,19 @@ module RadiantReader
       end
     end
 
-    def country_options_for_select(selected = nil, default_selected = "USA")
-      options_for_select(RadiantReader::PostalAddress::COUNTRIES, selected || default_selected)
+    # The countries, with a blank first. The reader's own is chosen, even
+    # one that isn't in the list, so saving the form never changes it. A
+    # reader without any address starts with the reader.default_country
+    # setting's (Dean, 26 Dec 2026); it was always "USA".
+    def country_options_for_select(reader)
+      countries = RadiantReader::PostalAddress::COUNTRIES
+      country = reader.post_country.presence
+      country ||= Radiant::Config["reader.default_country"].presence unless reader.persisted? && reader.postal_address?
+      options_for_select(["", *([country] - countries).compact, *countries], country)
     end
+
+    # Whether there's a directory for others to find a reader in.
+    def directory? = %w[public private grouped].include?(Radiant::Config["reader.directory_visibility"])
 
     def email_link(address)
       rails2_mail_to(address, nil, encode: :hex, replace_at: " at ", class: "mailto")

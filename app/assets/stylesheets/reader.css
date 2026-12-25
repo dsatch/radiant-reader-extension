@@ -58,6 +58,7 @@ form.friendly span.formnote {
   color: #8c8d8e;
 }
 form.friendly label.required { font-weight: bold; }
+form.friendly label.required::after { content: "*"; }
 form.friendly div.hidden, form.friendly div.innocuous { display: none; }
 form.friendly span.password {
   display: block;

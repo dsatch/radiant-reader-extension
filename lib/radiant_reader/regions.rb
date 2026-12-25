@@ -12,12 +12,20 @@ module RadiantReader
   # photos instead.
   # Changing the email address or password now needs the current password,
   # also as Dean decided, so the account form has a field for it.
+  #
+  # Since 26 December 2026 the account page shows the reader's contact
+  # details, in its main part, as few sites' layouts show a sidebar; the
+  # account form is only for the email address and password, with the names
+  # on the profile form; and the registration form has its own regions. Its
+  # form can also show edit_phone, edit_mobile and edit_address, which
+  # another extension can add by name.
   module Regions
     def self.account
       OpenStruct.new.tap do |account|
         account.dashboard = Radiant::AdminUI::RegionSet.new do |dashboard|
-          dashboard.main.concat %w[radiant_reader/dashboard/welcome radiant_reader/dashboard/groups]
-          dashboard.sidebar.concat %w[radiant_reader/dashboard/profile radiant_reader/dashboard/messages]
+          dashboard.main.concat %w[radiant_reader/dashboard/welcome radiant_reader/dashboard/contact_details
+                                   radiant_reader/dashboard/groups radiant_reader/dashboard/messages]
+          dashboard.sidebar.concat []
         end
         account.index = Radiant::AdminUI::RegionSet.new do |index|
           index.main.concat %w[radiant_reader/readers/directory]
@@ -28,7 +36,7 @@ module RadiantReader
         end
         account.edit = Radiant::AdminUI::RegionSet.new do |edit|
           edit.main.concat %w[preamble form]
-          edit.form.concat %w[edit_name edit_email edit_password edit_current_password buttons]
+          edit.form.concat %w[edit_email edit_password edit_current_password buttons]
         end
         account.edit_profile = Radiant::AdminUI::RegionSet.new do |edit_profile|
           edit_profile.main.concat %w[preamble profile_form]
@@ -40,7 +48,10 @@ module RadiantReader
         account.not_allowed = Radiant::AdminUI::RegionSet.new do |not_allowed|
           not_allowed.access.concat %w[radiant_reader/shared/groups_with_access]
         end
-        account.new = account.edit
+        account.new = Radiant::AdminUI::RegionSet.new do |new|
+          new.main.concat %w[preamble form]
+          new.form.concat %w[edit_name edit_email edit_password buttons]
+        end
       end
     end
 

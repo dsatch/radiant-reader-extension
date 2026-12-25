@@ -1,14 +1,4 @@
-<% content_for :introduction do %>
-  <p>
-    <%= link_to t('reader_extension.dashboard.profile'), reader_profile_url %>
-    |
-    <%= link_to t('reader_extension.dashboard.account'), reader_account_url %>
-    <% if Radiant.config['reader.share_details?'] %>
-      |
-      <%= link_to t('reader_extension.dashboard.edit_profile'), reader_edit_profile_url %>
-    <% end %>
-  </p>
-<% end %>
+<%# The links that were in the introduction are with the contact details now, as not every layout shows it. %>
 <% content_for :breadcrumbs do %>
   <%= link_to t('reader_extension.home'), '/' %>
   <%= t_html('reader_extension.separator') %>

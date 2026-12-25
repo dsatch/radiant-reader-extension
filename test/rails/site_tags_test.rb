@@ -38,7 +38,7 @@ module RadiantReader
       get "/members/"
       assert_response :success
       assert_select "#welcome .greeting", "Hello annie"
-      assert_select "#welcome a[href='http://www.example.com/account']", "Dashboard"
+      assert_select "#welcome a[href='http://www.example.com/account']", "Your account"
       assert_select "#welcome a[href='http://www.example.com/directory']"
       assert_select "#welcome a[href='/account/logout']"
       assert_select "#me", "Ann Smith"

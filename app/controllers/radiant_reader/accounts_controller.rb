@@ -6,10 +6,15 @@ module RadiantReader
   # - The forms take only their own fields (Accounts.form_fields).
   # - Changing the email address or password needs the current password.
   # - Subscription boxes change only the public groups they show.
+  # - Registration, contact details and sign-in details are each one form,
+  #   and the account page shows the contact details (26 Dec 2026). Another
+  #   extension adds to them through the regions, and to what registering
+  #   does by overriding the methods under "Registering" below.
   # - vCards are gone (decided 15 Dec), so the directory and a reader's
   #   page answer HTML and, for the directory, CSV.
   class AccountsController < ApplicationController
     before_action :check_registration_allowed, only: %i[new create]
+    before_action :check_not_registered, only: %i[new create]
     before_action :no_removing, only: %i[destroy]
     # Before the others, which need a reader: the old filters ended up in
     # this order, so a visitor was asked to sign in.
@@ -19,7 +24,14 @@ module RadiantReader
     before_action :restrict_to_self, only: %i[edit edit_profile update]
     before_action :get_readers_and_groups, only: %i[index show]
     before_action :require_reader_visibility
+    before_action :own_page_is_account, only: %i[show]
     before_action :ensure_groups_subscribable, only: %i[update create]
+
+    # Asked for by script, a page comes without the layout, so the
+    # registration form can be loaded into another page.
+    layout -> { false if request.xhr? }
+
+    helper_method :confirm_registration?
 
     def index
       respond_to do |format|
@@ -46,14 +58,16 @@ module RadiantReader
       expires_now
     end
 
+    # The registration form is at one address, which the others go to.
     def new
-      if current_reader
-        flash[:error] = t("reader_extension.already_logged_in")
-        redirect_to(reader_url(current_reader)) and return
+      unless request.path.chomp("/") == registration_path
+        flash.keep
+        redirect_to registration_path and return
       end
+      session[:return_to] = request.referer unless current_reader
       @reader = Reader.new
-      session[:return_to] = request.referer
-      session[:email_field] = @reader.generate_email_field_name
+      @reader.email_field = email_field_name
+      expires_now
     end
 
     def edit
@@ -66,33 +80,29 @@ module RadiantReader
 
     def create
       @reader = Reader.new(reader_params.except("group_ids"))
-      apply_groups(@reader)
-      @reader.clear_password = reader_params["password"]
+      @reader.clear_password = reader_params["password"] if keep_first_password?
 
       unless Accounts.blank?(reader_params["email"])
-        flash[:error] = t("reader_extension.please_avoid_spam_trap")
+        flash.now[:error] = t("reader_extension.please_avoid_spam_trap")
         @reader.email = ""
+        @reader.email_field = email_field_name
         @reader.errors.add(:trap, t("reader_extension.must_be_empty"))
         render(action: "new") and return
       end
 
       unless (@email_field = session[:email_field])
-        flash[:error] = "please_use_form"
-        redirect_to(new_reader_url) and return
+        flash[:error] = t("reader_extension.please_use_form")
+        redirect_to(registration_path) and return
       end
 
       @reader.email = scalar_param(@email_field)
+      @reader.email_field = @email_field
       if @reader.valid?
+        apply_groups(@reader)
         @reader.save!
-        if Radiant::Config["reader.require_confirmation?"]
-          @reader.send_activation_message
-        else
-          @reader.activate!
-        end
-        self.current_reader = @reader
-        redirect_to reader_activation_url
+        session.delete(:email_field)
+        registered(@reader)
       else
-        @reader.email_field = session[:email_field]
         render action: "new"
       end
     end
@@ -101,26 +111,23 @@ module RadiantReader
     # admin pages first. Rails 2 ran it without the action; Rails 8 needs one.
     def destroy; end
 
+    # Both forms, the contact details and the sign-in details, save here.
+    # One with mistakes is shown again.
     def update
       fields = reader_params
-      fields["clear_password"] = fields["password"] if fields.key?("password")
+      form = Accounts.sign_in_fields?(fields) ? "edit" : "edit_profile"
       if Accounts.needs_current_password?(@reader, fields) && !current_password_correct?(fields)
-        render(action: "edit") and return
+        render_form(form) and return
       end
 
       @reader.assign_attributes(fields.except("group_ids"))
-      apply_groups(@reader)
-      if @reader.save
+      if @reader.valid?
+        apply_groups(@reader)
+        @reader.save!
         flash[:notice] = t("reader_extension.account_updated")
         redirect_to reader_dashboard_url
-      elsif @reader.errors.include?(:photo_upload)
-        # The photo field is on the profile form. Other failed profile saves
-        # still show the account form, as before. The page's regions are
-        # chosen by template, which would otherwise follow the action.
-        @template_name = "edit_profile"
-        render action: "edit_profile"
       else
-        render action: "edit"
+        render_form(form)
       end
     end
 
@@ -154,11 +161,57 @@ module RadiantReader
       redirect_to "/admin/readers" # admin_readers_url, once the admin pages are ported
     end
 
-    def check_registration_allowed
-      return if Radiant::Config["reader.allow_registration?"]
+    # Someone signed in has an account already, unless they may register
+    # others.
+    def check_not_registered
+      return if performed? || !current_reader || may_register_others?
 
+      flash[:error] = t("reader_extension.already_logged_in")
+      redirect_to reader_dashboard_url
+    end
+
+    def check_registration_allowed = registration_open? || registration_closed
+
+    # Registering: what another extension can change.
+
+    def registration_open? = !!Radiant::Config["reader.allow_registration?"]
+
+    def registration_closed
       flash[:error] = t("reader_extension.registration_disallowed")
       redirect_to reader_login_url
+    end
+
+    # Whether the reader signed in may register other people.
+    def may_register_others? = false
+
+    # Whether a new reader is sent the activation message, rather than
+    # being activated at once.
+    def confirm_registration? = !!Radiant::Config["reader.require_confirmation?"]
+
+    # Whether a new reader's welcome message can include their password, as
+    # before.
+    def keep_first_password? = true
+
+    # What's done once a new reader is saved.
+    def registered(reader)
+      confirm_registration? ? reader.send_activation_message : reader.activate!
+      self.current_reader = reader
+      redirect_to registered_path
+    end
+
+    # Where a new reader goes.
+    def registered_path = reader_activation_url
+
+    # Sets the reader's groups from the form, once the rest of it is right.
+    def apply_groups(reader)
+      ids = Accounts.subscribed_group_ids(reader.group_ids, Group.subscribable.pluck(:id), reader_params["group_ids"])
+      reader.group_ids = ids if ids
+    end
+
+    # Without a directory nobody else sees a reader's page, so their own is
+    # the account page.
+    def own_page_is_account
+      redirect_to reader_dashboard_url if !performed? && @reader == current_reader && !helpers.directory?
     end
 
     private
@@ -187,9 +240,16 @@ module RadiantReader
       false
     end
 
-    def apply_groups(reader)
-      ids = Accounts.subscribed_group_ids(reader.group_ids, Group.subscribable.pluck(:id), reader_params["group_ids"])
-      reader.group_ids = ids if ids
+    # The email field's name on the registration form, which only this
+    # session knows. It stays the same until they've registered, so a form
+    # open in another tab still works.
+    def email_field_name = session[:email_field] ||= Reader.new.generate_email_field_name
+
+    # The page's regions are chosen by template, which would otherwise
+    # follow the action.
+    def render_form(name)
+      @template_name = name
+      render action: name
     end
 
     def get_readers_and_groups

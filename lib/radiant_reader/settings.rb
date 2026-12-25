@@ -1,6 +1,8 @@
 module RadiantReader
   # The reader's settings, as the old config/initializers/radiant_config.rb
-  # defined them: unchanged, with their defaults.
+  # defined them: unchanged, with their defaults. New (Dean, 26 Dec 2026):
+  # reader.show_nicknames?, whether the forms ask for a nickname, and
+  # reader.default_country, the country a blank address form starts with.
   #
   # Radiant 1's define stored each default in the database whenever the
   # site started, if it wasn't there. Radiant 8 registers its own settings'
@@ -24,6 +26,8 @@ module RadiantReader
       "reader.preferences_path" => { default: "account" },
       "reader.login_to" => { default: "dashboard" },
       "reader.show_honorifics?" => { default: false },
+      "reader.show_nicknames?" => { default: false },
+      "reader.default_country" => { select_from: PostalAddress::COUNTRIES, allow_blank: true },
       "reader.show_descriptions?" => { default: false },
       "reader.show_dobs?" => { default: false },
       "reader.searchable_columns" => { default: "forename surname email" },

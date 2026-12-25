@@ -180,9 +180,17 @@ Four changes from the old behaviour, decided by Dean on 19 December 2026:
 
 Each page is also rendered twice in the tests, with the new views and with copies of the old Haml views, and the two compared. Two changes Rails 8 makes for us: the inline sign-in and account controls answer JavaScript requests only from the site's own scripts, and Gravatars are gone: readers upload their own photos instead, optional, with their initials when there's none and admins able to remove one (Dean, 19 December 2026); see below.
 
+**One form each** (Dean, 26 December 2026), so that the membership manager can add to these pages rather than have its own:
+
+- **Registration** is at `/account/register`, and its other address, `/directory/readers/new`, goes there. It asks for a name, email address and password. Another extension can move it (`RadiantReader.registration_path=`, before the routes load), add the phones and address to it (`edit_phone`, `edit_mobile` and `edit_address` in the `account.new` form region), and change what registering does by overriding the methods marked for that in `AccountsController`. Its spam trap is hidden without the site's styles.
+- **The account page**, `/account`, shows the reader's contact details, groups and messages, with links to the two forms. The welcome is shown once, to someone who has just activated their account. Without a directory (`reader.directory_visibility` is none) a reader's own profile page goes to it.
+- **Contact details** are at `/account/edit_profile`: the name, phones, address and photo, and whatever the settings switch on. Whether to share them is asked only where there's a directory.
+- **Sign-in details**, the email address and password, are at `/account/preferences`.
+- **Two settings**: `reader.show_nicknames?` asks for a nickname, off unless switched on, and `reader.default_country` is the country a new address starts with, which was always USA. A reader's own country is kept even if it isn't in the list.
+
 **The rest of the account pages** followed: registration (with its hidden email field and spam trap), the dashboard, the account settings and profile forms, the directory, a reader's own and other readers' pages, groups and their members (with CSV downloads), and the messages sent to a reader. Their parts are still Radiant admin UI regions, so a site or another gem can add to them, as `Radiant::AdminUI.instance.account.edit.add(:form, "my_fields")`. Changes Dean decided on 19 December 2026:
 
-- **The forms take only their own fields.** Registration and the settings take names, email and password, the profile form the fields the settings switch on; another gem adds its own with `RadiantReader::Accounts.add_form_fields`.
+- **The forms take only their own fields.** They take the account fields and those the settings switch on; another gem adds its own with `RadiantReader::Accounts.add_form_fields`.
 - **Changing the email address or password needs the current password.**
 - **Subscription boxes change only the public groups they show**, as on the membership manager's forms; the old form replaced all the reader's groups with the ones ticked.
 - **The private and grouped directories work.** They called `@groups.any`, which doesn't exist, so they always failed.
@@ -275,9 +283,9 @@ This is primarily a framework and its main purpose is to take care of the dull m
 * activation by email confirmation
 * logging in and out
 * password reminders
-* edit account preferences
-* edit profile
-* dashboard view on login
+* change the email address or password
+* update contact details and photo
+* an account page on login
 * configurable members directory with csv and vcard export
 * administrative email messages for welcome, invitation, etc
 * ad-hoc email messages to some or all readers

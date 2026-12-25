@@ -1,0 +1,42 @@
+<%# Required where the site needs an address to post to, which another extension says (address_required?). %>
+<% reader = f.object %>
+<% needed = reader.try(:address_required?) ? 'required' : 'optional' %>
+<% if Radiant.config['reader.postal.use_organisation?'] %>
+  <p>
+    <%= f.label :post_organisation, nil, class: 'optional' %>
+    <br>
+    <%= f.text_field :post_organisation, class: 'standard' %>
+    <br>
+    <span class="formnote"><%= t('reader_extension.form_notes.account.post_organisation') %></span>
+  </p>
+<% end %>
+<p>
+  <%= f.label :post_line1, t('activerecord.attributes.radiant_reader/reader.postal_address'), class: needed %>
+  <br>
+  <%= f.text_field :post_line1, class: 'standard' %>
+</p>
+<p>
+  <%= f.label :post_line2, t('reader_extension.address_line_2'), class: 'optional' %>
+  <br>
+  <%= f.text_field :post_line2, class: 'standard' %>
+</p>
+<p>
+  <%= f.label :post_city, nil, class: needed %>
+  <br>
+  <%= f.text_field :post_city, class: 'standard' %>
+</p>
+<p>
+  <%= f.label :post_province, nil, class: 'optional' %>
+  <br>
+  <%= f.text_field :post_province, class: 'standard' %>
+</p>
+<p>
+  <%= f.label :postcode, nil, class: needed %>
+  <br>
+  <%= f.text_field :postcode, class: 'standard' %>
+</p>
+<p>
+  <%= f.label :post_country, nil, class: 'optional' %>
+  <br>
+  <%= f.select :post_country, country_options_for_select(reader), {}, class: 'standard' %>
+</p>

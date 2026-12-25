@@ -1,0 +1,27 @@
+<%# The reader's own contact details, from the membership manager's page of that name (Dean, 26 Dec 2026). %>
+<div class="dashboard_module contact_details">
+  <h3><%= t('reader_extension.dashboard.contact_details') %></h3>
+  <dl>
+    <% [[:name, current_reader.name], [:email, current_reader.email], [:phone, current_reader.phone], [:mobile, current_reader.mobile],
+        [:organisation, current_reader.organisation]].each do |field, value| %>
+      <% if value.present? %>
+        <dt><%= t("reader_extension.dashboard.#{field}") %></dt>
+        <dd><%= value %></dd>
+      <% end %>
+    <% end %>
+    <% if current_reader.postal_address? %>
+      <dt><%= t('reader_extension.dashboard.postal_address') %></dt>
+      <dd><%= current_reader.postal_address.to_html.html_safe %></dd>
+    <% end %>
+    <%= render_region :contact_details %>
+  </dl>
+  <p>
+    <%= link_to t('reader_extension.edit_profile'), reader_edit_profile_url %>
+    <br>
+    <%= link_to t('reader_extension.change_sign_in_details'), reader_account_url %>
+    <% if directory? %>
+      <br>
+      <%= link_to t('reader_extension.dashboard.profile'), reader_profile_url %>
+    <% end %>
+  </p>
+</div>

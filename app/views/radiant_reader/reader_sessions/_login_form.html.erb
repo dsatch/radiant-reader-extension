@@ -17,7 +17,7 @@
         <%= t('reader_extension.log_in') %>
         <% if Radiant::Config['reader.allow_registration?'] %>
           <%= t('or') %>
-          <%= link_to t('reader_extension.register'), new_reader_url %>
+          <%= link_to t('reader_extension.register'), registration_url %>
         <% end %>
       </h2>
     <% end %>
@@ -57,7 +57,7 @@
   <ul>
     <% if Radiant::Config['reader.allow_registration?'] %>
       <li>
-        <%= link_to t("reader_extension.registration").titlecase, new_reader_url %>
+        <%= link_to t("reader_extension.registration").titlecase, registration_url %>
         <%= t('reader_extension.is_free_and_quick') %>
       </li>
     <% end %>

@@ -444,11 +444,11 @@ class TagsTest < Minitest::Test
   # exists (the old key, under navigation, didn't), and asks only for a
   # log-in when registration is off, where the old tag showed nothing.
   def test_signed_out_controls_use_the_existing_greeting
-    greeting = "T(reader_extension.%swelcome_please_log_in;login_url=URL(reader_login_url);register_url=URL(new_reader_url))"
-    assert_equal %(|<div class="controls"><p>#{format(greeting, 'navigation.')}</p></div>), old_fix(:signed_out_controls)
+    greeting = "T(reader_extension.%swelcome_please_log_in;login_url=URL(reader_login_url);register_url=URL(registration_url))"
+    assert_equal %(|<div class="controls"><p>#{format(greeting, 'navigation.').sub('registration_url', 'new_reader_url')}</p></div>), old_fix(:signed_out_controls)
     assert_equal %(|<div class="controls"><p>#{format(greeting, '')}</p></div>), render(*FIXES[:signed_out_controls]).first
     assert_equal "", old_fix(:signed_out_closed), "the old tag showed nothing"
-    assert_equal %(<div class="controls"><p>T(reader_extension.welcome_please_log_in_only;login_url=URL(reader_login_url);register_url=URL(new_reader_url))</p></div>),
+    assert_equal %(<div class="controls"><p>T(reader_extension.welcome_please_log_in_only;login_url=URL(reader_login_url);register_url=URL(registration_url))</p></div>),
                  render(*FIXES[:signed_out_closed]).first
   end
 

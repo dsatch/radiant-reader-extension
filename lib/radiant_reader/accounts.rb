@@ -190,6 +190,9 @@ module RadiantReader
       (ACCOUNT_FIELDS + PROFILE_FIELDS + optional.select { |_, on| on }.keys + extra_form_fields).uniq
     end
 
+    # Whether a form posted sign-in details, which have a form of their own.
+    def sign_in_fields?(fields) = %w[email password].any? { fields.key?(_1) }
+
     def extra_form_fields = (@extra_form_fields ||= [])
     def add_form_fields(*fields) = extra_form_fields.concat(fields.flatten.map(&:to_s)).uniq!
 

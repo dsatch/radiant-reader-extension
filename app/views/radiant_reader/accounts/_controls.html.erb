@@ -1,10 +1,10 @@
 <% if !current_reader %>
   <%# The old key, navigation.welcome_please_log_in, didn't exist. Without registration there's no link to it (Dean, 19 Dec 2026). %>
   <% greeting = Radiant::Config['reader.allow_registration?'] ? 'welcome_please_log_in' : 'welcome_please_log_in_only' %>
-  <%= t("reader_extension.#{greeting}", login_url: reader_login_url, register_url: new_reader_url).html_safe %>
+  <%= t("reader_extension.#{greeting}", login_url: reader_login_url, register_url: registration_url).html_safe %>
 <% else %>
   <strong>
-    <%= link_to t('reader_extension.navigation.greeting', name: current_reader.preferred_name), reader_profile_url %>
+    <%= link_to t('reader_extension.navigation.greeting', name: current_reader.preferred_name), reader_dashboard_url %>
   </strong>
   <% if !current_reader.activated? %>
     <%= link_to t('reader_extension.navigation.activate'), reader_activation_url %>

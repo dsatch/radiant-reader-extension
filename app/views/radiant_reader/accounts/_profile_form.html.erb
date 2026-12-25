@@ -55,54 +55,15 @@
     <% end %>
 
     <% form.edit_phone do %>
-      <p>
-        <%= f.label :phone, nil, class: 'optional' %>
-        <br>
-        <%= f.text_field :phone, class: 'standard' %>
-        <span class="formnote"><%= t('reader_extension.form_notes.account.phone') %></span>
-      </p>
+      <%= render partial: 'radiant_reader/accounts/phone_fields', locals: { f: f } %>
     <% end %>
 
     <% form.edit_mobile do %>
-      <p>
-        <%= f.label :mobile, nil, class: 'optional' %>
-        <br>
-        <%= f.text_field :mobile, class: 'standard' %>
-        <span class="formnote"><%= t('reader_extension.form_notes.account.mobile') %></span>
-      </p>
+      <%= render partial: 'radiant_reader/accounts/mobile_fields', locals: { f: f } %>
     <% end %>
 
     <% form.edit_address do %>
-      <p>
-        <%= f.label :post_country, nil, class: 'optional' %>
-        <%= f.select :post_country, country_options_for_select(reader.post_country) %>
-        <br>
-        <span class="formnote"><%= t('reader_extension.form_notes.account.post_country') %></span>
-      </p>
-      <% if Radiant.config['reader.postal.use_organisation?'] %>
-        <p>
-          <%= f.label :post_organisation, nil, class: 'optional' %>
-          <%= f.text_field :post_organisation, class: 'standard' %>
-          <br>
-          <span class="formnote"><%= t('reader_extension.form_notes.account.post_organisation') %></span>
-        </p>
-      <% end %>
-      <p>
-        <%= f.label :post_line1, t('activerecord.attributes.radiant_reader/reader.postal_address'), class: 'optional' %>
-        <br>
-        <%= f.text_field :post_line1, class: 'standard' %>
-        <br>
-        <%= f.text_field :post_line2, class: 'standard' %>
-        <br>
-        <%= f.label :post_city, nil, class: 'optional' %>
-        <%= f.text_field :post_city, class: 'standard' %>
-        <br>
-        <%= f.label :post_province, nil, class: 'optional' %>
-        <%= f.text_field :post_province, class: 'standard' %>
-        <br>
-        <%= f.label :postcode, nil, class: 'optional' %>
-        <%= f.text_field :postcode, class: 'standard' %>
-      </p>
+      <%= render partial: 'radiant_reader/accounts/address_fields', locals: { f: f } %>
     <% end %>
 
     <% form.edit_description do %>
@@ -116,20 +77,27 @@
       <% end %>
     <% end %>
 
+    <% form.edit_groups do %>
+      <%= render partial: 'radiant_reader/accounts/choose_memberships' %>
+    <% end %>
+
     <% form.edit_shareability do %>
-      <p>
-        <%= f.check_box :unshareable, class: 'reversed' %>
-        <%= f.label :unshareable %>
-        <br>
-        <span class="formnote"><%= t('reader_extension.form_notes.account.unshareable') %></span>
-      </p>
+      <%# Whether to share only matters where there's a directory (Dean, 26 Dec 2026). %>
+      <% if directory? %>
+        <p>
+          <%= f.check_box :unshareable, class: 'reversed' %>
+          <%= f.label :unshareable %>
+          <br>
+          <span class="formnote"><%= t('reader_extension.form_notes.account.unshareable') %></span>
+        </p>
+      <% end %>
     <% end %>
 
     <% form.buttons do %>
       <p>
-        <%= submit_tag reader.new_record? ? t('reader_extension.create_account') : t("reader_extension.update_account") %>
-        or
-        <%= link_to 'cancel', request.referer %>
+        <%= submit_tag t("reader_extension.update_account") %>
+        <%= t('reader_extension.or') %>
+        <%= link_to t('reader_extension.cancel'), reader_dashboard_url %>
       </p>
     <% end %>
   <% end %>

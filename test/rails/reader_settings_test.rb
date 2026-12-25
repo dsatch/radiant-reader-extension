@@ -79,7 +79,8 @@ module RadiantReader
       refute definitions["reader.layout"].allow_blank
       assert definitions["email.layout"].allow_blank
       assert_equal Layout.all.map(&:name), definitions["reader.layout"].selection.map(&:last)
-      assert_equal 17, Settings::DEFINITIONS.size
+      assert_equal 19, Settings::DEFINITIONS.size, "the old 17, nicknames and the default country"
+      assert_includes definitions["reader.default_country"].selection.map(&:last), "New Zealand"
     end
 
     test "the defaults are stored once, where a site doesn't have them" do
@@ -89,7 +90,7 @@ module RadiantReader
       rows.create!(key: "reader.show_dobs?", value: "")
 
       stored = Settings.store_defaults
-      assert_equal 11, stored.size, "13 defaults, less the 2 the site has"
+      assert_equal 12, stored.size, "14 defaults, less the 2 the site has"
       assert_not_includes stored, "reader.directory_visibility"
       assert_equal "public", rows.find_by!(key: "reader.directory_visibility").value, "a site's own value stays"
       assert_equal "", rows.find_by!(key: "reader.show_dobs?").value, "a blank one too"
