@@ -16,14 +16,15 @@ module RadiantReader
   # Since 26 December 2026 the account page shows the reader's contact
   # details, in its main part, as few sites' layouts show a sidebar; the
   # account form is only for the email address and password, with the names
-  # on the profile form; and the registration form has its own regions. Its
-  # form can also show edit_phone, edit_mobile and edit_address, which
+  # on the profile form; and the registration form has its own regions. It
+  # asks for a name, email address and password. Its form can also show edit_phone, edit_mobile and edit_address, which
   # another extension can add by name.
   module Regions
     def self.account
       OpenStruct.new.tap do |account|
         account.dashboard = Radiant::AdminUI::RegionSet.new do |dashboard|
-          dashboard.main.concat %w[radiant_reader/dashboard/welcome radiant_reader/dashboard/contact_details
+          dashboard.main.concat %w[radiant_reader/dashboard/welcome radiant_reader/dashboard/confirm_address
+                                   radiant_reader/dashboard/contact_details
                                    radiant_reader/dashboard/groups radiant_reader/dashboard/messages]
           dashboard.sidebar.concat []
         end
@@ -97,7 +98,7 @@ module RadiantReader
         message.edit = Radiant::AdminUI::RegionSet.new do |edit|
           edit.main.concat %w[edit_header edit_form edit_popups]
           edit.form.concat %w[edit_subject edit_body edit_function edit_groups]
-          edit.form_bottom.concat %w[edit_timestamp edit_buttons]
+          edit.form_bottom.concat %w[edit_tag_reference edit_timestamp edit_buttons]
         end
         message.index = Radiant::AdminUI::RegionSet.new do |index|
           index.thead.concat %w[subject_header function_header groups_header sent_header modify_header]

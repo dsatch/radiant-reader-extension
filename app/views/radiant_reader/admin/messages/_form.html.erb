@@ -44,6 +44,16 @@
 </div>
 
 <% render_region :form_bottom do |form_bottom| %>
+  <% form_bottom.edit_tag_reference do %>
+    <p>
+      <span class="reference_links" data-controller="reference" data-reference-tags-url-value="<%= tags_admin_messages_path %>">
+        <%= t('reference') %>
+        <span id="tag_reference_link">
+          <a href="#" data-action="reference#loadTags"><%= t('available_tags') %></a>
+        </span>
+      </span>
+    </p>
+  <% end %>
   <% form_bottom.edit_timestamp do %>
     <%= updated_stamp @message %>
   <% end %>

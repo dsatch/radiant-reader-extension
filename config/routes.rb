@@ -28,11 +28,10 @@ RadiantReader::Engine.routes.draw do
 
   match "#{accounts_prefix}/activate/:id/:activation_code", to: "reader_activations#update", as: :activate_me, via: :all
   match "#{accounts_prefix}/repassword/:id/:confirmation_code", to: "password_resets#edit", as: :repassword_me, via: :all
-  # The registration form, and its old addresses, which go to it. It posts
-  # to its own address, so a form with mistakes keeps it.
-  registration = RadiantReader.registration_path || "#{accounts_prefix}/register"
-  get registration, to: "accounts#new", as: :registration
-  post registration, to: "accounts#create"
+  # The registration form posts to its own address, so a form with mistakes
+  # keeps it. Its old address in the directory goes to it.
+  get "#{accounts_prefix}/register", to: "accounts#new", as: :registration
+  post "#{accounts_prefix}/register", to: "accounts#create"
   match "#{accounts_prefix}/register", to: "accounts#new", as: :reader_register, via: :all
   match "#{accounts_prefix}/login", to: "reader_sessions#new", as: :reader_login, via: :all
   match "#{accounts_prefix}/logout", to: "reader_sessions#destroy", as: :reader_logout, via: :all

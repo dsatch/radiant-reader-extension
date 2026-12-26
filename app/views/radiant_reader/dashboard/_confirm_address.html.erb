@@ -1,0 +1,10 @@
+<%# Until they've followed the link in the activation message (Dean, 26 Dec 2026). %>
+<% unless current_reader.activated? %>
+  <div class="dashboard_module confirm_address">
+    <h3><%= t('reader_extension.dashboard.check_your_email') %></h3>
+    <p>
+      <%= t('reader_extension.dashboard.confirm_address', email: current_reader.email) %>
+      <%= link_to t('reader_extension.dashboard.send_again'), new_reader_activation_url %>.
+    </p>
+  </div>
+<% end %>

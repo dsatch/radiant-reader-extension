@@ -37,6 +37,12 @@ module RadiantReader
                                                                       none_found: })
       end
 
+      # The form's Available Tags list, for Radiant's reference popup.
+      def tags
+        @email_tags, @page_tags = MessageTagReference.split(::Page.tag_descriptions)
+        render layout: false
+      end
+
       # The page to preview and send the message.
       def show = render(:show)
 

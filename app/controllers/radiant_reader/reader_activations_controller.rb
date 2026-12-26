@@ -27,6 +27,7 @@ module RadiantReader
       if @reader
         @reader.activate!
         self.current_reader = @reader
+        flash[:notice] = t("reader_extension.address_confirmed")
         redirect_to default_welcome_url(@reader)
       else
         @error = t("reader_extension.please_check_message")

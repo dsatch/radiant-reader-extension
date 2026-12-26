@@ -3,6 +3,11 @@ module RadiantReader
   # Admin::MessagesHelper and the admin parts of ReaderHelper), for the
   # reader's admin pages.
   module AdminHelper
+    # A tag's help, written in Textile, as Radiant's own list shows it.
+    def textile_help(help)
+      RedCloth.new(::Radiant::Taggable::Util.strip_leading_whitespace(help)).tap { _1.hard_breaks = false }.to_html
+    end
+
     def render_reader_group_node(group, locals = {})
       render_node("radiant_reader/admin/readers/reader_group_node", group, locals)
     end

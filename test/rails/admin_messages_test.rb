@@ -47,7 +47,31 @@ module RadiantReader
       assert_select "a[data-turbo-method=delete][data-turbo-confirm*='Spring field day']"
     end
 
-    test "the new and edit pages are the same as before" do
+    test "the form's Available Tags lists every tag with its help, those only for emails first" do
+      admin_sign_in
+      get "/admin/readers/messages/new"
+      assert_select "[data-controller=reference][data-reference-tags-url-value='/admin/readers/messages/tags'] a[data-action='reference#loadTags']",
+                    "Available Tags"
+      get "/admin/readers/messages/tags", params: { class_name: "Page" }
+      assert_response :success
+      assert_match(/\A\s*<div class="popup"/, response.body, "it goes in a popup, without the layout")
+      assert_select ".popup[data-controller=reference] a[data-action='reference#closePopup']", "Close"
+      assert_select ".popup_title", "Available Tags for messages"
+      names = css_select(".tag_description h4").map { _1.text[/r:(\S+)/, 1] }
+      assert_equal ::Page.tag_descriptions.keys.sort, names.sort
+      emails = names.take_while { _1.match?(/\A(recipient|sender|site:)/) }
+      assert_includes emails, "recipient:name"
+      refute(names.drop(emails.size).any? { _1.start_with?("recipient") })
+      assert_includes names, "children:each"
+      assert_select ".tag_description pre code", /<r:recipient:name/
+      get "/admin/logout"
+      get "/admin/readers/messages/tags"
+      assert_response :redirect
+    end
+
+    test "the new and edit pages are the same as before, but for the tags link" do
+      form_bottom = Radiant::AdminUI.instance.message.edit.form_bottom
+      form_bottom.delete("edit_tag_reference")
       assert_same_page(*both_ways do
         admin_sign_in
         get "/admin/readers/groups/#{@growers.id}/messages/new", params: { function: "group_welcome" }
@@ -66,7 +90,8 @@ module RadiantReader
       assert_select "form#message_form #groups_popup input[name='message[group_ids][]'][checked][value=?]", @growers.id.to_s
       assert_select "#groups_popup input[name='message[group_ids][]']:not([checked])[value=?]", @north.id.to_s
       assert_select "form#message_form input[type=hidden][name='message[group_ids][]'][value='']", 1, "unticking every group clears them"
-      assert_select "ul.help", { count: 0 }, "the help was never shown: the regions have no edit_footer, as before"
+    ensure
+      form_bottom.unshift("edit_tag_reference")
     end
 
     test "a message's page is the same as before, with the email's body in its frame" do

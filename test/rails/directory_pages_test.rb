@@ -50,7 +50,7 @@ module RadiantReader
       reader = Reader.find_by(email: "cy@example.nz")
       assert reader&.persisted?
       assert_equal "Cy Dee", reader.name
-      assert_redirected_to "/account/reader_activation"
+      assert_redirected_to "/account"
       assert_equal reader.id.to_s, session["reader_credentials_id"].to_s, "signed in"
       assert_equal "Matai-2026", reader.clear_password, "kept for the welcome message, as before"
       assert reader.inactive?
@@ -208,6 +208,33 @@ module RadiantReader
       assert_redirected_to "/account/register"
       get "/account/login"
       assert_select "form.login a, .login_form li a[href='http://www.example.com/account/register']", "Registration"
+    end
+
+    test "a new reader's account page asks them to confirm their address, until they have" do
+      Radiant::Config["reader.require_confirmation?"] = true
+      register
+      follow_redirect!
+      assert_response :success
+      assert_select ".confirm_address h3", "Check your email to confirm your address"
+      assert_select ".confirm_address", /cy@example\.nz/
+      assert_select ".confirm_address a[href$='/account/reader_activation/new']", "send it again"
+      reader = Reader.find_by(email: "cy@example.nz")
+      get "/account/activate/#{reader.id}/#{reader.perishable_token}"
+      assert_redirected_to "/account"
+      assert_equal "Thank you. Your email address is confirmed and your account is active.", flash[:notice]
+      follow_redirect!
+      assert_select ".confirm_address", 0
+    end
+
+    test "registering an address that's registered already offers to sign in or reset the password" do
+      assert_no_difference("Reader.count") { register(email: "ann@example.nz") }
+      assert_select ".already_registered a[href$='/account/login']", "sign in"
+      assert_select ".already_registered a[href$='/account/password_reset/new']", "reset your password"
+      register(email: "not an address")
+      assert_select ".already_registered", 0
+      sign_in
+      put "/directory/readers/#{@ann.id}", params: { reader: { email: "bo@example.nz", current_password: "Pinewood7" } }
+      assert_select ".already_registered", 0, "someone changing their address has an account"
     end
 
     test "a form left open in another tab still registers" do

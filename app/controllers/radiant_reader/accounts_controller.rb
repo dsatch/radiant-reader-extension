@@ -58,7 +58,7 @@ module RadiantReader
       expires_now
     end
 
-    # The registration form is at one address, which the others go to.
+    # The registration form is at one address, which the old one goes to.
     def new
       unless request.path.chomp("/") == registration_path
         flash.keep
@@ -199,8 +199,9 @@ module RadiantReader
       redirect_to registered_path
     end
 
-    # Where a new reader goes.
-    def registered_path = reader_activation_url
+    # Where a new reader goes: their account page, which asks them to
+    # confirm their email address (Dean, 26 Dec 2026).
+    def registered_path = reader_dashboard_url
 
     # Sets the reader's groups from the form, once the rest of it is right.
     def apply_groups(reader)

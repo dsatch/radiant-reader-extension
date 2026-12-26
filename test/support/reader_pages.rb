@@ -226,8 +226,9 @@ module RadiantReader
            "= button_to page.title, toggle_admin_permissions_url, :params => {:group_id => group.id, :page_id => page.id}, :class => cssclass, :id => \"toggle_page_\#{page.id}\""]
         ],
         "admin/readers/_password_fields.html.haml" => [[/\A.*\z/m, STIMULUS_PASSWORD_FIELDS]],
-        # Messages (the help partial is kept, though the old pages never
-        # showed it: their regions had no edit_footer): Rails 8's form_for; Turbo's delete; the groups popup is
+        # Messages (the old pages never showed the help partial, as their
+        # regions had no edit_footer; there's a list of tags instead):
+        # Rails 8's form_for; Turbo's delete; the groups popup is
         # part of the form (the new partial, so not compared), and sending
         # is a POST (Dean, 19 Dec 2026); the mail gem's headers where TMail's
         # were; no newsletter option, which the membership manager adds; the

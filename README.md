@@ -182,8 +182,8 @@ Each page is also rendered twice in the tests, with the new views and with copie
 
 **One form each** (Dean, 26 December 2026), so that the membership manager can add to these pages rather than have its own:
 
-- **Registration** is at `/account/register`, and its other address, `/directory/readers/new`, goes there. It asks for a name, email address and password. Another extension can move it (`RadiantReader.registration_path=`, before the routes load), add the phones and address to it (`edit_phone`, `edit_mobile` and `edit_address` in the `account.new` form region), and change what registering does by overriding the methods marked for that in `AccountsController`. Its spam trap is hidden without the site's styles.
-- **The account page**, `/account`, shows the reader's contact details, groups and messages, with links to the two forms. The welcome is shown once, to someone who has just activated their account. Without a directory (`reader.directory_visibility` is none) a reader's own profile page goes to it.
+- **Registration** is at `/account/register`, and its other address, `/directory/readers/new`, goes there. It asks for a name, email address and password. An address that's already registered gets links to sign in and to reset the password. Another extension can add the phones and address to it (`edit_phone`, `edit_mobile` and `edit_address` in the `account.new` form region), and change what registering does by overriding the methods marked for that in `AccountsController`. Its spam trap is hidden without the site's styles.
+- **The account page**, `/account`, shows the reader's contact details, groups and messages, with links to the two forms. New readers go straight to it: it asks them to confirm their email address, with a link to send the message again, until they have. Without a directory (`reader.directory_visibility` is none) a reader's own profile page goes to it.
 - **Contact details** are at `/account/edit_profile`: the name, phones, address and photo, and whatever the settings switch on. Whether to share them is asked only where there's a directory.
 - **Sign-in details**, the email address and password, are at `/account/preferences`.
 - **Two settings**: `reader.show_nicknames?` asks for a nickname, off unless switched on, and `reader.default_country` is the country a new address starts with, which was always USA. A reader's own country is kept even if it isn't in the list.
@@ -207,6 +207,8 @@ Photos are stored with Active Storage, which Radiant loads; the site's `config/s
 Also fixed in this round: the models' labels and validation messages in the locale files were under the old model names (`reader`, `group`), which the namespaced models don't look up, so pages showed Rails' generic text, such as "this does not match the expected format" for "this doesn't look like an email address", and lost every Dutch label. They're under `radiant_reader/reader` and the like now. A site that overrides them in its own locale files needs the new names too.
 
 The readers admin pages, group permissions on pages, the groups admin pages, the messages admin pages, group invitations, the settings page and the page screens' groups are done.
+
+**Available Tags.** The message form has the link the page editor has, to a list of every Radius tag with its help. Other extensions' tags are in it, and the tags that work only in messages come first: those whose help starts "Only for use in emails". It replaces a short list in the old extension that its pages never showed.
 
 The groups admin pages (the tree, new, edit, a group's page with its membership and page ticks, and putting subgroups in order) are as before, with three changes Dean decided (19 Dec 2026):
 

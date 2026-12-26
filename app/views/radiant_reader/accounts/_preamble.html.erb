@@ -4,6 +4,15 @@
     <%= t('reader_extension.form_problem') + '.' %>
     <%= t('reader_extension.affected_fields_highlighted') %>
   </p>
+  <%# Someone who has registered before, most likely (Dean, 26 Dec 2026). %>
+  <% if @reader.new_record? && @reader.errors.of_kind?(:email, :taken) %>
+    <p class="already_registered">
+      <%= t('reader_extension.address_already_registered') %>
+      <%= link_to t('reader_extension.sign_in'), reader_login_url %>
+      <%= t('reader_extension.or') %>
+      <%= link_to t('reader_extension.reset_your_password'), new_password_reset_url %>.
+    </p>
+  <% end %>
 <% else %>
   <p>
     <%= t('reader_extension.bold_required') %>

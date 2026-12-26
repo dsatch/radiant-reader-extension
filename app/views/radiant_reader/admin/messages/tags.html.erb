@@ -1,0 +1,20 @@
+<%# Radiant's Available Tags popup (admin/references/tags), for messages. It's added at the end of the page, so it needs its own controller to close. %>
+<div class="popup" data-controller="reference">
+  <div class="popup_title">
+    <%= t('available_tags_for', name: t('reader_extension.message_tags.messages')) %>
+  </div>
+  <p>
+    <label class="inline" for="search_tag_reference"><%= t('reader_extension.message_tags.filter') %></label>
+    <input id="search_tag_reference" type="search" name="search_tag_reference" />
+    <span id="tag_search_found_count" class="info"></span>
+  </p>
+  <div class="reference">
+    <% { email: @email_tags, page: @page_tags }.each do |kind, tags| %>
+      <h3><%= t("reader_extension.message_tags.#{kind}") %></h3>
+      <% tags.each do |name, help| %>
+        <%= render 'admin/references/tag_reference', tag_name: name, description: textile_help(help) %>
+      <% end %>
+    <% end %>
+  </div>
+  <p class="close_link"><a href="#" data-action="reference#closePopup"><%= t('reader_extension.message_tags.close') %></a></p>
+</div>
