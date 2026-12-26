@@ -93,6 +93,15 @@ module RadiantReader
       assert_redirected_to "/account", "and signs the reader in"
     end
 
+    test "activating goes to the account page, whatever home page the reader's groups have" do
+      @bo.groups << Group.create!(name: "Newsletter", homepage: ::Page.create!(title: "News", slug: "/", breadcrumb: "News", status_id: 100))
+      refute_nil @bo.reload.home_url
+      2.times do
+        get "/account/activate/#{@bo.id}/#{@bo.reload.perishable_token}"
+        assert_redirected_to "/account"
+      end
+    end
+
     test "an incorrect activation shows the activation page without a flash" do
       put "/account/activate/#{@bo.id}/down%20perishcope"
       assert_response :success

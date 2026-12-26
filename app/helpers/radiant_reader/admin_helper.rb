@@ -74,16 +74,16 @@ module RadiantReader
       content_tag(:span, group.name, class: "group_tag #{group.name.parameterize}")
     end
 
-    # Each group's tag in a colour of its own, worked out from its id, and
-    # a lighter one on hover. The old code used the color gem's HSL; this
-    # gives the same colours (tested against color 1.8).
+    # Each group's tag in a colour of its own, worked out from its id as
+    # before, but paler, with dark text and an edge (admin/reader.css has
+    # its shape), and stronger on hover (Dean, 26 December 2026).
     def css_for_readers_groups(readers)
       groups = readers.map(&:groups).flatten.uniq.compact
       groups.map do |group|
         group_name = group.name.parameterize
         hue = ((Math.sin(group.id * 431.26570001) + 1) / 2) * 20_000 % 360
-        ".group_tag.#{group_name} { background-color: #{hsl_html(hue, 50, 68)}; } \n" \
-          "a:hover .group_tag.#{group_name} { background-color: #{hsl_html(hue, 50, 85)}; }"
+        ".group_tag.#{group_name} { background-color: #{hsl_html(hue, 55, 93)}; border-color: #{hsl_html(hue, 35, 74)}; color: #{hsl_html(hue, 45, 24)}; } \n" \
+          "a:hover .group_tag.#{group_name} { background-color: #{hsl_html(hue, 55, 85)}; }"
       end.join("\n")
     end
 

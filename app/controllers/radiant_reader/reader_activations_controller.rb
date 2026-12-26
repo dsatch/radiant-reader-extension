@@ -28,7 +28,8 @@ module RadiantReader
         @reader.activate!
         self.current_reader = @reader
         flash[:notice] = t("reader_extension.address_confirmed")
-        redirect_to default_welcome_url(@reader)
+        # Their account page, not a group's (Dean, 26 December 2026).
+        redirect_to reader_dashboard_url
       else
         @error = t("reader_extension.please_check_message")
         expires_now
@@ -48,7 +49,7 @@ module RadiantReader
 
       flash[:notice] = "#{t('reader_extension.hello').titlecase} #{@reader.preferred_name}! " \
                        "#{t('reader_extension.already_active')}"
-      redirect_back_or_to default_welcome_url(@reader)
+      redirect_back_or_to reader_dashboard_url
     end
   end
 end
