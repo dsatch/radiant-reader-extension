@@ -1,7 +1,7 @@
 module RadiantReader
   # Signing in and out, from the old ReaderSessionsController.
   class ReaderSessionsController < ApplicationController
-    before_action :require_reader, only: :destroy
+    skip_before_action :require_reader
 
     def show
       @reader = current_reader
@@ -74,9 +74,11 @@ module RadiantReader
       end
     end
 
-    # Signing out also signs an admin user out of Radiant.
+    # Signing out also signs an admin user out of Radiant. Someone who has
+    # already signed out goes to the login page too: asking them to sign in
+    # first would remember this address, and sign them out again once they had.
     def destroy
-      current_reader_session.destroy
+      current_reader_session.destroy if set_reader
       if current_user
         session[:user_id] = nil
         @current_user = nil

@@ -55,6 +55,15 @@ module RadiantReader
       assert_response :success
     end
 
+    test "signing out when already signed out doesn't sign the reader out the next time" do
+      get "/account/logout"
+      assert_redirected_to "/account/login"
+      sign_in
+      assert_redirected_to "/account"
+      get "/account"
+      assert_response :success
+    end
+
     test "a reader not yet activated is sent to activate" do
       sign_in("bo@example.nz", "Kauri88")
       get "/account/login"
@@ -290,14 +299,17 @@ module RadiantReader
     end
 
     # Pages that need a reader send others to sign in, and come back after.
-    test "signing out needs a reader; the sign-in page then returns to it" do
+    # Signing out doesn't, as they'd be signed out again (Dean, 26 Dec 2026).
+    test "a page that needs a reader is returned to after signing in, but not signing out" do
       get "/account/reader_session", headers: { "Accept" => "text/html" }
       assert_redirected_to "/account/login"
-      delete "/account/reader_session"
+      get "/account/edit_profile"
       assert_redirected_to "/account/login"
       assert_equal "Please log in", flash[:notice]
+      delete "/account/reader_session"
+      assert_redirected_to "/account/login"
       sign_in
-      assert_redirected_to "/account/reader_session"
+      assert_redirected_to "/account/edit_profile"
     end
 
     PAGES = {
