@@ -6,10 +6,10 @@
 
 <div class="outset" id="readers_table">
   <div id="index_search_bar">
-    <%= form_tag admin_readers_path, method: "get" do %>
-      <%= label_tag(:q, "Search for:") %>
-      <%= text_field_tag(:q, params[:q]) %>
-      <%= submit_tag("Search") %>
+    <%= form_tag admin_readers_path, method: "get", role: "search" do %>
+      <%= search_field_tag :q, params[:q], placeholder: "Search readers", "aria-label": "Search readers" %>
+      <%= submit_tag "Search", name: nil %>
+      <% if params[:q].present? %><%= link_to "Show all", admin_readers_path %><% end %>
     <% end %>
   </div>
 

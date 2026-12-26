@@ -28,14 +28,18 @@ module RadiantReader
       Rack::Test::UploadedFile.new(path, "image/jpeg")
     end
 
+    # The readers list without its search form, which is new (Dean, 27
+    # December 2026).
+    def without_search((status, body)) = [status, body.sub(%r{(<div id="index_search_bar">).*?</form>}m, '\\1')]
+
     # The pages, both ways.
 
     test "the readers list is the same as before" do
       Radiant::Config["reader.show_descriptions?"] = true
-      assert_same_page(*both_ways do
+      assert_same_page(*both_ways {
         admin_sign_in
         get "/admin/readers"
-      end)
+      }.map { without_search(_1) })
       assert_select "tr.disabled td.name.inactive a.untrusted", "Bo Li"
       assert_select "a.group_link span.group_tag.northland", "Northland"
       assert_select "head style", /\.group_tag\.northland \{ background-color: #[0-9a-f]{6}; \}/
@@ -45,10 +49,13 @@ module RadiantReader
 
     test "a search of the readers list is the same as before" do
       Radiant::Config["reader.searchable_columns"] = "forename surname email"
-      assert_same_page(*both_ways do
+      assert_same_page(*both_ways {
         admin_sign_in
         get "/admin/readers", params: { q: "ann" }
-      end)
+      }.map { without_search(_1) })
+      get "/admin/readers", params: { q: "ann" }
+      assert_select "#index_search_bar input[type=search][name=q][value=ann][aria-label]"
+      assert_select "#index_search_bar a[href='/admin/readers']", "Show all"
       assert_select "td.name a", "Ann Smith"
       assert_select "td.name a", text: "Bo Li", count: 0
     end

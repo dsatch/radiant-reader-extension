@@ -196,7 +196,9 @@ module RadiantReader
     def is_user? = !user.nil?
     def is_admin? = is_user? && user.admin?
 
-    def find_homepage = groups.with_home_page.first&.homepage
+    # The first of their groups' home pages that's published. The outer
+    # group's comes first when two groups have the same place in the order.
+    def find_homepage = groups.with_home_page.sort_by { [_1.position.to_i, _1.depth, _1.id] }.map(&:homepage).find { _1&.published? }
     def home_url = find_homepage&.url
 
     # The directory as CSV. No access checks are made here.

@@ -202,6 +202,15 @@ module RadiantReader
       Group.create!(name: "Members", homepage: home).admit(r)
       assert_equal home, r.reload.find_homepage
       assert_equal "/members/", r.home_url
+
+      # The outer group's page first, and only one that's published.
+      members = Group.find_by!(name: "Members")
+      north = Group.create!(name: "North", parent: members, homepage: ::Page.find_by(parent_id: nil))
+      north.admit(r)
+      Group.where(id: [members.id, north.id]).update_all(position: 1)
+      assert_equal home, r.reload.find_homepage
+      home.update!(status_id: Status[:draft].id)
+      assert_equal "/", r.reload.home_url
     end
 
     test "csv_for" do

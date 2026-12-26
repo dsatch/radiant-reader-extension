@@ -8,6 +8,15 @@
 #messages_table td.name span.function { color: #c00; font-size: 80%; font-weight: normal; }
 #messages_table td.name span.function a { color: #06c; }
 
+#index_search_bar { padding: 10px 14px; border-bottom: 1px solid #ddd; background: #f7f7f7; }
+#index_search_bar form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+#index_search_bar input { box-sizing: border-box; height: 32px; margin: 0; border: 1px solid #aaa; border-radius: 4px; font: 14px "Lucida Grande", "Segoe UI", sans-serif; }
+#index_search_bar input[type=search] { flex: 0 1 320px; min-width: 0; padding: 0 10px; background: #fff; color: #333; appearance: auto; }
+#index_search_bar input[type=submit] { padding: 0 14px; background: #fff; color: #333; cursor: pointer; }
+#index_search_bar input[type=submit]:hover { border-color: #666; }
+#index_search_bar input:focus-visible { outline: 2px solid #06c; outline-offset: 1px; }
+#index_search_bar a { font-size: 13px; }
+
 #readers_table tbody tr.disabled { color: #aaa; }
 #readers_table tbody tr.disabled a { color: #999; }
 
