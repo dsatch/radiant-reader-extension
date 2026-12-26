@@ -135,7 +135,7 @@ module RadiantReader
     WORDS_EDITED = <<~HAML
       %p
         = label_tag "reader_registration_words", t("config.reader.registration_words")
-        = text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], :id => "reader_registration_words", :class => "textarea", :rows => 10, :style => "width: 100%"
+        = text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], :id => "reader_registration_words", :class => "textarea", :rows => 10
         %span.formnote= t("reader_extension.registration_words_about")
     HAML
 
@@ -281,8 +281,11 @@ module RadiantReader
           ["map{|id| Group.find(id)}", "map{|id| RadiantReader::Group.find(id)}"]
         ],
         # With the nickname and country settings (Dean, 26 Dec 2026).
-        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"], NEW_SETTINGS],
-        "admin/reader_configuration/edit.html.haml" => [NEW_SETTINGS],
+        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"], NEW_SETTINGS,
+                                                         # Each Edit opens its own section (Dean, 26 Dec 2026).
+                                                         ["edit_admin_reader_settings_url, :method => :get", "edit_admin_reader_settings_url, :method => :get, :params => {:section => 'reader'}"]],
+        "admin/reader_configuration/edit.html.haml" => [NEW_SETTINGS, ['- body_classes << "reversed"', "- body_classes << \"reversed\"\n- include_stylesheet('admin/reader')"],
+                                                         [":method => :put}", ":method => :put, :class => 'reader_settings'}"]],
         # Invitations: Rails 8's form tag; each column its own field.
         "admin/group_invitations/new.html.haml" => [
           ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'preview_form', :method => 'post'} do",

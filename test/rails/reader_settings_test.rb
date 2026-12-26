@@ -65,6 +65,21 @@ module RadiantReader
       assert_select "textarea[name='config[reader.registration_words]']", text: "<p>Join us</p>"
     end
 
+    test "each Edit opens its own section, and saving leaves the rest alone" do
+      Radiant::Config["reader.show_dobs?"] = true
+      admin_sign_in
+      get "/admin/reader_settings"
+      assert_select "#reader_settings form[action$='/admin/reader_settings/edit'] input[name=section][value=reader]"
+      get "/admin/reader_settings/edit", params: { section: "reader" }
+      assert_select "form.reader_settings fieldset", 2
+      assert_select "form.reader_settings input[type=hidden][name=section][value=reader]"
+      get "/admin/reader_settings/edit", params: { section: "another" }
+      assert_select "form.reader_settings fieldset", 0
+      put "/admin/reader_settings", params: { section: "another", config: { "email.prefix" => "[Trees]" } }
+      assert_redirected_to "/admin/reader_settings"
+      assert_equal true, Radiant::Config["reader.show_dobs?"]
+    end
+
     test "only admins see or change the settings" do
       admin_sign_in("editor")
       get "/admin/reader_settings"

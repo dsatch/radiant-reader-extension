@@ -8,6 +8,11 @@ module RadiantReader
       RedCloth.new(::Radiant::Taggable::Util.strip_leading_whitespace(help)).tap { _1.hard_breaks = false }.to_html
     end
 
+    # Whether the reader settings' form shows this section: the one whose
+    # Edit was pressed, or every section without one. Other extensions'
+    # sections ask it too, and give their Edit button the same name.
+    def settings_section?(name) = params[:section].blank? || params[:section].to_s == name.to_s
+
     def render_reader_group_node(group, locals = {})
       render_node("radiant_reader/admin/readers/reader_group_node", group, locals)
     end

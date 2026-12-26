@@ -65,3 +65,17 @@ div#deliver ul#select_recipients label.select_all { color: #c00; font-size: 80%;
 
 ul.help { list-style: square; color: #666; font-size: 85%; }
 ul.help code { color: #c00; font-size: 115%; }
+
+/* the settings: boxes that show what's in them, with their notes below */
+
+#content form.reader_settings p input.textbox,
+#content form.reader_settings p textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  font-size: 110%;
+}
+#content form.reader_settings p input[type=checkbox] { margin-right: 0.5em; }
+#content form.reader_settings p textarea { field-sizing: content; min-height: 6em; }
+#content form.reader_settings p .desc,
+#content form.reader_settings p .formnote { display: block; margin-top: 0.25em; }

@@ -1,4 +1,5 @@
 <% body_classes << "reversed" %>
+<% include_stylesheet('admin/reader') %>
 
 <% render_region :main do |main| %>
   <% main.edit_header do %>
@@ -6,31 +7,37 @@
   <% end %>
 
   <% main.edit_form do %>
-    <%= form_for :config, url: admin_reader_settings_url, html: { "data-onsubmit_status" => "Saving changes&#8230;", method: :put } do |f| %>
+    <%= form_for :config, url: admin_reader_settings_url, html: { "data-onsubmit_status" => "Saving changes&#8230;", method: :put, class: "reader_settings" } do |f| %>
+      <%# The one section whose Edit was pressed, kept if a mistake shows the form again. %>
+      <%= hidden_field_tag :section, params[:section], id: nil if params[:section].present? %>
       <%= render_region :form_top %>
       <% render_region :form do |form| %>
         <% form.edit_registration do %>
-          <fieldset>
-            <h3><%= t('reader_extension.registration').titlecase %></h3>
-            <% %w[reader.allow_registration? reader.require_confirmation? reader.directory_visibility reader.get_profile?
-                  reader.show_honorifics? reader.show_descriptions? reader.show_dobs? reader.show_nicknames? reader.default_country reader.layout].each do |key| %>
-              <p><%= edit_config key %></p>
-            <% end %>
-            <p>
-              <%= label_tag "reader_registration_words", t("config.reader.registration_words") %>
-              <%= text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], id: "reader_registration_words", class: "textarea", rows: 10, style: "width: 100%" %>
-              <span class="formnote"><%= t("reader_extension.registration_words_about") %></span>
-            </p>
-          </fieldset>
+          <% if settings_section?(:reader) %>
+            <fieldset>
+              <h3><%= t('reader_extension.registration').titlecase %></h3>
+              <% %w[reader.allow_registration? reader.require_confirmation? reader.directory_visibility reader.get_profile?
+                    reader.show_honorifics? reader.show_descriptions? reader.show_dobs? reader.show_nicknames? reader.default_country reader.layout].each do |key| %>
+                <p><%= edit_config key %></p>
+              <% end %>
+              <p>
+                <%= label_tag "reader_registration_words", t("config.reader.registration_words") %>
+                <%= text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], id: "reader_registration_words", class: "textarea", rows: 10 %>
+                <span class="formnote"><%= t("reader_extension.registration_words_about") %></span>
+              </p>
+            </fieldset>
+          <% end %>
         <% end %>
 
         <% form.edit_sender do %>
-          <fieldset>
-            <h3>Administrative email</h3>
-            <% %w[email.name email.address email.prefix email.layout].each do |key| %>
-              <p><%= edit_config key %></p>
-            <% end %>
-          </fieldset>
+          <% if settings_section?(:reader) %>
+            <fieldset>
+              <h3>Administrative email</h3>
+              <% %w[email.name email.address email.prefix email.layout].each do |key| %>
+                <p><%= edit_config key %></p>
+              <% end %>
+            </fieldset>
+          <% end %>
         <% end %>
       <% end %>
 
