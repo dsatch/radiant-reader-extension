@@ -83,6 +83,7 @@ en:
       show_descriptions?: "Show biography"
       show_dobs?: "Show dates of birth"
       show_nicknames?: "Ask for a nickname"
+      registration_words: "Registration page words"
       default_country: "Country for new addresses"
     email:
       address: "Message reply-to"
@@ -405,6 +406,7 @@ en:
     public_if_no_groups: "Leave all groups unchecked for public access"
     reader: 'Reader'
     reader_admin: "Reader administration"
+    registration_words_about: "Shown above the registration form, such as why to register. Leave a blank line between paragraphs, or use HTML."
     reader_configuration_page: "reader settings"
     reader_emails: "Administrative messages"
     reader_logged_in_as: "You are logged in as %{name}."

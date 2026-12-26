@@ -110,6 +110,15 @@ module RadiantReader
     end
 
     # Whether there's a directory for others to find a reader in.
+    # The words above the registration form (reader.registration_words), or
+    # nil. Administrators write them, as HTML or as plain paragraphs.
+    def registration_words
+      words = Radiant::Config["reader.registration_words"].to_s.strip
+      return if words.empty?
+
+      words.match?(%r{</?[a-z]}i) ? words.html_safe : simple_format(words)
+    end
+
     def directory? = %w[public private grouped].include?(Radiant::Config["reader.directory_visibility"])
 
     def email_link(address)

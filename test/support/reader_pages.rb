@@ -121,8 +121,23 @@ module RadiantReader
     NEW_SETTINGS = lambda do |source|
       source.sub(/^ *%p.*\n.*show_dobs.*\n/) do |lines|
         %w[show_dobs? show_nicknames? default_country].map { |name| lines.gsub("show_dobs?", name) }.join
+      end.sub(/^( *)%p.*\n.*(show|edit)_config.*reader\.layout.*\n/) do |lines|
+        lines + (Regexp.last_match(2) == "show" ? WORDS_SHOWN : WORDS_EDITED).gsub(/^(?=.)/, Regexp.last_match(1))
       end
     end
+
+    # The registration page's words (Dean, 26 Dec 2026).
+    WORDS_SHOWN = <<~HAML
+      %p.ruled
+        %label= t("config.reader.registration_words").titlecase
+        %span= Radiant::Config["reader.registration_words"]
+    HAML
+    WORDS_EDITED = <<~HAML
+      %p
+        = label_tag "reader_registration_words", t("config.reader.registration_words")
+        = text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], :id => "reader_registration_words", :class => "textarea", :rows => 10, :style => "width: 100%"
+        %span.formnote= t("reader_extension.registration_words_about")
+    HAML
 
     # The old views, changed only where Rails 8 needs it: blocks that make
     # forms are output (=) rather than run (-), errors are read the Rails 8

@@ -50,7 +50,7 @@ module RadiantReader
           not_allowed.access.concat %w[radiant_reader/shared/groups_with_access]
         end
         account.new = Radiant::AdminUI::RegionSet.new do |new|
-          new.main.concat %w[preamble form]
+          new.main.concat %w[registration_words preamble form]
           new.form.concat %w[edit_name edit_email edit_password buttons]
         end
       end

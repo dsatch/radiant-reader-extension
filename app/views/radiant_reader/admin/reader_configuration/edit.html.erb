@@ -16,6 +16,11 @@
                   reader.show_honorifics? reader.show_descriptions? reader.show_dobs? reader.show_nicknames? reader.default_country reader.layout].each do |key| %>
               <p><%= edit_config key %></p>
             <% end %>
+            <p>
+              <%= label_tag "reader_registration_words", t("config.reader.registration_words") %>
+              <%= text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], id: "reader_registration_words", class: "textarea", rows: 10, style: "width: 100%" %>
+              <span class="formnote"><%= t("reader_extension.registration_words_about") %></span>
+            </p>
           </fieldset>
         <% end %>
 

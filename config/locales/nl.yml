@@ -82,6 +82,7 @@ nl:
       show_descriptions?: "Toon korte biografie"
       show_dobs?: "Toon geboortedata"
       show_nicknames?: "Vraag om een bijnaam"
+      registration_words: "Tekst op de registratiepagina"
       default_country: "Land voor nieuwe adressen"
     email:
       address: "Bericht reply-to"
@@ -403,6 +404,7 @@ nl:
     public_if_no_groups: "Leave all groups unchecked for public access"
     reader: 'Reader'
     reader_admin: "Reader administration"
+    registration_words_about: "Staat boven het registratieformulier, bijvoorbeeld waarom men zich zou registreren. Laat een lege regel tussen alinea's, of gebruik HTML."
     reader_configuration_page: "reader settings"
     reader_emails: "Administrative messages"
     reader_logged_in_as: "You are logged in as %{name}."

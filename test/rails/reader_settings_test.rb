@@ -54,12 +54,15 @@ module RadiantReader
     test "settings are saved" do
       admin_sign_in
       put "/admin/reader_settings", params: { config: { "reader.allow_registration?" => "0", "reader.directory_visibility" => "public",
-                                                        "email.prefix" => "[Trees]" } }
+                                                        "email.prefix" => "[Trees]", "reader.registration_words" => "<p>Join us</p>" } }
       assert_redirected_to "/admin/reader_settings"
       assert_equal false, Radiant::Config["reader.allow_registration?"]
       assert_equal "public", Radiant::Config["reader.directory_visibility"]
       assert_equal "[Trees]", Radiant::Config["email.prefix"]
-
+      get "/admin/reader_settings"
+      assert_select "#reader_settings p.ruled span", text: "Join us"
+      get "/admin/reader_settings/edit"
+      assert_select "textarea[name='config[reader.registration_words]']", text: "<p>Join us</p>"
     end
 
     test "only admins see or change the settings" do
@@ -79,7 +82,7 @@ module RadiantReader
       refute definitions["reader.layout"].allow_blank
       assert definitions["email.layout"].allow_blank
       assert_equal Layout.all.map(&:name), definitions["reader.layout"].selection.map(&:last)
-      assert_equal 19, Settings::DEFINITIONS.size, "the old 17, nicknames and the default country"
+      assert_equal 20, Settings::DEFINITIONS.size, "the old 17, nicknames, the default country and the registration page's words"
       assert_includes definitions["reader.default_country"].selection.map(&:last), "New Zealand"
     end
 

@@ -1,0 +1,4 @@
+<%# The organisation's own words, from the reader settings (Dean, 26 Dec 2026). Someone registering another person doesn't need them. %>
+<% if registration_words && !current_reader %>
+  <div class="registration_words"><%= registration_words %></div>
+<% end %>

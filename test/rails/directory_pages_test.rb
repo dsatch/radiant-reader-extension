@@ -210,6 +210,17 @@ module RadiantReader
       assert_select "form.login a, .login_form li a[href='http://www.example.com/account/register']", "Registration"
     end
 
+    test "an organisation's own words go above the registration form" do
+      get "/account/register"
+      assert_select ".registration_words", 0
+      Radiant::Config["reader.registration_words"] = "Registering is free.\n\nGet news & more."
+      get "/account/register"
+      assert_equal ["Registering is free.", "Get news & more."], css_select(".registration_words p").map(&:text)
+      Radiant::Config["reader.registration_words"] = %(<p>Get <a href="/news">news</a></p>)
+      get "/account/register"
+      assert_select ".registration_words p a[href='/news']", "news"
+    end
+
     test "a new reader's account page asks them to confirm their address, until they have" do
       Radiant::Config["reader.require_confirmation?"] = true
       register
