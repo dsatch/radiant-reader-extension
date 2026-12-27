@@ -62,8 +62,7 @@
     <% if @reader %>
       <p>
         <strong>
-          <%= t('reader_extension.hello').titlecase %>
-          <%= @reader.preferred_name + '!' %>
+          <%= [t('reader_extension.hello').titlecase, @reader.preferred_name].compact_blank.join(' ') + '!' %>
         </strong>
         <%= t('reader_extension.new_password_instructions') %>
       </p>

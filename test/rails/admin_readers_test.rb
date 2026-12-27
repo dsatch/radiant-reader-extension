@@ -177,6 +177,15 @@ module RadiantReader
       assert_equal "You must be an administrator to add or modify readers", flash[:error]
     end
 
+    # The membership manager gives a reader with only one name no full name.
+    test "a reader with no name can still be edited" do
+      @ann.update_columns(name: nil, forename: nil, surname: nil, nickname: nil)
+      admin_sign_in
+      get "/admin/readers/#{@ann.id}/edit"
+      assert_response :success
+      assert_select "title", /\(unnamed\)/
+    end
+
     test "signing in is needed" do
       get "/admin/readers"
       assert_redirected_to "/admin/login"

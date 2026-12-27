@@ -134,6 +134,13 @@ module RadiantReader
       assert_equal ["Activation"], ActionMailer::Base.deliveries.map(&:subject)
     end
 
+    test "a reader with no name can still set a new password" do
+      @ann.update_columns(name: nil, forename: nil, surname: nil, nickname: nil)
+      get "/account/repassword/#{@ann.id}/#{@ann.reload.perishable_token}"
+      assert_response :success
+      assert_select ".introduction strong", "Hello!"
+    end
+
     # password_resets_controller_spec.rb
 
     test "a forgotten password asks for an email address" do

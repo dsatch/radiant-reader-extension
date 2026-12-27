@@ -55,7 +55,7 @@ module RadiantReader
 
     # A file name from the reader's name: lower case, with anything but
     # letters, digits and _ as _.
-    def filename(reader) = reader.name.downcase.gsub(/\W/, "_")
+    def filename(reader) = reader.name.to_s.downcase.gsub(/\W/, "_")
 
     def postal_address?(reader) = present?(reader.post_line1) && present?(reader.post_city)
 
