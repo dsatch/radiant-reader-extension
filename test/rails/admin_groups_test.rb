@@ -217,10 +217,11 @@ module RadiantReader
       assert_select "#group_removal li", /2 groups below it go too: Southland and Northland/
       assert_select "#group_removal li", /One person leaves it/
       assert_equal %w[About Minutes], css_select("#private_pages li a").map(&:text)
-      assert_select "#pages_fate", /They'll be unpublished/
+      assert_select "#pages_fate", /Check these pages before you delete the group\.\s+When the group is deleted, they'll be unpublished/
+      assert_select "a[href='/admin/readers/groups/#{@growers.id}']", "See every page for this group"
       Radiant::Config["reader.unpublish_private_pages?"] = false
       get "/admin/readers/groups/#{@growers.id}/remove"
-      assert_select "#pages_fate", /They'll stay published/
+      assert_select "#pages_fate", /they'll stay published/
       assert_no_match(/translation missing/i, response.body)
     end
 

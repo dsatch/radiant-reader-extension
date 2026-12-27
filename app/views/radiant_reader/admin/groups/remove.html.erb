@@ -15,11 +15,14 @@
         <% @removal.open_pages.each do |page| %><li><%= link_to page.title, edit_admin_page_path(page) %> <span class="notes"><%= page.path %></span></li><% end %>
       </ul>
       <p id="pages_fate">
+        <strong><%= t("reader_extension.remove_group.check_pages") %></strong>
         <%= t("reader_extension.remove_group.#{RadiantReader::GroupRemoval.unpublish? ? "unpublished" : "left_open"}") %>
         <%= link_to t("reader_extension.remove_group.change_setting"), edit_admin_reader_settings_path(section: "reader") %>
       </p>
     </div>
   <% end %>
+  <p class="notes"><%= t("reader_extension.remove_group.other_pages") %>
+    <%= link_to t("reader_extension.remove_group.all_pages"), admin_group_path(@group) %></p>
   <p class="notes"><%= t("reader_extension.remove_group.others") %></p>
   <p class="buttons">
     <%= submit_tag t("reader_extension.remove_group.delete"), class: "button", name: nil %>
