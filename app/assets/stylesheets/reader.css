@@ -7,10 +7,13 @@
    selectively in your own stylesheet rather than replacing it. */
 
 div.error, div.notice {
-  position: absolute;
-  width: 300px;
+  position: fixed; /* in view wherever the page opens */
+  z-index: 10;
+  box-sizing: border-box;
+  width: 330px;
+  max-width: calc(100vw - 20px);
   top: 50px;
-  right: 50px;
+  right: min(50px, 10px + 5vw);
   border-radius: 5px;
   box-shadow: #4d4e53 2px 2px 4px;
   color: white;
