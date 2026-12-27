@@ -6,8 +6,8 @@ module RadiantReader
   # with its membership and page ticks, and reordering, each rendered with
   # the new ERB views and with copies of the old Haml views, and the two
   # compared; then what the pages do. Changes Dean decided (19 Dec 2026):
-  # every page needs an admin, the ticks send a form, and the unreachable
-  # remove page isn't ported.
+  # every page needs an admin, the ticks send a form. Deleting asks on a
+  # page of its own (28 Dec 2026).
   class AdminGroupsTest < ActionDispatch::IntegrationTest
     include ReaderPages
 
@@ -53,7 +53,7 @@ module RadiantReader
       assert_select "tr.level_0 td.members", "1"
       assert_select "tr.level_0 td.pages", "1"
       assert_select "tr.level_0 a[href=?]", "http://www.example.com/admin/readers/groups/#{@growers.id}/reorder", text: "Reorder"
-      assert_select "a[data-turbo-method=delete][data-turbo-confirm*='Tree Growers']"
+      assert_select "a[href='http://www.example.com/admin/readers/groups/#{@growers.id}/remove']"
     end
 
     test "the new group page is the same as before, under the chosen parent" do
@@ -193,6 +193,7 @@ module RadiantReader
       membership = @ann.membership_of(@growers)
       [[:get, "/admin/readers/groups"], [:get, "/admin/readers/groups/#{@growers.id}"],
        [:get, "/admin/readers/groups/#{@growers.id}/reorder"],
+       [:get, "/admin/readers/groups/#{@growers.id}/remove"], [:delete, "/admin/readers/groups/#{@growers.id}"],
        [:post, "/admin/readers/groups/#{@growers.id}/reorder", { sort_order: "#{@north.id},#{@south.id}" }],
        [:post, "/admin/readers/memberships/toggle", { group_id: @growers.id, reader_id: @bo.id }],
        [:post, "/admin/readers/permissions/toggle", { group_id: @growers.id, page_id: @home.id }],
@@ -207,10 +208,69 @@ module RadiantReader
       assert_nil membership.reload.role
     end
 
-    test "there's no remove page" do
+    # About is for the growers, and Minutes, below it, is private because
+    # About is.
+    test "the remove page says what goes with a group" do
       admin_sign_in
       get "/admin/readers/groups/#{@growers.id}/remove"
-      assert_response :not_found
+      assert_response :success
+      assert_select "#group_removal li", /2 groups below it go too: Southland and Northland/
+      assert_select "#group_removal li", /One person leaves it/
+      assert_equal %w[About Minutes], css_select("#private_pages li a").map(&:text)
+      assert_select "#pages_fate", /They'll be unpublished/
+      Radiant::Config["reader.unpublish_private_pages?"] = false
+      get "/admin/readers/groups/#{@growers.id}/remove"
+      assert_select "#pages_fate", /They'll stay published/
+      assert_no_match(/translation missing/i, response.body)
+    end
+
+    test "deleting a group unpublishes the pages only it kept private" do
+      admin_sign_in
+      delete "/admin/readers/groups/#{@growers.id}"
+      assert_redirected_to "http://www.example.com/admin/readers/groups"
+      assert_equal 0, Group.count
+      assert_equal [true, false, false], [@home, @about, @minutes].map { _1.reload.published? }
+      reset!
+      %w[/about/ /about/minutes/].each do |path|
+        get path
+        assert_response :not_found, path
+      end
+    end
+
+    test "with the setting off, its pages stay published, and open to everyone" do
+      Radiant::Config["reader.unpublish_private_pages?"] = false
+      admin_sign_in
+      delete "/admin/readers/groups/#{@growers.id}"
+      assert @about.reload.published?
+      reset!
+      get "/about/"
+      assert_response :success
+    end
+
+    test "deleted any other way, its private pages are unpublished too" do
+      @growers.destroy
+      refute @about.reload.published?
+    end
+
+    test "pages another group still keeps private stay as they are" do
+      other = Group.create!(name: "Committee")
+      @minutes.groups << other
+      deep = Page.create!(title: "Drafts", slug: "deep", breadcrumb: "Drafts", status_id: Status[:published].id, parent: @minutes)
+      @growers.destroy
+      assert_equal [false, true, true], [@about, @minutes, deep].map { _1.reload.published? }, "the minutes and below are the committee's"
+      @about.update!(status_id: Status[:published].id)
+      @about.groups << [other, @bos = Group.create!(name: "Bo's")]
+      @bos.destroy
+      assert @about.reload.published?
+    end
+
+    test "a page for groups that all go together is unpublished" do
+      @about.groups << @north
+      removal = GroupRemoval.new(@north)
+      assert_empty removal.pages, "the growers still keep it"
+      assert_equal [@about, @minutes], GroupRemoval.new(@growers).pages
+      @minutes.update!(status_id: Status[:draft].id)
+      assert_equal [@about], GroupRemoval.new(@growers).open_pages
     end
   end
 end

@@ -3,8 +3,8 @@ module RadiantReader
     # Reader groups in Radiant's admin, from the old Admin::GroupsController:
     # the tree, new, edit, delete, a group's page, and putting its subgroups
     # in order. Every page needs an admin; reordering didn't before (Dean,
-    # 19 Dec 2026). The old remove page had no route and isn't ported: the
-    # list's Remove link asks, then deletes, as before.
+    # 19 Dec 2026). The list's Remove link goes to a page that says what
+    # goes with the group, and asks (Dean, 28 December 2026).
     class GroupsController < ::Admin::ResourceController
       include AdminPages
 
@@ -14,6 +14,8 @@ module RadiantReader
       before_action :load_model, only: %i[new create edit update remove destroy show]
 
       def show = render(:show)
+
+      def remove = @removal = GroupRemoval.new(@group)
 
       # GET: the subgroups to drag into order. POST: their ids, in order,
       # as sort_order ("3,1,2").

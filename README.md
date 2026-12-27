@@ -57,7 +57,7 @@ The tests run the old model in a separate Ruby with ActiveRecord stubbed, agains
 Kept as they were:
 
 - **Ordering:** the tree is ordered by ancestry, not position. The views sorted each group's children by position, but not the top-level groups. The group menus weren't sorted at all.
-- **Deleting a group:** this deletes every group below it, but leaves their memberships.
+- **Deleting a group:** this deletes every group below it, but leaves their memberships. Remove opens a page that says what goes with the group, and lists the published pages only it keeps private. Those pages, and any below them that were private because of them, are unpublished, unless the `reader.unpublish_private_pages?` setting ("Unpublish private pages if the only group is deleted") is off. It's on to begin with, and applies however a group is deleted.
 - **Admitting a reader twice:** this makes a second membership. Lists still show each reader once.
 
 Two changes:

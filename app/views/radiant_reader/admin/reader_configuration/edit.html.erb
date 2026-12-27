@@ -32,6 +32,13 @@
                 </p>
               <% end %>
             </fieldset>
+            <fieldset id="group_settings">
+              <h3><%= t("reader_extension.groups").titlecase %></h3>
+              <p>
+                <%= edit_config "reader.unpublish_private_pages?" %>
+                <span class="formnote"><%= t("reader_extension.unpublish_private_pages_about") %></span>
+              </p>
+            </fieldset>
           <% end %>
         <% end %>
 

@@ -424,7 +424,6 @@ nl:
     readers_introduction_private: "This is a private directory visible only to logged-in users of the site."
     readers_introduction_public: "Click on a person to see their profile, contact information and other details."
     readers_title: "Directory"
-    really_delete_group: "Are you sure you want to completely remove the '%{name}' group? This cannot be undone."
     really_delete_message: "Are you sure you want to delete the message '%{title}'? This cannot be undone."
     really_delete_reader: "Are you sure you want to remove the reader %{name}? This cannot be undone."
     register: "register"

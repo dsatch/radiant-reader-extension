@@ -1,0 +1,28 @@
+<% include_stylesheet "admin/reader_group" %>
+<h1><%= t("reader_extension.remove_group.heading", name: @group.name) %></h1>
+<p><%= t("reader_extension.remove_group.forever") %></p>
+<ul id="group_removal">
+  <% if @removal.below.any? %>
+    <li><%= t("reader_extension.remove_group.below", count: @removal.below.size) %> <%= @removal.below.map(&:name).to_sentence %></li>
+  <% end %>
+  <li><%= t("reader_extension.remove_group.readers", count: @removal.readers) %></li>
+</ul>
+<%= form_with url: admin_group_path(@group), method: :delete, id: "remove_group" do %>
+  <% if @removal.open_pages.any? %>
+    <div id="private_pages">
+      <p><strong><%= t("reader_extension.remove_group.pages", count: @removal.open_pages.size) %></strong></p>
+      <ul>
+        <% @removal.open_pages.each do |page| %><li><%= link_to page.title, edit_admin_page_path(page) %> <span class="notes"><%= page.path %></span></li><% end %>
+      </ul>
+      <p id="pages_fate">
+        <%= t("reader_extension.remove_group.#{RadiantReader::GroupRemoval.unpublish? ? "unpublished" : "left_open"}") %>
+        <%= link_to t("reader_extension.remove_group.change_setting"), edit_admin_reader_settings_path(section: "reader") %>
+      </p>
+    </div>
+  <% end %>
+  <p class="notes"><%= t("reader_extension.remove_group.others") %></p>
+  <p class="buttons">
+    <%= submit_tag t("reader_extension.remove_group.delete"), class: "button", name: nil %>
+    <%= t("or") %> <%= link_to t("cancel"), admin_groups_path %>
+  </p>
+<% end %>

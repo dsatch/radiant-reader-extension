@@ -18,6 +18,7 @@ module RadiantReader
           map.post :deliver, on: :member
         end
         map.resources :groups do
+          map.get :remove, on: :member
           map.match :reorder, on: :member, via: :all
           map.resources :memberships
           map.resources :permissions

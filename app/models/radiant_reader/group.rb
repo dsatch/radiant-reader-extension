@@ -39,6 +39,8 @@ module RadiantReader
     end
     before_update :move_descendants, if: :ancestry_changed?
     before_destroy :destroy_descendants
+    # First, while the groups' pages can still be found.
+    before_destroy :unpublish_private_pages, prepend: true
 
     # Who sees which groups, by the reader.directory_visibility setting.
     def self.visible_to(reader = nil)
@@ -115,6 +117,10 @@ module RadiantReader
         moved = Groups.moved_ancestry(descendant.ancestry, old_child_ancestry:, id:, new_ancestry: ancestry)
         descendant.update_column(:ancestry, moved)
       end
+    end
+
+    def unpublish_private_pages
+      GroupRemoval.new(self).unpublish_pages if GroupRemoval.unpublish? && !@destroying_as_descendant
     end
 
     # As the ancestry gem did: every group below is destroyed, each without

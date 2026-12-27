@@ -80,6 +80,19 @@ module RadiantReader
       assert_no_match(/translation.missing/i, response.body)
     end
 
+    test "what happens to a page whose only group is deleted is a setting, on to begin with" do
+      admin_sign_in
+      get "/admin/reader_settings/edit", params: { section: "reader" }
+      assert_select "#group_settings input[type=checkbox][name='config[reader.unpublish_private_pages?]'][checked]"
+      assert_select "#group_settings label", /unpublish private pages if the only group is deleted/i
+      put "/admin/reader_settings", params: { section: "reader", config: { "reader.unpublish_private_pages?" => "0" } }
+      refute GroupRemoval.unpublish?
+      get "/admin/reader_settings/edit", params: { section: "reader" }
+      assert_select "#group_settings input[type=checkbox][checked]", 0
+      put "/admin/reader_settings", params: { section: "reader", config: { "reader.unpublish_private_pages?" => "1" } }
+      assert GroupRemoval.unpublish?
+    end
+
     test "the spam filter's defaults are stored, even if the page was opened first" do
       require Engine.root.join("db/migrate/20261227000003_store_registration_limits")
       keys = StoreRegistrationLimits::LIMITS
@@ -101,7 +114,7 @@ module RadiantReader
       get "/admin/reader_settings"
       assert_select "#reader_settings form[action$='/admin/reader_settings/edit'] input[name=section][value=reader]"
       get "/admin/reader_settings/edit", params: { section: "reader" }
-      assert_select "form.reader_settings fieldset", 2
+      assert_select "form.reader_settings fieldset", 3
       assert_select "form.reader_settings input[type=hidden][name=section][value=reader]"
       get "/admin/reader_settings/edit", params: { section: "another" }
       assert_select "form.reader_settings fieldset", 0
@@ -127,7 +140,7 @@ module RadiantReader
       refute definitions["reader.layout"].allow_blank
       assert definitions["email.layout"].allow_blank
       assert_equal Layout.all.map(&:name), definitions["reader.layout"].selection.map(&:last)
-      assert_equal 22, Settings::DEFINITIONS.size, "the old 17, nicknames, the default country, and the registration page's words and limits"
+      assert_equal 23, Settings::DEFINITIONS.size, "the old 17, nicknames, the default country, and the registration page's words and limits, and pages whose group is deleted"
       assert_includes definitions["reader.default_country"].selection.map(&:last), "New Zealand"
     end
 
@@ -138,7 +151,7 @@ module RadiantReader
       rows.create!(key: "reader.show_dobs?", value: "")
 
       stored = Settings.store_defaults
-      assert_equal 14, stored.size, "16 defaults, less the 2 the site has"
+      assert_equal 15, stored.size, "17 defaults, less the 2 the site has"
       assert_not_includes stored, "reader.directory_visibility"
       assert_equal "public", rows.find_by!(key: "reader.directory_visibility").value, "a site's own value stays"
       assert_equal "", rows.find_by!(key: "reader.show_dobs?").value, "a blank one too"

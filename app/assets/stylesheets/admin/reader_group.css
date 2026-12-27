@@ -94,3 +94,7 @@ ul.help code { color: #c00; font-size: 115%; }
 
 table#pages.index td.access { font-size: 80%; }
 table#pages.index td.access span.restricted { color: #c00; }
+
+/* deleting a group, whose name may be long */
+#content:has(#remove_group) h1 { line-height: 1.25; }
+#content:has(#remove_group) ul { margin: 0 0 1em; padding-left: 1.4em; list-style: disc; }

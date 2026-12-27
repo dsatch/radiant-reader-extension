@@ -6,7 +6,8 @@ module RadiantReader
   # and reader.registration_words, an organisation's own words above the
   # registration form. reader.registration_seconds and
   # reader.registrations_per_hour are its spam filter (RegistrationLimits,
-  # 27 Dec 2026).
+  # 27 Dec 2026). reader.unpublish_private_pages? is what happens to a page
+  # when its only group is deleted (GroupRemoval, 28 Dec 2026).
   #
   # Radiant 1's define stored each default in the database whenever the
   # site started, if it wasn't there. Radiant 8 registers its own settings'
@@ -37,6 +38,7 @@ module RadiantReader
       "reader.default_country" => { select_from: PostalAddress::COUNTRIES, allow_blank: true },
       "reader.show_descriptions?" => { default: false },
       "reader.show_dobs?" => { default: false },
+      "reader.unpublish_private_pages?" => { default: true },
       "reader.searchable_columns" => { default: "forename surname email" },
       "email.layout" => { select_from: LAYOUTS, allow_blank: true },
       "email.name" => { allow_blank: false },

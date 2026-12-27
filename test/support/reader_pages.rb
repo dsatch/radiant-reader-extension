@@ -133,6 +133,7 @@ module RadiantReader
         %span= Radiant::Config["reader.registration_words"]
       %p.ruled= show_config 'reader.registration_seconds'
       %p.ruled= show_config 'reader.registrations_per_hour'
+      %p.ruled= show_config 'reader.unpublish_private_pages?'
     HAML
     WORDS_EDITED = <<~HAML
       %p
@@ -221,14 +222,13 @@ module RadiantReader
           ["= render :partial => 'avatar' unless @reader.new_record?",
            "= render :partial => 'photo', :locals => {:f => f} unless @reader.new_record?"]
         ],
-        # The groups admin: Turbo's delete; the ticks send a form, and roles
+        # The groups admin: Remove opens a page (Dean, 28 Dec 2026); the ticks send a form, and roles
         # are edited in a Turbo frame (Dean, 19 Dec 2026); no reorder.png,
         # which neither Radiant had; the browser's drag and drop and no
         # Prototype script to even up the boxes.
         "admin/groups/_group_node.html.haml" => [
           ["image('delta')", "image('delta.svg')"],
-          [":method => 'delete', :confirm => t(\"reader_extension.really_delete_group\", :name => group.name), :class => 'action'",
-           ":class => 'action', :data => {:turbo_method => :delete, :turbo_confirm => t(\"reader_extension.really_delete_group\", :name => group.name)}"],
+          [/admin_group_url\(group\), :method => 'delete', :confirm => .*, :class => 'action'/, "remove_admin_group_url(group), :class => 'action'"],
           ["link_to image('reorder') + \" Reorder\"", "link_to \"Reorder\""]
         ],
         "admin/groups/show.html.haml" => [[/  - footer\.javascript do\n.*\z/m, "  - footer.javascript do\n    - nil\n"]],
@@ -352,6 +352,8 @@ module RadiantReader
         end
       end
       fragment = Nokogiri::HTML.fragment(html)
+      # Settings the old page didn't have, tested on their own.
+      fragment.css("#group_settings").each(&:remove)
       if without_messages
         assert fragment.css("form p.haserror.message").any?, "the new page shows a message"
         fragment.css("form p.haserror.message").each(&:remove)
