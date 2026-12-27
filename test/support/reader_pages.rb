@@ -131,12 +131,18 @@ module RadiantReader
       %p.ruled
         %label= t("config.reader.registration_words").titlecase
         %span= Radiant::Config["reader.registration_words"]
+      %p.ruled= show_config 'reader.registration_seconds'
+      %p.ruled= show_config 'reader.registrations_per_hour'
     HAML
     WORDS_EDITED = <<~HAML
       %p
         = label_tag "reader_registration_words", t("config.reader.registration_words")
         = text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], :id => "reader_registration_words", :class => "textarea", :rows => 10
         %span.formnote= t("reader_extension.registration_words_about")
+      - %w[registration_seconds registrations_per_hour].each do |name|
+        %p
+          = edit_config "reader.\#{name}"
+          %span.formnote= t("reader_extension.\#{name}_about")
     HAML
 
     # The old views, changed only where Rails 8 needs it: blocks that make

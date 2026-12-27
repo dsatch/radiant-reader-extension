@@ -84,6 +84,8 @@ en:
       show_dobs?: "Show dates of birth"
       show_nicknames?: "Ask for a nickname"
       registration_words: "Registration page words"
+      registration_seconds: "Spam filter: shortest form time"
+      registrations_per_hour: "Spam filter: registrations per hour"
       default_country: "Country for new addresses"
     email:
       address: "Message reply-to"
@@ -406,6 +408,10 @@ en:
     public_if_no_groups: "Leave all groups unchecked for public access"
     reader: 'Reader'
     reader_admin: "Reader administration"
+    registration_limit_reached: "Sorry: too many people have registered from your internet connection in the last hour. Please try again later."
+    registration_too_quick: "That was quick! To show you're not a robot, please enter your password again and press the button once more."
+    registration_seconds_about: "Someone who fills in the registration form quicker than this is asked to send the form again, as they may be a robot. Blank or 0 turns this off."
+    registrations_per_hour_about: "The most from one internet address. People at the same home, office or event often share an internet address, so allow for several. Blank or 0 for no limit."
     registration_words_about: "Shown above the registration form, such as why to register. Leave a blank line between paragraphs, or use HTML."
     reader_configuration_page: "reader settings"
     reader_emails: "Administrative messages"

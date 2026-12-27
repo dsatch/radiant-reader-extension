@@ -65,6 +65,36 @@ module RadiantReader
       assert_select "textarea[name='config[reader.registration_words]']", text: "<p>Join us</p>"
     end
 
+    test "the registration form's spam filter is on the page" do
+      admin_sign_in
+      get "/admin/reader_settings/edit", params: { section: "reader" }
+      assert_select "input#reader_registration_seconds[value='3']"
+      assert_select "input#reader_registrations_per_hour[value='20']"
+      put "/admin/reader_settings", params: { section: "reader", config: { "reader.registration_seconds" => "", "reader.registrations_per_hour" => "50" } }
+      put "/admin/reader_settings", params: { section: "reader", config: { "reader.registrations_per_hour" => "lots" } }
+      assert_response :unprocessable_entity
+      assert_match "must be a number", response.body
+      get "/admin/reader_settings"
+      assert_select "#reader_registration_seconds", ""
+      assert_select "#reader_registrations_per_hour", "50"
+      assert_no_match(/translation.missing/i, response.body)
+    end
+
+    test "the spam filter's defaults are stored, even if the page was opened first" do
+      require Engine.root.join("db/migrate/20261227000003_store_registration_limits")
+      keys = StoreRegistrationLimits::LIMITS
+      value = -> { Settings::ConfigRow.where(key: keys).order(:key).pluck(:value) }
+      Settings::ConfigRow.where(key: keys).delete_all
+      admin_sign_in
+      get "/admin/reader_settings"
+      assert_equal [true, true], value.call.map(&:blank?)
+      StoreRegistrationLimits.new.up
+      assert_equal %w[3 20], value.call
+      Settings::ConfigRow.where(key: keys.last).update_all(value: "50")
+      StoreRegistrationLimits.new.up
+      assert_equal %w[3 50], value.call
+    end
+
     test "each Edit opens its own section, and saving leaves the rest alone" do
       Radiant::Config["reader.show_dobs?"] = true
       admin_sign_in
@@ -97,7 +127,7 @@ module RadiantReader
       refute definitions["reader.layout"].allow_blank
       assert definitions["email.layout"].allow_blank
       assert_equal Layout.all.map(&:name), definitions["reader.layout"].selection.map(&:last)
-      assert_equal 20, Settings::DEFINITIONS.size, "the old 17, nicknames, the default country and the registration page's words"
+      assert_equal 22, Settings::DEFINITIONS.size, "the old 17, nicknames, the default country, and the registration page's words and limits"
       assert_includes definitions["reader.default_country"].selection.map(&:last), "New Zealand"
     end
 
@@ -108,7 +138,7 @@ module RadiantReader
       rows.create!(key: "reader.show_dobs?", value: "")
 
       stored = Settings.store_defaults
-      assert_equal 12, stored.size, "14 defaults, less the 2 the site has"
+      assert_equal 14, stored.size, "16 defaults, less the 2 the site has"
       assert_not_includes stored, "reader.directory_visibility"
       assert_equal "public", rows.find_by!(key: "reader.directory_visibility").value, "a site's own value stays"
       assert_equal "", rows.find_by!(key: "reader.show_dobs?").value, "a blank one too"

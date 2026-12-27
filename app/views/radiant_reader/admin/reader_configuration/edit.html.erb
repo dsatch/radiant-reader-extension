@@ -25,6 +25,12 @@
                 <%= text_area_tag "config[reader.registration_words]", Radiant::Config["reader.registration_words"], id: "reader_registration_words", class: "textarea", rows: 10 %>
                 <span class="formnote"><%= t("reader_extension.registration_words_about") %></span>
               </p>
+              <% %w[registration_seconds registrations_per_hour].each do |name| %>
+                <p>
+                  <%= edit_config "reader.#{name}" %>
+                  <span class="formnote"><%= t("reader_extension.#{name}_about") %></span>
+                </p>
+              <% end %>
             </fieldset>
           <% end %>
         <% end %>

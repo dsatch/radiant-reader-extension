@@ -98,9 +98,13 @@ module RadiantReader
       @reader.email = scalar_param(@email_field)
       @reader.email_field = @email_field
       if @reader.valid?
+        render(action: "new", status: :too_many_requests) and return if registration_held_back?
+
         apply_groups(@reader)
         @reader.save!
+        RegistrationLimits.count(request.remote_ip) unless may_register_others?
         session.delete(:email_field)
+        session.delete(:registration_shown_at)
         registered(@reader)
       else
         render action: "new"
@@ -192,6 +196,22 @@ module RadiantReader
     # before.
     def keep_first_password? = true
 
+    # Whether a registration that's otherwise right is refused for now, as
+    # a bot's might be (RegistrationLimits). Someone who was only quick can
+    # send the form again.
+    def registration_held_back?
+      return false if may_register_others?
+
+      reason = if RegistrationLimits.too_quick?(session[:registration_shown_at]) then "registration_too_quick"
+               elsif RegistrationLimits.reached?(request.remote_ip) then "registration_limit_reached"
+               end
+      return false unless reason
+
+      logger.warn "Registration held back: #{reason}"
+      flash.now[:error] = t("reader_extension.#{reason}")
+      true
+    end
+
     # What's done once a new reader is saved.
     def registered(reader)
       confirm_registration? ? reader.send_activation_message : reader.activate!
@@ -242,9 +262,12 @@ module RadiantReader
     end
 
     # The email field's name on the registration form, which only this
-    # session knows. It stays the same until they've registered, so a form
+    # session knows, noting when the form was first shown. It stays the same until they've registered, so a form
     # open in another tab still works.
-    def email_field_name = session[:email_field] ||= Reader.new.generate_email_field_name
+    def email_field_name
+      session[:registration_shown_at] ||= Time.now.to_i
+      session[:email_field] ||= Reader.new.generate_email_field_name
+    end
 
     # The page's regions are chosen by template, which would otherwise
     # follow the action.

@@ -4,7 +4,9 @@ module RadiantReader
   # reader.show_nicknames?, whether the forms ask for a nickname, and
   # reader.default_country, the country a blank address form starts with,
   # and reader.registration_words, an organisation's own words above the
-  # registration form.
+  # registration form. reader.registration_seconds and
+  # reader.registrations_per_hour are its spam filter (RegistrationLimits,
+  # 27 Dec 2026).
   #
   # Radiant 1's define stored each default in the database whenever the
   # site started, if it wasn't there. Radiant 8 registers its own settings'
@@ -21,6 +23,8 @@ module RadiantReader
       "reader.require_confirmation?" => { default: true },
       "reader.layout" => { select_from: LAYOUTS, allow_blank: false },
       "reader.registration_words" => { allow_blank: true },
+      "reader.registration_seconds" => { type: :integer, default: 3, units: "seconds" },
+      "reader.registrations_per_hour" => { type: :integer, default: 20 },
       "reader.get_profile?" => { default: true },
       "reader.public?" => { default: false },
       "reader.directory_visibility" => { select_from: %w[public private grouped none], allow_blank: false, default: "private" },

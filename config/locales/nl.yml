@@ -83,6 +83,8 @@ nl:
       show_dobs?: "Toon geboortedata"
       show_nicknames?: "Vraag om een bijnaam"
       registration_words: "Tekst op de registratiepagina"
+      registration_seconds: "Spamfilter: kortste invultijd"
+      registrations_per_hour: "Spamfilter: registraties per uur"
       default_country: "Land voor nieuwe adressen"
     email:
       address: "Bericht reply-to"
@@ -404,6 +406,10 @@ nl:
     public_if_no_groups: "Leave all groups unchecked for public access"
     reader: 'Reader'
     reader_admin: "Reader administration"
+    registration_limit_reached: "Sorry: er hebben zich het afgelopen uur te veel mensen geregistreerd via jouw internetverbinding. Probeer het later nog eens."
+    registration_too_quick: "Dat was snel! Vul je wachtwoord nog eens in en druk opnieuw op de knop, om te laten zien dat je geen robot bent."
+    registration_seconds_about: "Wie het registratieformulier sneller invult, moet het formulier nog eens versturen, want het kan een robot zijn. Leeg of 0 zet dit uit."
+    registrations_per_hour_about: "Het hoogste aantal vanaf één internetadres. Mensen in hetzelfde huis, kantoor of bij een evenement delen vaak een internetadres, dus sta er meerdere toe. Leeg of 0 voor geen limiet."
     registration_words_about: "Staat boven het registratieformulier, bijvoorbeeld waarom men zich zou registreren. Laat een lege regel tussen alinea's, of gebruik HTML."
     reader_configuration_page: "reader settings"
     reader_emails: "Administrative messages"

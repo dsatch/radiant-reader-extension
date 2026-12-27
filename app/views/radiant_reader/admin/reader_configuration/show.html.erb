@@ -18,6 +18,8 @@
         <label><%= t("config.reader.registration_words").titlecase %></label>
         <span><%= truncate(strip_tags(Radiant::Config["reader.registration_words"].to_s).squish, length: 90, escape: false) %></span>
       </p>
+      <p class="ruled"><%= show_config 'reader.registration_seconds' %></p>
+      <p class="ruled"><%= show_config 'reader.registrations_per_hour' %></p>
       <p class="ruled"><%= show_config 'email.name' %></p>
       <p class="ruled"><%= show_config 'email.address', class: 'uri' %></p>
       <p class="ruled"><%= show_config 'email.prefix' %></p>

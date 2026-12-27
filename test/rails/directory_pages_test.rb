@@ -248,6 +248,69 @@ module RadiantReader
       assert_select ".already_registered", 0, "someone changing their address has an account"
     end
 
+    def with_limits(seconds: 0, per_hour: 0)
+      Radiant::Config["reader.registration_seconds"] = seconds
+      Radiant::Config["reader.registrations_per_hour"] = per_hour
+      RegistrationLimits.enabled = true
+      yield
+    ensure
+      RegistrationLimits.enabled = false
+    end
+
+    test "the limits come from the settings" do
+      with_limits(seconds: 5, per_hour: "") do
+        assert_equal [5, nil], [RegistrationLimits.seconds, RegistrationLimits.per_hour], "blank is off"
+        assert_not RegistrationLimits.reached?("203.0.113.5")
+        { "0" => nil, " 30 " => 30, "lots" => 20, "-1" => 20 }.each do |typed, limit|
+          Settings::ConfigRow.find_by!(key: "reader.registrations_per_hour").update!(value: typed)
+          Radiant::Config.initialize_cache
+          assert_equal [limit], [RegistrationLimits.per_hour], typed
+        end
+        Settings::ConfigRow.where(key: "reader.registration_seconds").delete_all
+        Radiant::Config.initialize_cache
+        assert_equal 3, RegistrationLimits.seconds, "a site that hasn't run the migration"
+      end
+    end
+
+    test "a form sent within seconds has to be sent again" do
+      with_limits(seconds: 3) do
+        freeze_time
+        assert_no_difference(["Reader.count", "ActionMailer::Base.deliveries.size"]) { register }
+        assert_response :too_many_requests
+        assert_match "That was quick!", flash[:error]
+        assert_select "input[name='#{session[:email_field]}'][value='cy@example.nz']", 1, "what they typed is kept"
+        travel 3.seconds
+        assert_difference("Reader.count", 1) { register }
+        assert_nil session[:registration_shown_at]
+      end
+    end
+
+    test "only so many accounts an hour can be made from one address" do
+      with_limits(per_hour: 2) do
+        travel_to Time.utc(2027, 1, 5, 10, 15)
+        join = lambda do |name, from, fields = {}|
+          reset!
+          self.remote_addr = from
+          register(fields, email: "#{name}@example.nz")
+          Reader.exists?(email: "#{name}@example.nz")
+        end
+        assert join.("one", "203.0.113.5")
+        assert_not join.("typo", "203.0.113.5", { password_confirmation: "other" })
+        assert join.("two", "203.0.113.5"), "mistakes aren't counted"
+        assert_not join.("three", "203.0.113.5")
+        assert_response :too_many_requests
+        assert_match "too many people have registered", flash[:error]
+        assert join.("four", "203.0.113.6"), "another address"
+        assert join.("five", "2001:db8:1:1::1")
+        assert join.("six", "2001:db8:1:1::2")
+        assert_not join.("seven", "2001:db8:1:1::3"), "the same network"
+        assert join.("eight", "2001:db8:1:2::1")
+        travel 1.hour
+        assert join.("three", "203.0.113.5")
+        assert_no_match "203.0.113", RegistrationLimits.key("203.0.113.5")
+      end
+    end
+
     test "a form left open in another tab still registers" do
       get "/account/register"
       field = session[:email_field]

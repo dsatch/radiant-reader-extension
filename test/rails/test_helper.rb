@@ -41,6 +41,10 @@ Rails.cache = ActiveSupport::Cache::MemoryStore.new
 Radiant::Config.define_singleton_method(:cache_path) { database_dir }
 ActiveSupport::TestCase.setup { Radiant::Config.initialize_cache }
 
+# The tests send forms at once, and from one address. Those for the limits
+# turn them on.
+RadiantReader::RegistrationLimits.enabled = false
+
 class ActiveSupport::TestCase
   # Each test runs in a transaction that's rolled back.
 end
