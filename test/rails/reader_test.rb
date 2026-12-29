@@ -158,6 +158,17 @@ module RadiantReader
       refute r.can_see?(Struct.new(:groups).new([b]))
     end
 
+    test "group ids come once each, in the groups' order, in a way MySQL allows" do
+      last, first = [2, 1].map { |position| Group.create!(name: "Group #{position}").tap { _1.update_columns(position:) } }
+      r = reader
+      [last, first, first].each { |group| Membership.create!(reader: r, group:) }
+      queries = []
+      ids = ActiveSupport::Notifications.subscribed(->(*, sql) { queries << sql[:sql] }, "sql.active_record") { Reader.find(r.id).group_ids }
+      assert_equal [first.id, last.id], ids
+      # MySQL refuses SELECT DISTINCT when it's sorted by a column that isn't selected.
+      refute queries.grep(/DISTINCT\W+groups\W+id\b.*ORDER BY/).any?, queries.join("\n")
+    end
+
     test "directory" do
       ann = reader("Ann Smith")
       bob = reader("Bob Jones")

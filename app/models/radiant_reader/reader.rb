@@ -196,6 +196,10 @@ module RadiantReader
     def is_user? = !user.nil?
     def is_admin? = is_user? && user.admin?
 
+    # From the groups themselves: MySQL refuses to list each id once while
+    # sorting by the groups' positions, which aren't in the list.
+    def group_ids = groups.map(&:id)
+
     # The first of their groups' home pages that's published. The outer
     # group's comes first when two groups have the same place in the order.
     def find_homepage = groups.with_home_page.sort_by { [_1.position.to_i, _1.depth, _1.id] }.map(&:homepage).find { _1&.published? }
