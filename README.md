@@ -233,7 +233,7 @@ Radiant's page screens show a page's groups as before: the page tree has an Acce
 
 Subgroups are dragged into order with the browser's own drag and drop rather than script.aculo.us. The old page's script that made the pages and people boxes the same height isn't kept. The reader's admin pages refuse a form sent without Radiant's token before anything else runs, since Radiant's own check comes after its sign-in check and lets such a request through. The old extension stays in `legacy/` until the port is done, as the source the tests compare against.
 
-Run the tests with `bundle install` and `bundle exec rake`.
+Run the tests with `bundle install` and `bundle exec rake`. They use a temporary SQLite database. To run them on MySQL, make an empty database each time and name it in `TEST_DATABASE_URL`, such as `trilogy://root@127.0.0.1/reader_test`.
 
 ## Status
 

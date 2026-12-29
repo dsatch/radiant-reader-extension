@@ -8,6 +8,7 @@ gemspec name: "radiant_reader"
 gem "radiant", github: "radiant/radiant", branch: "rails8"
 gem "radiant_layouts", github: "dsatch/radiant-share-layouts-extension", branch: "rails8"
 gem "sqlite3", ">= 2.1"
+gem "trilogy" # to test on MySQL
 
 gem "minitest", "~> 5.25"
 gem "rake"

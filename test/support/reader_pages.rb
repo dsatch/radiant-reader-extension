@@ -371,10 +371,25 @@ module RadiantReader
             "old: ...#{old.last[[at - 200, 0].max, 400]}\nnew: ...#{new.last[[at - 200, 0].max, 400]}"
     end
 
+    # MySQL doesn't use an id again after a rollback, so what each run makes
+    # has different ids: show them as new, where a reader's or message's own
+    # id is given.
+    NEW_IDS = { Reader => %r{(readers/|reader_holder_|toggle_reader_|name="reader_id" type="hidden" value=")}, Message => %r{(messages/)} }.freeze
+
+    def with_new_ids_alike(html, highest)
+      highest.each do |model, id|
+        model.where("id > ?", id).order(:id).ids.each_with_index do |made, index|
+          html = html.gsub(/#{NEW_IDS.fetch(model)}#{made}(?!\d)/) { "#{$1}NEW_#{index + 1}" }
+        end
+      end
+      html
+    end
+
     # Runs the requests from the same start with each set of views.
     def both_ways(without_messages: false, &requests)
       [false, true].map do |old|
         body = nil
+        highest = NEW_IDS.keys.map { [_1, _1.maximum(:id).to_i] }
         ActiveRecord::Base.transaction(requires_new: true) do
           reset!
           # Fresh copies, since the rollback leaves the ones in memory changed.
@@ -383,6 +398,7 @@ module RadiantReader
           body = [response.status, canonical(response.body, without_messages: without_messages && !old)]
           # The registration form's random email field name.
           body[1] = body[1].gsub(session[:email_field], "EMAIL_FIELD") if session[:email_field]
+          body[1] = with_new_ids_alike(body[1], highest)
           raise ActiveRecord::Rollback
         end
         body
