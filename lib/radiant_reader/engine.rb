@@ -50,6 +50,11 @@ module RadiantReader
       tab.add_item "Readers", "/admin/reader_settings"
     end
 
+    # Kept out of the logs: passwords, and the codes that do for one.
+    initializer "radiant_reader.log_filters" do |app|
+      app.config.filter_parameters += %i[passw sign_in_code confirmation_code activation_code]
+    end
+
     initializer "radiant_reader.routes" do |app|
       app.routes.prepend do
         RadiantReader::AdminRoutes.draw(self)

@@ -29,6 +29,7 @@ if defined?(Rails::Engine)
   require "image_processing/vips"
   require "radiant_reader/regions"
   require "radiant_reader/settings"
+  require "radiant_reader/internet_address"
   require "radiant_reader/registration_limits"
   require "radiant_reader/admin_routes"
   require "radiant_reader/engine"

@@ -19,7 +19,7 @@
     </p>
   <% end %>
   <div class="password_form">
-    <% email = current_reader.email if current_reader %>
+    <% email = @email || current_reader&.email %>
     <%= form_tag password_reset_path, class: 'friendly' do %>
       <p>
         <label for="email">

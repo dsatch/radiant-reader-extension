@@ -124,6 +124,9 @@ module RadiantReader
         render_form(form) and return
       end
 
+      # An admin user's password changes with the reader's only when the
+      # current password given is theirs too. After an emailed reset it isn't.
+      @reader.keep_user_password = !@reader.user_password?(params.dig(:reader, :current_password).to_s)
       @reader.assign_attributes(fields.except("group_ids"))
       if @reader.valid?
         apply_groups(@reader)

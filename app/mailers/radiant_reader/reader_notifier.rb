@@ -12,17 +12,40 @@ module RadiantReader
       config = Radiant::Config
       sender_name = config["email.name"] || message.created_by.name
       sender_address = config["email.address"] || message.created_by.email
-      headers = Messages.email(to: reader.email, subject: message.subject, config:,
-                               sender_name:, sender_address:)
+      send_page(reader, message.subject, message.filtered_body, sender_name:, sender_address:,
+                layout: message.layout, group: message.group)
+    end
+
+    # The code to sign in with (Dean, 30 Dec 2026). Its words are the
+    # locale's, not a message's, since one edited to lose the code would
+    # leave people unable to sign in.
+    def sign_in_code(reader, code)
+      config = Radiant::Config
+      # A sender that's only an email address isn't a name for the subject.
+      site_name = [config["site.name"], config["email.name"]].find { _1.present? && !_1.include?("@") }
+      words = lambda do |key, **values|
+        I18n.t("reader_extension.sign_in_code_email.#{key}", **values.transform_values { ERB::Util.html_escape(_1) })
+      end
+      body = [words.(:hello, name: reader.preferred_informal_name), words.(:code, code: "#{code[0, 3]} #{code[3, 3]}"),
+              words.(:use, minutes: EmailRequest::MINUTES), words.(:ignore)].map { "<p>#{_1}</p>" }.join("\n")
+      subject = site_name ? I18n.t("reader_extension.sign_in_code_email.subject", site: site_name) : I18n.t("reader_extension.sign_in_code_email.plain_subject")
+      send_page(reader, subject, body, sender_name: site_name || config["email.address"], sender_address: config["email.address"])
+    end
+
+    private
+
+    def send_page(reader, subject, body, sender_name:, sender_address:, layout: nil, group: nil)
+      config = Radiant::Config
+      headers = Messages.email(to: reader.email, subject:, config:, sender_name:, sender_address:)
       site = { name: config["site.name"], url: config["site.host"] }
 
       page = MessagePage.new
-      page.layout = message.layout || ::Layout.find_by(name: headers[:layout])
-      page.title = message.subject
-      page.build_parts_from_hash!(body: message.filtered_body)
+      page.layout = layout || ::Layout.find_by(name: headers[:layout])
+      page.title = subject
+      page.build_parts_from_hash!(body:)
       page.mailer_vars = {
-        :@host => headers[:host], :@title => message.subject, :@message => message.filtered_body,
-        :@group => message.group, :@sender => sender_name, :@reply_to => sender_address,
+        :@host => headers[:host], :@title => subject, :@message => body,
+        :@group => group, :@sender => sender_name, :@reply_to => sender_address,
         :@reader => reader, :@site => site, :@message_layout => page.layout
       }
 

@@ -1,4 +1,3 @@
-require "ipaddr"
 require "openssl"
 
 module RadiantReader
@@ -40,12 +39,9 @@ module RadiantReader
     end
 
     # One for each address and hour of the clock. The address isn't kept,
-    # only a code made from it. A home or office has a whole /64 of the
-    # newer, longer addresses, so those are counted together.
+    # only a code made from it.
     def key(address)
-      ip = IPAddr.new(address.to_s)
-      ip = ip.mask(64) if ip.ipv6? && !ip.ipv4_mapped?
-      code = OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, ip.to_s)
+      code = OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, InternetAddress.network(address))
       "radiant_reader/registrations/#{Time.now.to_i / 3600}/#{code}"
     end
   end

@@ -24,6 +24,7 @@ RadiantReader::Engine.routes.draw do
     resource :reader_session
     resource :reader_activation, only: %i[show new]
     resource :password_reset
+    resource :reader_sign_in_code, path: "sign_in_code", controller: "sign_in_codes", only: %i[new create show update]
   end
 
   match "#{accounts_prefix}/activate/:id/:activation_code", to: "reader_activations#update", as: :activate_me, via: :all

@@ -7,7 +7,8 @@ module RadiantReader
   # registration form. reader.registration_seconds and
   # reader.registrations_per_hour are its spam filter (RegistrationLimits,
   # 27 Dec 2026). reader.unpublish_private_pages? is what happens to a page
-  # when its only group is deleted (GroupRemoval, 28 Dec 2026).
+  # when its only group is deleted (GroupRemoval, 28 Dec 2026), and
+  # reader.sign_in_codes? is signing in with an emailed code (30 Dec 2026).
   #
   # Radiant 1's define stored each default in the database whenever the
   # site started, if it wasn't there. Radiant 8 registers its own settings'
@@ -26,6 +27,7 @@ module RadiantReader
       "reader.registration_words" => { allow_blank: true },
       "reader.registration_seconds" => { type: :integer, default: 3, units: "seconds" },
       "reader.registrations_per_hour" => { type: :integer, default: 20 },
+      "reader.sign_in_codes?" => { default: true },
       "reader.get_profile?" => { default: true },
       "reader.public?" => { default: false },
       "reader.directory_visibility" => { select_from: %w[public private grouped none], allow_blank: false, default: "private" },

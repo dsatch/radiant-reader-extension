@@ -3,7 +3,7 @@
 <% end %>
 <% content_for :instructions do %>
   <p>
-    <%= t('reader_extension.reset_message_instructions') %>
+    <%= t('reader_extension.reset_message_instructions', email: @email) %>
   </p>
   <% content_for :breadcrumbs do %>
     <%= link_to t('reader_extension.home').titlecase, '/' %>

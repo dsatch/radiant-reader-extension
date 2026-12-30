@@ -10,7 +10,7 @@ module RadiantReader
     include PhotoUpload
     include ::UserActionStamps # Radiant's created_by / updated_by stamps
 
-    attr_accessor :email_field, :newly_activated, :skip_user_update
+    attr_accessor :email_field, :newly_activated, :skip_user_update, :keep_user_password
     attr_reader :password, :password_confirmation
 
     belongs_to :user, class_name: "::User", optional: true
@@ -196,6 +196,13 @@ module RadiantReader
     def is_user? = !user.nil?
     def is_admin? = is_user? && user.admin?
 
+    # Whether this is their admin user's password.
+    def user_password?(password)
+      is_user? && !!user.authenticate(password)
+    rescue BCrypt::Errors::InvalidHash
+      false
+    end
+
     # From the groups themselves: MySQL refuses to list each id once while
     # sorting by the groups' positions, which aren't in the list.
     def group_ids = groups.map(&:id)
@@ -239,6 +246,7 @@ module RadiantReader
 
       updates = Accounts.user_updates(changed:, attributes:, crypted_password_changed: crypted_password_changed?,
                                       password:)
+      updates.delete("password") if keep_user_password
       user.update_from_reader(updates) if updates.any?
     end
   end

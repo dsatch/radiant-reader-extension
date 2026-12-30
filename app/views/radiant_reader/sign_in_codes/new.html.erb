@@ -1,0 +1,29 @@
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  &gt;
+  <%= t('reader_extension.sign_in_with_code') %>
+<% end %>
+<% content_for :title do %>
+  <%= t('reader_extension.sign_in_with_code') %>
+<% end %>
+<% content_for :form do %>
+  <p><%= t('reader_extension.sign_in_code_intro') %></p>
+  <div class="login_form">
+    <%= form_tag reader_sign_in_code_path, class: 'friendly' do %>
+      <%= render 'radiant_reader/sign_in_codes/error' %>
+      <p>
+        <label for="email"><%= t('reader_extension.your_email') %></label>
+        <br>
+        <%= email_field_tag 'email', @email, class: 'login', autocomplete: 'email', required: true %>
+      </p>
+      <p class="buttons">
+        <%= submit_tag t('reader_extension.send_sign_in_code'), name: nil %>
+      </p>
+    <% end %>
+    <ul>
+      <li><%= link_to t('reader_extension.use_password'), reader_login_url %></li>
+    </ul>
+  </div>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<%= yield :form %>

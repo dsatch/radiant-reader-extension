@@ -1,6 +1,8 @@
 module RadiantReader
   # Signing in and out, from the old ReaderSessionsController.
   class ReaderSessionsController < ApplicationController
+    include EmailedSignIn
+
     skip_before_action :require_reader
 
     def show
@@ -20,36 +22,25 @@ module RadiantReader
     end
 
     def new
-      if current_reader
-        if current_reader.activated?
-          cookies[:error] = t("reader_extension.already_logged_in")
-          redirect_to default_welcome_url(current_reader)
-        else
-          cookies[:error] = t("reader_extension.account_requires_activation")
-          redirect_to reader_activation_url
-        end
-      else
-        @reader_session = ReaderSession.new(self)
-        expires_now
-      end
+      leave_if_signed_in and return
+      @reader_session = ReaderSession.new(self)
+      expires_now
     end
 
     def create
+      # For the page that emails a code, so it needn't be typed again.
+      email = session_params[:email].to_s.strip
+      session[:sign_in_email] = email if sign_in_codes? && EmailAddress.valid?(email)
+      return redirect_to(new_reader_sign_in_code_url) if params[:email_code] && sign_in_codes?
+
       @reader_session = ReaderSession.new(self, session_params)
       @reader_session.save do |success|
         if success
           reader = @reader_session.reader
-          # The first password is kept in clear only until the first sign-in.
-          if reader.activated? && reader.clear_password
-            reader.clear_password = ""
-            reader.save(validate: false)
-          end
+          session.delete(:sign_in_email)
+          forget_first_password(reader)
           respond_to do |format|
-            format.html do
-              flash[:notice] = "#{t('reader_extension.hello').titlecase} #{reader.preferred_name}. " \
-                               "#{t('reader_extension.welcome_back')}"
-              redirect_back_or_to default_welcome_url(reader)
-            end
+            format.html { welcome_back(reader) }
             format.js { redirect_back_with_format(:js) }
           end
         else

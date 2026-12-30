@@ -9,6 +9,7 @@ module RadiantReader
   # two compared.
   class AccountPagesTest < ActionDispatch::IntegrationTest
     include ReaderPages
+    include ActiveJob::TestHelper
 
     # The old specs: reader_sessions has none; these follow the controller.
 
@@ -149,24 +150,66 @@ module RadiantReader
       assert_select "form[action='/account/password_reset'] input[name=email]"
     end
 
-    test "a recognised address gets instructions and the reset message" do
-      post "/account/password_reset", params: { email: "ann@example.nz" }
-      assert_response :success
-      assert_match I18n.t("reader_extension.reset_message_sent"), response.body
-      assert_equal ["Password reset"], ActionMailer::Base.deliveries.map(&:subject)
+    # The page is the same for every address (Dean, 30 Dec 2026).
+    test "asking for a new password says the same whoever's address it is, and sends the right message" do
+      pages = { "Ann@Example.nz" => ["Password reset"], "bo@example.nz" => ["Activation"], "abinormal@example.nz" => [] }.map do |email, sent|
+        ActionMailer::Base.deliveries.clear
+        perform_enqueued_jobs { post "/account/password_reset", params: { email: } }
+        assert_response :success
+        assert_equal sent, ActionMailer::Base.deliveries.map(&:subject), email
+        assert_select "#body", /If we have an account for #{email}/
+        canonical(response.body).gsub(email, "ADDRESS")
+      end
+      assert_equal 1, pages.uniq.size
     end
 
-    test "an account not yet activated is sent to the activation page, with the activation message" do
-      post "/account/password_reset", params: { email: "bo@example.nz" }
-      assert_redirected_to "/account/reader_activation/new"
-      assert_equal ["Activation"], ActionMailer::Base.deliveries.map(&:subject)
+    test "something that isn't an address is asked for again" do
+      ["", "ann", nil].each do |email|
+        post "/account/password_reset", params: { email: }
+        assert_response :unprocessable_entity
+        assert_select "p.haserror", /enter your email address/
+      end
+      assert_enqueued_jobs 0
     end
 
-    test "an address we don't recognise is an error, and sends nothing" do
-      post "/account/password_reset", params: { email: "abinormal@example.nz" }
+    test "only so many new passwords can be asked for in an hour" do
+      5.times { post "/account/password_reset", params: { email: "ann@example.nz" } }
       assert_response :success
-      refute_empty flash[:error]
-      assert_empty ActionMailer::Base.deliveries
+      post "/account/password_reset", params: { email: " ANN@example.nz" }
+      assert_response :too_many_requests
+      assert_enqueued_jobs 5
+    end
+
+    test "somebody locked out can set a new password, and is signed in" do
+      @ann.update_columns(failed_login_count: 50, updated_at: 1.minute.ago)
+      put "/account/password_reset", params: { id: @ann.id, confirmation_code: @ann.perishable_token,
+                                              reader: { password: "testify1", password_confirmation: "testify1" } }
+      assert_redirected_to "/account"
+    end
+
+    test "an emailed reset leaves an admin user's password as it was, and so does changing the reader's afterwards" do
+      user = User.create!(name: "Ed Min", email: "ed@example.nz", login: "edmin", password: "Rimu-2026", password_confirmation: "Rimu-2026")
+      reader = Reader.for_user(user)
+      put "/account/password_reset", params: { id: reader.id, confirmation_code: reader.perishable_token,
+                                              reader: { password: "testify1", password_confirmation: "testify1" } }
+      assert_redirected_to "/account"
+      assert reader.reload.valid_password?("testify1")
+      assert user.reload.authenticate("Rimu-2026")
+
+      change = lambda do |current, new|
+        put "/directory/readers/#{reader.id}", params: { reader: { email: reader.email, current_password: current, password: new, password_confirmation: new } }
+        assert_redirected_to "/account"
+        assert reader.reload.valid_password?(new)
+      end
+      change.("testify1", "testify2")
+      assert user.reload.authenticate("Rimu-2026")
+
+      # Changed in Radiant, both are the same again, and stay so.
+      user.reload.update!(password: "Totara-26", password_confirmation: "Totara-26")
+      assert reader.reload.valid_password?("Totara-26")
+      sign_in reader.email, "Totara-26" # the change signed them out
+      change.("Totara-26", "testify3")
+      assert user.reload.authenticate("testify3")
     end
 
     test "the right code shows the new password form; a wrong one is an error" do
@@ -245,7 +288,7 @@ module RadiantReader
       assert_equal ["Sorry: we don't recognise that combination of username and password."] * 2,
                    css_select("span.error-with-field span.error").map(&:text), "the same beside each field"
       messages = messages.map(&:first)
-      assert_equal [["Sorry: we don't recognise that combination of username and password. Forgotten your password?"]] * 2, messages
+      assert_equal [["Sorry: we don't recognise that combination of username and password. Forgotten your password? Email me a code"]] * 2, messages
     end
 
     test "missing details and the lockout say so" do
@@ -352,8 +395,6 @@ module RadiantReader
       },
       "forgotten password" => -> { get "/account/password_reset/new" },
       "forgotten password, signed in" => -> { sign_in and get "/account/password_reset/new" },
-      "unknown address" => -> { post "/account/password_reset", params: { email: "nobody@example.nz" } },
-      "reset sent" => -> { post "/account/password_reset", params: { email: "ann@example.nz" } },
       "new password form" => -> { get "/account/repassword/#{@ann.id}/#{@ann.perishable_token}" },
       "code form" => -> { get "/account/repassword/#{@ann.id}/nope" },
       "reset link while signed in" => -> { sign_in and get "/account/repassword/#{@ann.id}/#{@ann.reload.perishable_token}" },
@@ -380,6 +421,7 @@ module RadiantReader
 
     PAGES.each do |name, requests|
       test "the #{name} matches the old views" do
+        Radiant::Config["reader.sign_in_codes?"] = false # new since; tested in sign_in_codes_test.rb
         new, old = both_ways(without_messages: WITH_MESSAGES.include?(name), &requests)
         assert_same_page old, new
         assert_match(/\S/, new.last)

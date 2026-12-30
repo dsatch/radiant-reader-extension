@@ -8,7 +8,7 @@ module RadiantReader
   class TranslationsTest < ActionDispatch::IntegrationTest
     include ReaderPages
 
-    READER_PAGES = %w[/account/login /account/register /account/password_reset/new
+    READER_PAGES = %w[/account/login /account/register /account/password_reset/new /account/sign_in_code/new
                       /account /account/preferences /account/edit_profile /directory /directory/profile
                       /directory/groups].freeze # (there was never a messages index page)
 
@@ -39,7 +39,7 @@ module RadiantReader
       test "the reader's pages in #{locale}" do
         Radiant::Config["default_locale"] = locale
         pages = READER_PAGES + ["/directory/readers/#{@ann.id}", "/directory/groups/#{@group.id}"]
-        signed_out = pages.first(3)
+        signed_out = pages.first(4)
         signed_out.each do |page|
           get page
           assert_response :success, page

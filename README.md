@@ -180,6 +180,18 @@ Four changes from the old behaviour, decided by Dean on 19 December 2026:
 
 Each page is also rendered twice in the tests, with the new views and with copies of the old Haml views, and the two compared. Two changes Rails 8 makes for us: the inline sign-in and account controls answer JavaScript requests only from the site's own scripts, and Gravatars are gone: readers upload their own photos instead, optional, with their initials when there's none and admins able to remove one (Dean, 19 December 2026); see below.
 
+**Signing in with an emailed code** (Dean, 30 December 2026). The sign-in page also offers to email a six-digit code, for people who don't remember their password. Passwords work as before.
+
+- A code works once, for 15 minutes, in the browser that asked for it, and five wrong tries end it. It signs in somebody locked out by wrong passwords, and confirms the address of somebody who hasn't yet. It never signs anybody in to Radiant's admin.
+- An address can ask for 5 codes an hour, and an internet address for 20. These are counted in the `reader_email_requests` table, which holds only digests of the addresses and codes, for an hour. As with registration, a site behind a proxy with a public address must list it in `config.action_dispatch.trusted_proxies`.
+- The page says the same whether or not the address has an account, and so does the forgotten-password page, which has the same limits. The emails are sent by a background job (`EmailRequestJob`), so the time taken doesn't say either. Rails' own async queue will do.
+- The email's words are in the locale files (`reader_extension.sign_in_code_email`), not a message in Readers → Messages, since one edited to lose the code would leave people unable to sign in. It uses the `email.layout` setting. Its subject names the site (`site.name`, or else `email.name`).
+- `reader.sign_in_codes?` turns it off. It's on to begin with.
+
+**A password set from an emailed link is the reader's only.** An admin user's password for Radiant stays as it was. Changing it at `/account/preferences` changes both, as before, if the current password given is also the one for Radiant; changing it in Radiant always changes both.
+
+Passwords and codes are kept out of the logs.
+
 **One form each** (Dean, 26 December 2026), so that the membership manager can add to these pages rather than have its own:
 
 - **Registration** is at `/account/register`, and its other address, `/directory/readers/new`, goes there. It asks for a name, email address and password. An address that's already registered gets links to sign in and to reset the password. Another extension can add the phones and address to it (`edit_phone`, `edit_mobile` and `edit_address` in the `account.new` form region), and change what registering does by overriding the methods marked for that in `AccountsController`. Its spam trap is hidden without the site's styles. A form sent within 3 seconds has to be sent again, and only 20 accounts can be made from one internet address in an hour (the settings `reader.registration_seconds` and `reader.registrations_per_hour`; blank or 0 turns one off). Someone who registers other people isn't limited. The count is in Rails' cache, so a site with several servers needs a cache they share, and a site behind a proxy with a public address must list it in `config.action_dispatch.trusted_proxies`, or all its visitors count as one.
@@ -285,6 +297,7 @@ This is primarily a framework and its main purpose is to take care of the dull m
 * activation by email confirmation
 * logging in and out
 * password reminders
+* signing in with an emailed code instead of a password
 * change the email address or password
 * update contact details and photo
 * an account page on login

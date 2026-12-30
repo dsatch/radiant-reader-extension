@@ -32,6 +32,13 @@
                 </p>
               <% end %>
             </fieldset>
+            <fieldset id="sign_in_settings">
+              <h3><%= t("reader_extension.signing_in") %></h3>
+              <p>
+                <%= edit_config "reader.sign_in_codes?" %>
+                <span class="formnote"><%= t("reader_extension.sign_in_codes_about") %></span>
+              </p>
+            </fieldset>
             <fieldset id="group_settings">
               <h3><%= t("reader_extension.groups").titlecase %></h3>
               <p>

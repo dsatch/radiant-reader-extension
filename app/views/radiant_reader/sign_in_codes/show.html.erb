@@ -1,0 +1,33 @@
+<% content_for :breadcrumbs do %>
+  <%= link_to t('reader_extension.home').titlecase, '/' %>
+  &gt;
+  <%= t('reader_extension.sign_in_with_code') %>
+<% end %>
+<% content_for :title do %>
+  <%= t('reader_extension.check_your_email') %>
+<% end %>
+<% content_for :form do %>
+  <p><%= t('reader_extension.sign_in_code_sent', email: @email) %></p>
+  <div class="login_form">
+    <%= form_tag reader_sign_in_code_path, method: :put, class: 'friendly', autocomplete: 'off' do %>
+      <%= render 'radiant_reader/sign_in_codes/error' %>
+      <p>
+        <label for="sign_in_code"><%= t('reader_extension.sign_in_code') %></label>
+        <br>
+        <%= text_field_tag 'sign_in_code', nil, class: 'login', inputmode: 'numeric', autocomplete: 'one-time-code', required: true %>
+      </p>
+      <p class="buttons">
+        <%= submit_tag t('reader_extension.sign_in').upcase_first, name: nil %>
+        <%= check_box_tag :remember_me, '1', params[:remember_me] == '1' %>
+        <label class="paranthetical" for="remember_me"><%= t('reader_extension.remember_me') %></label>
+      </p>
+    <% end %>
+    <p><%= t('reader_extension.sign_in_code_not_there') %></p>
+    <ul>
+      <li><%= link_to t('reader_extension.send_another_code'), new_reader_sign_in_code_url %></li>
+      <li><%= link_to t('reader_extension.use_password'), reader_login_url %></li>
+    </ul>
+  </div>
+<% end %>
+<%= render partial: 'radiant_reader/shared/standard_reader_parts' %>
+<%= yield :form %>

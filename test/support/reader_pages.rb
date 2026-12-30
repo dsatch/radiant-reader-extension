@@ -133,6 +133,7 @@ module RadiantReader
         %span= Radiant::Config["reader.registration_words"]
       %p.ruled= show_config 'reader.registration_seconds'
       %p.ruled= show_config 'reader.registrations_per_hour'
+      %p.ruled= show_config 'reader.sign_in_codes?'
       %p.ruled= show_config 'reader.unpublish_private_pages?'
     HAML
     WORDS_EDITED = <<~HAML
@@ -353,7 +354,7 @@ module RadiantReader
       end
       fragment = Nokogiri::HTML.fragment(html)
       # Settings the old page didn't have, tested on their own.
-      fragment.css("#group_settings").each(&:remove)
+      fragment.css("#sign_in_settings, #group_settings").each(&:remove)
       if without_messages
         assert fragment.css("form p.haserror.message").any?, "the new page shows a message"
         fragment.css("form p.haserror.message").each(&:remove)

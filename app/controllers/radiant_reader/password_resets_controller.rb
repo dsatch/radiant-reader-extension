@@ -4,6 +4,9 @@ module RadiantReader
   # activation message to a reader not yet activated), edit asks for the
   # new password once the emailed link's id and code are right, and update
   # sets it and signs the reader in.
+  #
+  # Since 30 Dec 2026 (Dean), create says the same whether or not the
+  # address is a reader's, and only so many are sent an hour (EmailRequest).
   class PasswordResetsController < ApplicationController
     skip_before_action :require_reader
     before_action :get_reader, only: %i[edit update]
@@ -13,18 +16,15 @@ module RadiantReader
     end
 
     def create
-      @forgetter = Reader.find_by(email: scalar_param(:email))
-      if @forgetter
-        if @forgetter.activated?
-          @forgetter.send_password_reset_message
-          render
-        else
-          @forgetter.send_activation_message
-          redirect_to new_reader_activation_url
-        end
+      @email = scalar_param(:email).to_s.strip
+      if !EmailAddress.valid?(@email)
+        @error = t("reader_extension.sign_in_code_email_needed")
+        render action: :new, status: :unprocessable_entity
+      elsif EmailRequest.make(EmailRequest::PASSWORD_RESET, email: @email, ip: request.remote_ip)
+        render
       else
-        @error = flash[:error] = t("reader_extension.email_unknown")
-        render action: :new
+        @error = t("reader_extension.too_many_email_requests")
+        render action: :new, status: :too_many_requests
       end
     end
 
@@ -43,6 +43,12 @@ module RadiantReader
         passwords = params.fetch(:reader, {})
         @reader.password = passwords[:password]
         @reader.password_confirmation = passwords[:password_confirmation]
+        # Whoever has the emailed link may not be who logs in to Radiant's
+        # admin, so an admin user's password there stays as it was (Dean,
+        # 30 Dec 2026).
+        @reader.keep_user_password = true
+        # Somebody locked out by wrong passwords can sign in with the new one.
+        @reader.failed_login_count = 0
         if @reader.save
           self.current_reader = @reader
           flash[:notice] = t("reader_extension.password_updated_notice")
