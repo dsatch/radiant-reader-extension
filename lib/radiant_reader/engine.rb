@@ -1,6 +1,7 @@
 # Radiant loads this itself before the gems; required here too so the
 # gem can load on its own.
 require "radiant/extension"
+require "radiant_reader/editor_forms"
 require "radiant_layouts"
 
 module RadiantReader
@@ -75,6 +76,7 @@ module RadiantReader
       end
       RadiantReader::Regions.install
       RadiantReader::Settings.register
+      EditorForms.add
     end
 
     # A path setting for the routes, or its default if it's blank or the

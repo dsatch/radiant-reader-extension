@@ -133,6 +133,8 @@ Every tag is described under Available Tags in Radiant's page editor. The help i
 - `r:truncated`, `r:reader_css` and `r:reader_js`.
 - `r:absolutize_relative_links`, from NZFFA's own extension: it gives the links and images inside it the address in the `site.host` setting. Put it around content an email shares with the website, such as a newsletter, since a link like `/news` goes nowhere from an email.
 
+With the [CKEditor extension](https://github.com/dsatch/radiant-ck_editor_filter-extension), the page editor's **Add from the site** forms choose from the site's groups, which this gives them.
+
 Five fixes, decided by Dean Satchell on 17 December 2026:
 
 - **What readers type is escaped.** Their names, email, description, address, phone and other fields, in the reader and recipient tags and the welcome greeting, show exactly as typed. Text that admins write, such as group names and message subjects, is unchanged.
