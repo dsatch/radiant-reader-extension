@@ -554,3 +554,26 @@ en:
       this_year: "on %B %e at %l:%M%p"
       today: "today at %l:%M%p"
       yesterday: "yesterday at %l:%M%p"
+  # Tags for the page editor's outline: each one's name in its menus, and what
+  # its line says.
+  site_tags:
+    group:
+      name: "A group"
+      said: "the group: %{id}"
+      place: "a group"
+      fields: { id: { label: "Which group", blank: "this page's own" } }
+    group_homepage: { name: "Its home page", said: "the group's home page" }
+    group_subgroups_each: { name: "Each of its subgroups", said: "subgroup of it" }
+    group_name: { name: "Its name", said: "the group's name" }
+    group_description: { name: "Its description", said: "the group's description" }
+    group_url: { name: "Its home page's address", said: "the address of the group's home page" }
+    reader: { name: "A person", said: "the person", place: "a person" }
+    reader_name: { name: "Their name", said: "their name" }
+    reader_forename: { name: "Their first name", said: "their first name" }
+    reader_surname: { name: "Their surname", said: "their surname" }
+    reader_phone: { name: "Their phone number", said: "their phone number" }
+    reader_mobile: { name: "Their mobile number", said: "their mobile number" }
+    reader_email: { name: "Their email address", said: "their email address" }
+    reader_postal_address: { name: "Their postal address", said: "their postal address" }
+    reader_organisation: { name: "Their organisation", said: "their organisation" }
+    reader_if_organisation: { name: "They have an organisation", said: "they have an organisation", said_not: "they have no organisation" }
