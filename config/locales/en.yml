@@ -43,6 +43,10 @@ en:
         group_ids: "Groups"
     errors:
       models:
+        "radiant_reader/message":
+          attributes:
+            function_id:
+              needs_group: "a group's welcome needs a group: under Access, tick the group it welcomes people to"
         "radiant_reader/reader":
           attributes:
             email:
@@ -316,16 +320,22 @@ en:
       close: "Close"
     message_delivered: "Message delivered"
     message_function:
-      activation: "when someone registers here."
-      group_invitation: "when someone is invited into the group."
-      group_welcome: "when someone is admitted to the group."
+      activation: "when someone registers here, or asks for it again."
+      group_invitation: "when someone new is invited into the group."
+      group_welcome: "when someone already registered is invited into the group, or a member of the group confirms their email address."
       invitation: "when someone is invited to visit the site."
       password_reset: "when someone asks to reset their password."
-      welcome: "when someone completes the registration and email-confirmation process."
+      welcome: "when someone confirms their email address, or an administrator adds them as a reader."
     message_group_adhoc:
       one: 'It is restricted to members of the %{links} group.'
       other: 'It is restricted to members of the %{links} groups.'
     message_group_administrative: "It is sent automatically"
+    message_needs_group: "Under Access, tick the group it welcomes people to."
+    message_sent_by_hand: "Not sent by itself: once it's saved, you choose who to send it to."
+    message_sent_when: "From when it's saved, the site sends it by itself %{occasion}"
+    message_not_sent:
+      group_welcome: "This message isn't sent, because it has no group. Edit it and tick the group it welcomes people to."
+      invitation: "This message isn't sent: nothing on the site uses the Invitation function. To invite people, use a group's invitation."
     message_preview_introduction: "This is a snapshot of the message that was delivered to you %{date}. If it contains instructions they may now be out of date."
     mistaken_access_error: "If you think you should have access, please get in touch with us."
     must_be_empty: "must be empty"

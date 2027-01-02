@@ -27,8 +27,9 @@
         <% if admin? %>
           <p>
             <%= form.label :function_id %>
-            <%= form.select :function_id, RadiantReader::MessageFunction.find_all.map { |mf| [t("message_functions.#{mf.name}"), mf.name] }, include_blank: true %>
+            <%= form.select :function_id, RadiantReader::MessageFunction.offered_to(@message).map { |mf| [t("message_functions.#{mf.name}"), mf.name] }, include_blank: true %>
           </p>
+          <%= render partial: "radiant_reader/admin/messages/when_sent" %>
         <% elsif @message.new_record? %>
           <% if @message.function %>
             <%= form.hidden_field :function_id %>

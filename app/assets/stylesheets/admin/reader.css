@@ -88,3 +88,6 @@ ul.help code { color: #c00; font-size: 115%; }
 #content form.reader_settings p textarea { field-sizing: content; min-height: 6em; }
 #content form.reader_settings p .desc,
 #content form.reader_settings p .formnote { display: block; margin-top: 0.25em; }
+
+/* When a message is sent, under the form's Function menu. */
+#message_form .when_sent { margin: 0.25em 0 1em; max-width: 45em; }

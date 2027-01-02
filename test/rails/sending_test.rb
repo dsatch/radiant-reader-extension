@@ -186,10 +186,16 @@ module RadiantReader
       assert_equal "Welcome to Waikato", ActionMailer::Base.deliveries.last.body.to_s
     end
 
-    test "activating with no welcome message fails, as before" do
+    test "activating with no welcome message sends none, and the groups' welcomes still go" do
       ann = reader("Ann Smith")
-      assert_raises(StandardError) { ann.activate! }
-      assert ann.reload.activated?, "the reader is activated first"
+      waikato = Group.create!(name: "Waikato")
+      waikato.admit(ann)
+      new_message("Hi", subject: "Waikato welcome", function_id: "group_welcome").permit(waikato)
+      token = ann.reload.perishable_token
+      ann.activate!
+      assert ann.reload.activated?
+      refute_equal token, ann.perishable_token, "the emailed link still works only once"
+      assert_equal ["Waikato welcome"], ActionMailer::Base.deliveries.map(&:subject)
     end
 
     test "the reader's tags are on Radiant's pages" do

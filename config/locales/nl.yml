@@ -43,6 +43,10 @@ nl:
         group_ids: "Groepen"
     errors:
       models:
+        "radiant_reader/message":
+          attributes:
+            function_id:
+              needs_group: "een welkomstbericht heeft een groep nodig: vink bij Toegang de groep aan"
         "radiant_reader/reader":
           attributes:
             email:
@@ -312,16 +316,22 @@ nl:
       close: "Sluiten"
     message_delivered: "Bericht afgeleverd"
     message_function:
-      activation: "Wanneer iemand zich hier registreert."
-      group_invitation: "wanneer iemand is uitgenodigd tot de groep."
-      group_welcome: "wanneer iemand is toegetreden tot de groep."
+      activation: "wanneer iemand zich hier registreert of het bericht opnieuw aanvraagt."
+      group_invitation: "wanneer een nieuw iemand wordt uitgenodigd voor de groep."
+      group_welcome: "wanneer iemand die al geregistreerd is wordt uitgenodigd voor de groep, of een lid van de groep zijn e-mailadres bevestigt."
       invitation: "wanneer iemand is uitgenodigd om de site te bezoeken."
       password_reset: "wanneer iemand zijn paswoord reset."
-      welcome: "wanneer iemand het registratieproces heeft voltooid."
+      welcome: "wanneer iemand zijn e-mailadres bevestigt, of een beheerder hem als lezer toevoegt."
     message_group_adhoc:
       one: 'Dit is enkel voor leden van de groep %{links}.'
       other: 'Dit is enkel voor leden van de groepen %{links}.'
     message_group_administrative: "Het wordt automatisch verstuurd"
+    message_needs_group: "Vink bij Toegang de groep aan."
+    message_sent_by_hand: "Wordt niet vanzelf verstuurd: na het opslaan kies je naar wie je het stuurt."
+    message_sent_when: "Zodra het is opgeslagen verstuurt de site het vanzelf %{occasion}"
+    message_not_sent:
+      group_welcome: "Dit bericht wordt niet verstuurd, omdat het geen groep heeft. Bewerk het en vink de groep aan."
+      invitation: "Dit bericht wordt niet verstuurd: niets op de site gebruikt de functie Uitnodiging. Gebruik de uitnodiging van een groep om mensen uit te nodigen."
     message_preview_introduction: "This is a snapshot of the message that was delivered to you %{date}. If it contains instructions they may now be out of date."
     mistaken_access_error: "Denk je dat je wel toegang zou moeten hebben? Neem dan contact met ons op."
     must_be_empty: "moet leeg zijn"

@@ -52,19 +52,23 @@
       <% delivery.function do %>
         <% if @message.administrative? %>
           <p>
+            <% if @message.function.never_sent? || @message.waiting_for_group? %>
+              <%= t("reader_extension.message_not_sent.#{@message.function}") %>
+            <% else %>
             <% if @message.groups.any? %>
-              <%= t("reader_extension.belongs_to_groups", links: @message.groups.map { |g| link_to g.name, admin_group_url(g) }.to_sentence, count: @message.groups.count) %>
+              <%= message_groups_line(@message, "belongs_to_groups") %>
               <%= t("reader_extension.message_group_administrative") %>
             <% else %>
               <%= t("reader_extension.message_administrative") %>
             <% end %>
             <%= t("reader_extension.message_function.#{@message.function}") %>
+            <% end %>
           </p>
         <% else %>
           <p>
             <%= t("reader_extension.message_adhoc") %>
             <% if @message.groups.any? %>
-              <%= t("reader_extension.message_group_adhoc", links: @message.groups.map { |g| link_to g.name, admin_group_url(g) }.to_sentence, count: @message.groups.count) %>
+              <%= message_groups_line(@message, "message_group_adhoc") %>
             <% end %>
           </p>
         <% end %>

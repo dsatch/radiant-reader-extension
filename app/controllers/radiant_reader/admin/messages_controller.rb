@@ -16,6 +16,7 @@ module RadiantReader
       before_action :load_model, only: %i[new create edit update remove destroy show preview deliver]
       before_action :set_function, only: :new
       before_action :get_group, only: :new
+      before_action(only: %i[create update]) { model.from_form = true }
       helper_method :delivery_options
 
       # Delivery options other extensions add, such as the membership

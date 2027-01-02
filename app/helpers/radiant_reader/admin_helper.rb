@@ -8,6 +8,25 @@ module RadiantReader
       RedCloth.new(::Radiant::Taggable::Util.strip_leading_whitespace(help)).tap { _1.hard_breaks = false }.to_html
     end
 
+    # A line naming a message's groups, each a link to its page. The names
+    # are escaped; the rest is the locale file's. (The links showed as
+    # their HTML until 2 Jan 2027.)
+    def message_groups_line(message, key)
+      links = to_sentence(message.groups.map { |group| link_to(group.name, admin_group_url(group)) })
+      t("reader_extension.#{key}", links:, count: message.groups.size).html_safe
+    end
+
+    # When a message with a function (or none) is sent, for the form. A
+    # function another extension adds may have no words for it.
+    def when_message_sent(function)
+      return t("reader_extension.message_sent_by_hand") unless function
+      return t("reader_extension.message_not_sent.#{function}") if function.never_sent?
+
+      occasion = t("reader_extension.message_function.#{function}", default: "")
+      [(t("reader_extension.message_sent_when", occasion:) if occasion.present?),
+       (t("reader_extension.message_needs_group") if function.needs_group?)].compact.join(" ")
+    end
+
     # Whether the reader settings' form shows this section: the one whose
     # Edit was pressed, or every section without one. Other extensions'
     # sections ask it too, and give their Edit button the same name.

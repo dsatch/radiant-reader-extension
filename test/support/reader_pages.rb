@@ -269,7 +269,9 @@ module RadiantReader
           [/  - main\.edit_popups do\n.*\n/, "  - main.edit_popups do\n    - nil\n"]
         ],
         "admin/messages/_form.html.haml" => [
-          ["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"],
+          # The functions on offer, and when each is sent (Dean, 2 Jan 2027).
+          ["MessageFunction.find_all", "RadiantReader::MessageFunction.offered_to(@message)"],
+          [/^( *)(%p\n *= form\.label :function_id\n.*\n)/, ->(m) { "#{m[1]}#{m[2]}#{m[1]}= render :partial => 'radiant_reader/admin/messages/when_sent'\n" }],
           ['"admin/groups/edit_access"', '"radiant_reader/admin/groups/edit_access"']
         ],
         "admin/messages/show.html.haml" => [
@@ -288,7 +290,7 @@ module RadiantReader
           ["map{|id| Group.find(id)}", "map{|id| RadiantReader::Group.find(id)}"]
         ],
         # With the nickname and country settings (Dean, 26 Dec 2026).
-        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.find_all"], NEW_SETTINGS,
+        "admin/reader_configuration/show.html.haml" => [["MessageFunction.find_all", "RadiantReader::MessageFunction.for_site"], NEW_SETTINGS,
                                                          # Each Edit opens its own section (Dean, 26 Dec 2026).
                                                          ["edit_admin_reader_settings_url, :method => :get", "edit_admin_reader_settings_url, :method => :get, :params => {:section => 'reader'}"]],
         "admin/reader_configuration/edit.html.haml" => [NEW_SETTINGS, ['- body_classes << "reversed"', "- body_classes << \"reversed\"\n- include_stylesheet('admin/reader')"],

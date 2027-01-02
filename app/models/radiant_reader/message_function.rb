@@ -14,7 +14,21 @@ module RadiantReader
 
     def self.add(name) = @names = Messages.add_function(names, name.to_s)
     def self.find_all = names.map { new(_1) }
+
+    # What the message form offers: every function but the invitation,
+    # which nothing sends, unless the message has it already (Dean,
+    # 2 Jan 2027).
+    def self.offered_to(message) = find_all.select { !_1.never_sent? || _1 == message.function }
+
+    # What the settings page lists: the functions sent for the whole site,
+    # and any other that has a message with no groups, so it can be found
+    # and put right.
+    def self.for_site = find_all.select { !(_1.never_sent? || _1.needs_group?) || Message.functional(_1.name) }
+
     def self.names = @names ||= Messages::FUNCTIONS.dup
+
+    def never_sent? = name == "invitation"
+    def needs_group? = name == "group_welcome"
 
     def symbol = name.downcase.to_sym
     def to_s = name

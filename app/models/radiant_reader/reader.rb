@@ -167,12 +167,15 @@ module RadiantReader
     def inactive? = Accounts.inactive?(self)
     def newly_activated? = !!newly_activated
 
-    # Activating sends the welcome message and each group's welcome.
+    # Activating sends the welcome message, if the site has one, and each
+    # group's welcome. Without one this failed, once the reader was
+    # activated, and they saw an error page (Dean, 2 Jan 2027). Either way
+    # the emailed link's token is renewed, so the link works once.
     def activate!
       self.activated_at = Accounts.activation_time
       self.newly_activated = true
       save!
-      send_welcome_message
+      Message.functional("welcome") ? send_welcome_message : reset_perishable_token!
       send_group_welcomes
     end
 

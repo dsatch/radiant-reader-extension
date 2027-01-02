@@ -1,0 +1,17 @@
+<%# Under the Function menu, when a message with the chosen function is sent
+    (Dean, 2 Jan 2027). Every function's line is here, and the script shows
+    the chosen one's. %>
+<% ([nil] + RadiantReader::MessageFunction.offered_to(@message)).each do |function| %>
+  <%= content_tag :p, when_message_sent(function), class: "when_sent", hidden: function != @message.function, data: { function: function.to_s } %>
+<% end %>
+<%= javascript_tag do %>
+  (function () {
+    var menu = document.getElementById("message_function_id");
+    if (!menu) return;
+    function show() {
+      document.querySelectorAll("#message_form .when_sent").forEach(function (line) { line.hidden = line.dataset.function !== menu.value; });
+    }
+    menu.addEventListener("change", show);
+    show();
+  })();
+<% end %>

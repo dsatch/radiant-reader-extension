@@ -37,7 +37,12 @@ module RadiantReader
 
     validate do
       Messages.errors(self).each { |field, error, options| errors.add(field, error, **options) }
+      errors.add(:function_id, :needs_group) if from_form && waiting_for_group?
     end
+
+    # Set by the admin's form, which asks for a group where the function
+    # needs one. Elsewhere a message can be saved before its groups.
+    attr_accessor :from_form
 
     def filtered_body = filter.filter(body)
 
@@ -67,6 +72,10 @@ module RadiantReader
         messages.ungrouped.first
       end
     end
+
+    # A group's welcome is sent only when it belongs to the group, so one
+    # with no groups is never sent.
+    def waiting_for_group? = !!function&.needs_group? && group_ids.empty?
 
     def has_function? = !function.nil?
     def administrative? = has_function?

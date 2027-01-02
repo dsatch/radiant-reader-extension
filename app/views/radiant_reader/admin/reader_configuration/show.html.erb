@@ -34,7 +34,7 @@
   <% messages.administration do %>
     <div class="box" id="message_settings">
       <h3><%= t("reader_extension.reader_emails") %></h3>
-      <% RadiantReader::MessageFunction.find_all.each do |func| %>
+      <% RadiantReader::MessageFunction.for_site.each do |func| %>
         <% message = RadiantReader::Message.functional(func) %>
         <p class="ruled">
           <label><%= func.description %></label>

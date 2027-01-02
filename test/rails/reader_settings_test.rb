@@ -33,7 +33,20 @@ module RadiantReader
       assert_select "#reader_settings span#reader_allow_registration_", "Yes"
       assert_select "#reader_settings span#email_address.uri", "office@example.nz"
       assert_select "#message_settings a[href$=edit]", "Your account"
-      assert_select "#message_settings a.create[href=?]", "http://www.example.com/admin/readers/messages/new?function=group_welcome"
+      assert_select "#message_settings a.create[href=?]", "http://www.example.com/admin/readers/messages/new?function=group_invitation"
+      assert_select "#message_settings a.create[href*=group_welcome]", { count: 0 }, "a group's welcome is made from its group"
+    end
+
+    test "the invitation, which nothing sends, and a welcome with no group are listed only when there's a message" do
+      admin_sign_in
+      Message.where(function_id: "invitation").destroy_all
+      get "/admin/reader_settings"
+      labels = css_select("#message_settings label").map { _1.text.strip }
+      assert_equal ["Registration complete", "Group invitation", "Password instructions", "Activation instructions"], labels
+
+      Message.create!(subject: "Stray welcome", body: "Hi", function_id: "group_welcome")
+      get "/admin/reader_settings"
+      assert_select "#message_settings a[href$=edit]", "Stray welcome"
     end
 
     test "the edit page is the same as before, with the definitions' boxes and menus" do

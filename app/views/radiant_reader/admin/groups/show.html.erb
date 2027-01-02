@@ -20,7 +20,8 @@
         <%= t('reader_extension.admin_messages').titlecase %>
       </h3>
       <% ['group_welcome', 'group_invitation'].each do |func| %>
-        <% message = RadiantReader::Message.functional(func, @group) %>
+        <%# A group's welcome is sent only when it's the group's own. %>
+        <% message = func == 'group_welcome' ? @group.messages.for_function(func).first : RadiantReader::Message.functional(func, @group) %>
         <p class="ruled">
           <label>
             <%= t("message_functions.#{func}") %>

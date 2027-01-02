@@ -146,6 +146,66 @@ module RadiantReader
       assert_select "a.action[href*='function=group_invitation']"
     end
 
+    # The Function menu (Dean, 2 Jan 2027).
+
+    test "the invitation, which nothing sends, is offered only to a message that has it" do
+      admin_sign_in
+      get "/admin/readers/messages/new"
+      assert_equal ["", "welcome", "group_welcome", "group_invitation", "password_reset", "activation"],
+                   css_select("#message_function_id option").map { _1["value"].to_s }
+      assert_select ".when_sent:not([hidden])", 1
+      assert_select ".when_sent:not([hidden])", /once it's saved, you choose who to send it to/
+
+      old = Message.create!(subject: "Registered!", body: "Hi", function_id: "invitation")
+      get "/admin/readers/messages/#{old.id}/edit"
+      assert_select "#message_function_id option[selected][value=invitation]"
+      assert_select ".when_sent[data-function=invitation]:not([hidden])", /nothing on the site uses/
+      put "/admin/readers/messages/#{old.id}", params: { message: { subject: "Registered", function_id: "invitation", group_ids: [""] } }
+      assert_equal "Registered", old.reload.subject
+      get "/admin/readers/messages/#{old.id}"
+      assert_select "#deliver p", /This message isn't sent/
+      assert_select "#deliver p", { text: /sent automatically/, count: 0 }
+    end
+
+    test "every function on offer says when it's sent" do
+      admin_sign_in
+      get "/admin/readers/messages/new", params: { function: "welcome" }
+      assert_select ".when_sent:not([hidden])", "From when it's saved, the site sends it by itself when someone confirms their email address, " \
+                                                "or an administrator adds them as a reader."
+      assert_equal css_select("#message_function_id option").map { _1["value"].to_s }, css_select(".when_sent").map { _1["data-function"].to_s }
+      assert(css_select(".when_sent").all? { _1.text.present? })
+      assert_select "#message_form .when_sent", css_select(".when_sent").size, "where the script looks for them"
+      assert_no_match(/translation.missing/i, response.body)
+    end
+
+    test "a group's welcome needs a group" do
+      admin_sign_in
+      post "/admin/readers/messages", params: { message: { subject: "Hello", body: "Hi", function_id: "group_welcome", group_ids: [""] } }
+      assert_response :unprocessable_entity
+      assert_includes response.body, ERB::Util.h("a group's welcome needs a group")
+      assert_select "#message_function_id option[selected][value=group_welcome]"
+      refute Message.exists?(subject: "Hello")
+
+      post "/admin/readers/messages", params: { message: { subject: "Hello", body: "Hi", function_id: "group_welcome", group_ids: ["", @north.id] } }
+      hello = Message.find_by!(subject: "Hello")
+      put "/admin/readers/messages/#{hello.id}", params: { message: { subject: "Hello", function_id: "group_welcome", group_ids: [""] } }
+      assert_response :unprocessable_entity
+      assert_equal [@north], hello.reload.groups.to_a, "it keeps the group it had"
+      get "/admin/readers/messages/#{hello.id}"
+      assert_select "#deliver p", /invited into the group, or a member of the group confirms/
+      @north.update!(name: "North & <b>West</b>")
+      get "/admin/readers/messages/#{hello.id}"
+      assert_select "#deliver p a[href$='/admin/readers/groups/#{@north.id}']", "North & <b>West</b>", "a link, with its name escaped"
+
+      stray = Message.create!(subject: "Stray", body: "Hi", function_id: "group_welcome")
+      get "/admin/readers/messages/#{stray.id}"
+      assert_select "#deliver p", /isn't sent, because it has no group/
+      ::Page.create!(title: "Home", slug: "/", breadcrumb: "Home")
+      get "/admin/readers/groups/#{@growers.id}"
+      assert_select "#group_messages a", { text: "Stray", count: 0 }, "it isn't this group's welcome"
+      assert_select "#group_messages a.create[href*='function=group_welcome']"
+    end
+
     # What they do.
 
     test "a message is made with its groups, changed, ungrouped and deleted" do
