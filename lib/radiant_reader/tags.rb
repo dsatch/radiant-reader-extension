@@ -43,7 +43,8 @@ module RadiantReader
   #   always blank);
   # - r:readers:each group="..." lists that group's readers (it always
   #   failed);
-  # - r:truncated defaults to 30 words (it showed everything).
+  # - r:truncated defaults to 30 words (it showed everything), and keeps a
+  #   space between paragraphs (2 January 2027).
   #
   # r:absolutize_relative_links came later (23 December 2026), from NZFFA's
   # own extension, since it's for emails.
@@ -172,6 +173,14 @@ module RadiantReader
       words[0..(length - 1)].join(" ") + omission
     end
 
+    # Paragraphs, list items and the like, which are on lines of their own.
+    # With their tags removed, the words either side would run together, so
+    # there's a space where there wasn't one.
+    BLOCK = %r{</?(?:address|article|aside|blockquote|br|dd|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|tbody|td|tfoot|th|thead|tr|ul)\b}i
+    def self.part_blocks(html)
+      html.gsub(/([^\s<>])((?:<[^<>]*>)+)(?=[^\s<])/) { $2.match?(BLOCK) ? "#{$1}#{$2} " : $& }
+    end
+
     # Rails 2.3's truncate, counting the omission's characters.
     def self.truncate(text, length:, omission:)
       cut = length - omission.length
@@ -294,7 +303,7 @@ module RadiantReader
       content = tag.expand
       words = tag.attr["words"] || tag.attr["length"]
       omission = tag.attr["omission"] || "&hellip;"
-      content = env(tag).strip_tags(content) unless tag.attr["allow_html"] == "true"
+      content = env(tag).strip_tags(part_blocks(content)) unless tag.attr["allow_html"] == "true"
       if tag.attr["chars"]
         truncate(content, length: tag.attr["chars"].to_i, omission:)
       else

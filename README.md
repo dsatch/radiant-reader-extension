@@ -135,13 +135,14 @@ Every tag is described under Available Tags in Radiant's page editor. The help i
 
 With the [CKEditor extension](https://github.com/dsatch/radiant-ck_editor_filter-extension), the page editor's **Add from the site** forms choose from the site's groups, which this gives them.
 
-Five fixes, decided by Dean Satchell on 17 December 2026:
+Six fixes, decided by Dean Satchell, all but the last on 17 December 2026:
 
 - **What readers type is escaped.** Their names, email, description, address, phone and other fields, in the reader and recipient tags and the welcome greeting, show exactly as typed. Text that admins write, such as group names and message subjects, is unchanged.
 - **`r:reader_access` lists inherited groups**, the page's own and then those of the pages above it, each once, as pages now inherit them.
 - **`r:sender:name` and `r:sender:address` show the sender.** They looked their values up under the wrong names, so they were always blank.
 - **`r:readers:each group="..."` lists that group's readers,** by its id or name. Before, it always showed an error.
 - **`r:truncated` with no `words`, `chars` or `length` keeps 30 words,** the reader helper's own default. Before, it showed all the text with "…" added.
+- **`r:truncated` keeps a space between paragraphs,** list items and lines (2 January 2027). Before, removing the tags ran the last word of one into the first of the next.
 
 Two more changes, which need no decision:
 

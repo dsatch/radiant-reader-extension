@@ -467,6 +467,16 @@ class TagsTest < Minitest::Test
     assert_equal "#{words.first(30).join(' ')}&hellip;|a b", render(*FIXES[:truncated]).first
   end
 
+  def test_truncated_keeps_a_space_between_paragraphs
+    short = ->(html, given = 'words="9"') { render("open", 1, true, "<r:truncated #{given}>#{html}</r:truncated>").first }
+    assert_equal "newsletter Once you register", short["<div><p>newsletter</p><p>Once <b>you</b></p></div><p>register</p>"]
+    assert_equal "a b c d", short['a<br>b<br />c<h3 class="x">d</h3>']
+    assert_equal "a b c", short["<ul><li><strong>a</strong></li><li><em>b</em></li></ul>c"]
+    assert_equal "half-way, done.", short["<p>ha<b>lf</b>-<i>way</i>, <a href=\"/\">done</a>.</p>"], "no space within a word"
+    assert_equal "a\nb c~", short["<p>a</p>\n<p>b</p><p>cde</p>", 'chars="6" omission="~"'], "one only, and none at the ends"
+    assert_equal "<p>a</p><p>b</p>", short["<p>a</p><p>b</p>", 'words="9" allow_html="true"']
+  end
+
   def test_postal_address_leaves_missing_lines_empty
     assert_equal "1 &lt;Lane&gt;<br/><br/><br/>", render("open", 2, true, "<r:reader><r:reader:postal_address newline=\"<br/>\"/></r:reader>").first
     assert_equal "\n\n\n", render("open", 4, true, "<r:reader><r:reader:postal_address/></r:reader>").first
