@@ -193,6 +193,7 @@ module RadiantReader
       message = Message.functional(function, group)
       raise StandardError, "No #{function} message could be found" unless message
 
+      message.sent_for = group
       message.deliver_to(self)
     end
 

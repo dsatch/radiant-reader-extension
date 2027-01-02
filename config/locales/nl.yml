@@ -285,6 +285,9 @@ nl:
     if_not_you: "Als jij dat niet bent, gelieve"
     inactive_in_group: "Groepsleden die hun profiel nog niet activeerden"
     inherited_group: "groep kan hiet niet losgekoppeld worden"
+    create_own_invitation: "maak er een voor deze groep"
+    for_every_group: "(die voor elke groep)"
+    invitation_for_every_group: "Nieuwe mensen krijgen de uitnodiging voor elke groep:"
     invitation_instructions: "This is a quick way to bring a group of people into the system in one go. Enter a comma-separated list of names and email addresses (one person per line) and after a bit of checking and tweaking on the next page, each of those people will be invited into the system and issued an account with a vaguely adequate username and entirely random password. Anyone who is already here will just be added to the group."
     invitation_message: "Uitnodigingsbericht"
     invitation_preview_instructions: "Fields in red have validation problems. That usually means an email address or login needs checking. Hover your mouse pointer over the affected field to find out more. Fields in grey show that we already have that person here (based on their email address). You can still bring them into the group but you can't edit their details here."
@@ -326,6 +329,8 @@ nl:
       one: 'Dit is enkel voor leden van de groep %{links}.'
       other: 'Dit is enkel voor leden van de groepen %{links}.'
     message_group_administrative: "Het wordt automatisch verstuurd"
+    message_every_group_or_one: "Zonder aangevinkte groep bij Toegang is het voor elke groep die er zelf geen heeft."
+    message_for_every_group: "Het is voor elke groep die er zelf geen heeft."
     message_needs_group: "Vink bij Toegang de groep aan."
     message_sent_by_hand: "Wordt niet vanzelf verstuurd: na het opslaan kies je naar wie je het stuurt."
     message_sent_when: "Zodra het is opgeslagen verstuurt de site het vanzelf %{occasion}"

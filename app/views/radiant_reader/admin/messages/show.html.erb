@@ -62,6 +62,7 @@
               <%= t("reader_extension.message_administrative") %>
             <% end %>
             <%= t("reader_extension.message_function.#{@message.function}") %>
+            <%= t("reader_extension.message_for_every_group") if @message.for_every_group? %>
             <% end %>
           </p>
         <% else %>

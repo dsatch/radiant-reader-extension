@@ -146,6 +146,32 @@ module RadiantReader
       assert_select "a.action[href*='function=group_invitation']"
     end
 
+    test "a group without its own invitation uses the one for every group, which knows the group" do
+      @invitation.destroy
+      ::Page.create!(title: "Home", slug: "/", breadcrumb: "Home")
+      every = Message.create!(subject: "Come in", body: "Join <r:group><r:name /></r:group>", function_id: "group_invitation")
+      admin_sign_in
+      get "/admin/readers/groups/#{@north.id}/group_invitations/new"
+      assert_select "form#preview_form"
+      assert_select "strong a", "Come in"
+      assert_select "a.action[href*='groups/#{@north.id}/messages/new?function=group_invitation']"
+      get "/admin/readers/groups/#{@north.id}"
+      assert_select "#group_messages p", /Come in\s+\(the one for every group\)/
+      get "/admin/readers/messages/#{every.id}"
+      assert_select "#deliver p", /It's for every group that has none of its own/
+
+      post "/admin/readers/groups/#{@north.id}/group_invitations",
+           params: { import_reader: ["0"], reader_0: { forename: "Di", surname: "Moss", email: "di@example.nz" } }
+      assert_equal ["Join Northland"], ActionMailer::Base.deliveries.map { _1.body.to_s }
+
+      own = Message.create!(subject: "Northland's", body: "Hi", function_id: "group_invitation").tap { _1.permit(@north) }
+      get "/admin/readers/groups/#{@north.id}/group_invitations/new"
+      assert_select "strong a", { count: 0 }, "its own needs no telling"
+      post "/admin/readers/groups/#{@north.id}/group_invitations",
+           params: { import_reader: ["0"], reader_0: { forename: "Ed", surname: "Moss", email: "ed@example.nz" } }
+      assert_equal own.subject, ActionMailer::Base.deliveries.last.subject
+    end
+
     # The Function menu (Dean, 2 Jan 2027).
 
     test "the invitation, which nothing sends, is offered only to a message that has it" do
@@ -329,6 +355,18 @@ module RadiantReader
       assert_equal "Kemp Forestry", cy.post_organisation
       assert_equal({ "bo@example.nz" => ["Welcome, grower"], "cy@example.nz" => ["Join us"], "di@example.nz" => ["Join us"] },
                    ActionMailer::Base.deliveries.group_by { _1.to.first }.transform_values { _1.map(&:subject) })
+    end
+
+    test "checking a list changes nobody who's already here" do
+      admin_sign_in
+      before = @ann.reload.attributes
+      assert_no_difference -> { Reader.count } do
+        post "/admin/readers/groups/#{@north.id}/group_invitations", params: { readerlist: "Ann, Smith, ann@example.nz\nCy, Kemp, cy@example.nz" }
+      end
+      assert_select "tr.invite", 1
+      assert_select "tr.import input[type=checkbox][checked]", 1
+      assert_equal before, @ann.reload.attributes
+      assert @ann.valid_password?("Pinewood7")
     end
 
     test "a new reader that can't be saved is skipped and named, and the rest are invited" do

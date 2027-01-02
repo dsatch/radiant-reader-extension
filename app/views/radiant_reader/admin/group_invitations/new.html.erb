@@ -4,7 +4,18 @@
   <%= t('reader_extension.invite_into_group', name: @group.name) %>
 </h1>
 
-<% if message = @group.messages.for_function('group_invitation').first %>
+<%# The group's own invitation, or the one for every group, which is what's
+    sent. This page asked for the group's own, even so (Dean, 2 Jan 2027). %>
+<% if message = RadiantReader::Message.functional('group_invitation', @group) %>
+  <% if message.for_every_group? %>
+    <p>
+      <%= t('reader_extension.invitation_for_every_group') %>
+      <strong><%= link_to message.subject, admin_message_url(message) %></strong>
+    </p>
+    <p>
+      <%= link_to image('plus') + ' ' + t("reader_extension.create_own_invitation"), new_admin_group_message_url(@group, function: 'group_invitation'), class: "action" %>
+    </p>
+  <% end %>
   <%= form_tag admin_group_group_invitations_url(@group), id: 'preview_form', method: 'post' do %>
     <div class="form-area">
       <% if @csv_error %>

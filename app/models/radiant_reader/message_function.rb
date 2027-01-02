@@ -29,6 +29,7 @@ module RadiantReader
 
     def never_sent? = name == "invitation"
     def needs_group? = name == "group_welcome"
+    def for_every_group? = name == "group_invitation"
 
     def symbol = name.downcase.to_sym
     def to_s = name

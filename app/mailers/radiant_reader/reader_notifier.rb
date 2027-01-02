@@ -13,7 +13,7 @@ module RadiantReader
       sender_name = config["email.name"] || message.created_by.name
       sender_address = config["email.address"] || message.created_by.email
       send_page(reader, message.subject, message.filtered_body, sender_name:, sender_address:,
-                layout: message.layout, group: message.group)
+                layout: message.layout, group: message.sent_for)
     end
 
     # The code to sign in with (Dean, 30 Dec 2026). Its words are the

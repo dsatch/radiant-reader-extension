@@ -79,7 +79,9 @@ module RadiantReader
           input[:honorific] = csv.shift if Radiant::Config["reader.show_honorifics?"]
           %i[forename surname email phone post_organisation].each { |field| input[field] = csv.shift }
           reader = Reader.find_by(email: input[:email]) || Reader.new(input)
-          reader.create_password! # only to validate: not saved or passed on
+          # Only to validate, and not passed on. Only for somebody new, as
+          # it saves a reader who's already here (2 Jan 2027).
+          reader.create_password! if reader.new_record?
           reader.valid? # so errors show on the preview
           reader
         end

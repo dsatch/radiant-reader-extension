@@ -73,6 +73,16 @@ module RadiantReader
       end
     end
 
+    # The group it's being sent for, which r:group is in the email. A
+    # message with no groups, such as an invitation for every group, can't
+    # tell by itself (Dean, 2 Jan 2027). Not saved.
+    attr_writer :sent_for
+    def sent_for = @sent_for || group
+
+    # One for every group that has none of its own, where its function
+    # allows that.
+    def for_every_group? = !!function&.for_every_group? && group_ids.empty?
+
     # A group's welcome is sent only when it belongs to the group, so one
     # with no groups is never sent.
     def waiting_for_group? = !!function&.needs_group? && group_ids.empty?

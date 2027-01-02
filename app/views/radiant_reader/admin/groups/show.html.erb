@@ -30,6 +30,10 @@
             <strong>
               <%= link_to message.subject, admin_message_url(message) %>
             </strong>
+            <% if message.for_every_group? %>
+              <%= t("reader_extension.for_every_group") %>
+              <%= link_to image('plus') + ' ' + t("reader_extension.create_own_invitation"), new_admin_group_message_url(@group, function: func), class: 'action create' %>
+            <% end %>
           <% else %>
             <%= link_to image('plus') + ' ' + t("reader_extension.create_#{func}"), new_admin_group_message_url(@group, function: func), class: 'action create' %>
           <% end %>

@@ -236,13 +236,14 @@ The messages admin pages (the list, new, edit, delete, and a message's page, whe
 - Sending a message is a form, checked with Radiant's token.
 - The preview's frame shows the email as a reader would get it. The old frame's template was empty, so it was always blank. Sent times read 12:05:30, not 12:05"30.
 - A message's groups are still ticked in the Open/Restricted popup, now opened with Radiant's own popup controller. The ticks are part of the form and save with it, where a Prototype script copied them into a hidden list.
-- Invitations need an admin, as every reader admin page does. Their notice gives the counts once ("1 existing and 2 new readers invited"), where it repeated itself for each new reader. A new reader that can't be saved, such as one whose email is already taken, is skipped and named in a second notice, where the page crashed after the rows before it had been saved and emailed. A list that can't be read, such as one with a stray quote mark, is shown again with the reason. The check page shows an existing reader's organisation in its own column, not their phone. New readers take only the check page's fields.
+- Invitations need an admin, as every reader admin page does. Their notice gives the counts once ("1 existing and 2 new readers invited"), where it repeated itself for each new reader. A new reader that can't be saved, such as one whose email is already taken, is skipped and named in a second notice, where the page crashed after the rows before it had been saved and emailed. A list that can't be read, such as one with a stray quote mark, is shown again with the reason. The check page shows an existing reader's organisation in its own column, not their phone. New readers take only the check page's fields. Checking a list saves nothing: readers already here keep their passwords (2 Jan 2027).
 
 The Function menu says when a message is sent (Dean, 2 Jan 2027):
 
 - A line under it says when the site sends a message with the chosen function, or, with none, that it's sent by hand.
 - The invitation isn't offered, except to a message that has it: nothing sends one, here or in the old extension. `send_invitation_message` is still there for another extension to call. The settings page lists it only when there is one.
 - A group's welcome needs a group, since it's sent only when it's the group's own. The form asks for one, and the group's page no longer shows a welcome with no group as its own.
+- An invitation with no group is for every group that has none of its own, and the page for inviting people uses it. It asked for the group's own, though sending already fell back to this one. In the email, `r:group` is the group it's sent for.
 - With no "Registration complete" message, confirming an address sends none. It showed an error page, once the address was confirmed.
 - The groups named on a message's page are links again; they showed as their HTML.
 

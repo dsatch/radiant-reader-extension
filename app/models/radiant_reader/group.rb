@@ -76,6 +76,7 @@ module RadiantReader
       return unless reader.activated?
 
       message = Message.belonging_to(self).for_function("group_welcome").first
+      message&.sent_for = self
       Groups.welcome(reader_activated: true, group_welcome_message: message)&.deliver_to(reader)
     end
     def url = homepage&.url

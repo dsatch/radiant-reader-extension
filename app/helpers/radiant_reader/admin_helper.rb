@@ -24,7 +24,8 @@ module RadiantReader
 
       occasion = t("reader_extension.message_function.#{function}", default: "")
       [(t("reader_extension.message_sent_when", occasion:) if occasion.present?),
-       (t("reader_extension.message_needs_group") if function.needs_group?)].compact.join(" ")
+       (t("reader_extension.message_needs_group") if function.needs_group?),
+       (t("reader_extension.message_every_group_or_one") if function.for_every_group?)].compact.join(" ")
     end
 
     # Whether the reader settings' form shows this section: the one whose

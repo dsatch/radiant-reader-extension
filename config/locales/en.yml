@@ -179,6 +179,7 @@ en:
     create_account: "Register"
     create_group_invitation: "Create group invitation message"
     create_group_welcome: "Create group welcome message"
+    create_own_invitation: "create one for this group"
     create_invitation: "create invitation"
     create_invitation_message: "create invitation message"
     create_message: "Create new message"
@@ -289,6 +290,8 @@ en:
     if_not_you: "If that's not you, please"
     inactive_in_group: "Group members who have not activated their account"
     inherited_group: "group is attached higher in the page tree: can't be detached here"
+    for_every_group: "(the one for every group)"
+    invitation_for_every_group: "New people are sent the invitation for every group:"
     invitation_instructions: "This is a quick way to bring a group of people into the system in one go. Enter a comma-separated list of names and email addresses (one person per line) and after a bit of checking and tweaking on the next page, each of those people will be invited into the system and issued an account with a vaguely adequate username and entirely random password. Anyone who is already here will just be added to the group."
     invitation_message: "Invitation message"
     invitation_preview_instructions: "Fields in red have validation problems. That usually means an email address or login needs checking. Hover your mouse pointer over the affected field to find out more. Fields in grey show that we already have that person here (based on their email address). You can still bring them into the group but you can't edit their details here."
@@ -330,6 +333,8 @@ en:
       one: 'It is restricted to members of the %{links} group.'
       other: 'It is restricted to members of the %{links} groups.'
     message_group_administrative: "It is sent automatically"
+    message_every_group_or_one: "With no group ticked under Access, it's for every group that has none of its own."
+    message_for_every_group: "It's for every group that has none of its own."
     message_needs_group: "Under Access, tick the group it welcomes people to."
     message_sent_by_hand: "Not sent by itself: once it's saved, you choose who to send it to."
     message_sent_when: "From when it's saved, the site sends it by itself %{occasion}"
