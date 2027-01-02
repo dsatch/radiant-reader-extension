@@ -122,7 +122,7 @@ module RadiantReader
         admin_sign_in
         get "/admin/readers/groups/#{@growers.id}/group_invitations/new"
       end)
-      assert_select "form#preview_form textarea#readerlist"
+      assert_select "form#preview_form[data-turbo=false] textarea#readerlist", 1, "or a browser shows nothing"
 
       list = "Cy, Kemp, cy@example.nz, 021 555, Kemp Forestry\nBo, Li, bo@example.nz, 09 123, Li Timber\n, , not-an-address"
       @bo.update!(post_organisation: "Li Timber", phone: "09 123")

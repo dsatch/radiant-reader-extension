@@ -298,7 +298,7 @@ module RadiantReader
         # Invitations: Rails 8's form tag; each column its own field.
         "admin/group_invitations/new.html.haml" => [
           ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'preview_form', :method => 'post'} do",
-           "= form_tag admin_group_group_invitations_url(@group), :id => 'preview_form', :method => 'post' do"]
+           "= form_tag admin_group_group_invitations_url(@group), :id => 'preview_form', :method => 'post', :data => {:turbo => false} do"]
         ],
         "admin/group_invitations/preview.html.haml" => [
           ["= form_for :group, @group, :url => admin_group_group_invitations_url(@group), :html => {:id => 'confirmation_form', :method => 'post'} do",

@@ -16,7 +16,9 @@
       <%= link_to image('plus') + ' ' + t("reader_extension.create_own_invitation"), new_admin_group_message_url(@group, function: 'group_invitation'), class: "action" %>
     </p>
   <% end %>
-  <%= form_tag admin_group_group_invitations_url(@group), id: 'preview_form', method: 'post' do %>
+  <%# Without Turbo, which shows nothing unless a form's answer is a
+      redirect or an error, and this one's is the list to check. %>
+  <%= form_tag admin_group_group_invitations_url(@group), id: 'preview_form', method: 'post', data: { turbo: false } do %>
     <div class="form-area">
       <% if @csv_error %>
         <%# A list that can't be read is shown again with the reason
